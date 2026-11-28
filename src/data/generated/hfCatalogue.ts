@@ -5317,6 +5317,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 5, "beginner": 10, "intermediate": 20, "advanced": 35, "elite": 50 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: burpee continuous-set composite (3-MBT / beep-ladder informed)" },
     "regions": [
       "general",
       "legs",
@@ -5355,6 +5358,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 3, "beginner": 6, "intermediate": 12, "advanced": 20, "elite": 30 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: burpee pull-up harder than burpee" },
     "regions": [
       "general",
       "legs",
@@ -5447,6 +5453,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 5, "beginner": 10, "intermediate": 20, "advanced": 30, "elite": 50 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: bear crawl continuous set" },
     "regions": [
       "general",
       "legs",
@@ -5497,6 +5506,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 5, "beginner": 10, "intermediate": 20, "advanced": 30, "elite": 50 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: crab walk continuous set" },
     "regions": [
       "general",
       "legs",
@@ -5543,6 +5555,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 4, "beginner": 8, "intermediate": 15, "advanced": 25, "elite": 40 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: kickthrough continuous set" },
     "regions": [
       "general",
       "legs",
@@ -5575,6 +5590,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 1, "beginner": 3, "intermediate": 6, "advanced": 10, "elite": 15 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: Aztec push-up skill set" },
     "regions": [
       "general",
       "legs",
@@ -5667,6 +5685,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 1, "beginner": 2, "intermediate": 5, "advanced": 8, "elite": 12 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: kip-up skill set" },
     "regions": [
       "general",
       "legs",
@@ -5713,6 +5734,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 1, "beginner": 3, "intermediate": 6, "advanced": 10, "elite": 15 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: bar pullover skill set" },
     "regions": [
       "general",
       "legs",
@@ -5763,6 +5787,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 4, "beginner": 8, "intermediate": 15, "advanced": 25, "elite": 40 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: inchworm continuous set" },
     "regions": [
       "general",
       "legs",

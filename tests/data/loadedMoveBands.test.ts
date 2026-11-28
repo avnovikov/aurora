@@ -43,4 +43,31 @@ describe("loaded-move rep bands (#300)", () => {
       elite: 15,
     });
   });
+
+  it("Dumbbell Calf Raise takes the Endura BW calf raise band", () => {
+    const db = EXERCISE_GRAPH.wger_2661!;
+    const bw = EXERCISE_GRAPH.calf_raise!;
+    expect(db.standardsSource).toEqual({
+      kind: "endura",
+      label: "Endura BW calf raise men 20–29",
+    });
+    expect(db.standards).toEqual(bw.standards);
+    expect(db.effort).toBe("reps");
+    expect(isPlannable(db)).toBe(true);
+  });
+
+  it("conditioning work has bands; pure plyo tests stay tierless", () => {
+    expect(EXERCISE_GRAPH.hf_139!.standards).toEqual({
+      novice: 5,
+      beginner: 10,
+      intermediate: 20,
+      advanced: 35,
+      elite: 50,
+    });
+    expect(isPlannable(EXERCISE_GRAPH.hf_139!)).toBe(true);
+    expect(EXERCISE_GRAPH.ntc_high_knees!.effort).toBe("hold");
+    expect(EXERCISE_GRAPH.ntc_high_knees!.standards).toBeDefined();
+    expect(EXERCISE_GRAPH.hf_141!.standards).toBeUndefined();
+    expect(EXERCISE_GRAPH.hf_141!.standardsSource?.kind).toBe("none");
+  });
 });

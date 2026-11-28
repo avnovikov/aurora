@@ -659,6 +659,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 5, "beginner": 10, "intermediate": 20, "advanced": 30, "elite": 50 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: bear walk continuous set" },
     "regions": [
       "general",
       "legs"
@@ -971,6 +974,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 3, "beginner": 6, "intermediate": 12, "advanced": 20, "elite": 30 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: bronco continuous set" },
     "regions": [
       "general",
       "legs"
@@ -1254,6 +1260,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: overhead claps cadence set" },
     "regions": [
       "general",
       "legs"
@@ -1850,6 +1859,18 @@ export const WGER_CATALOGUE: SeedExercise[] = [
       "general",
       "legs"
     ],
+    "effort": "reps",
+    "standards": {
+      "novice": 17,
+      "beginner": 25,
+      "intermediate": 60,
+      "advanced": 100,
+      "elite": 150
+    },
+    "standardsSource": {
+      "kind": "endura",
+      "label": "Endura BW calf raise men 20–29"
+    },
     "cues": [
       "Stand upright with a dumbbell in each hand, arms hanging at your sides and feet hip-width apart. For a larger range of motion, stand with the balls of your feet on a step or a weight plate.",
       "Rise up onto your toes as high as you can and pause briefly at the top. Then lower your heels slowly until you feel a stretch in your calves. Keep your knees straight but not locked and your upper body upright."
@@ -2821,6 +2842,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: high-knee skip cadence set" },
     "regions": [
       "general",
       "legs"
@@ -3814,6 +3838,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 15, "beginner": 30, "intermediate": 60, "advanced": 90, "elite": 120 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: march/jog-in-place cadence" },
     "regions": [
       "general",
       "legs"
@@ -3849,6 +3876,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: marching high knees" },
     "regions": [
       "general",
       "legs"
@@ -6414,6 +6444,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: step jack cadence set" },
     "regions": [
       "general",
       "legs"
@@ -6577,6 +6610,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 5, "beginner": 8, "intermediate": 12, "advanced": 20, "elite": 30 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: suspended crosses set" },
     "regions": [
       "general",
       "legs"

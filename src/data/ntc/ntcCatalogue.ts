@@ -20,6 +20,9 @@ interface NtcMove {
   role?: SeedExercise["role"];
   /** Timed interval (seconds) instead of counted reps. */
   timed?: boolean;
+  effort?: SeedExercise["effort"];
+  standards?: SeedExercise["standards"];
+  standardsSource?: SeedExercise["standardsSource"];
   easierId?: string;
   harderId?: string;
   description?: string;
@@ -34,16 +37,23 @@ const s = (group: MuscleEntry["group"]): MuscleEntry => ({ group, role: "seconda
 const st = (group: MuscleEntry["group"]): MuscleEntry => ({ group, role: "stabilizer" });
 
 function ntc(move: NtcMove): SeedExercise {
-  const { timed, role, description, ...rest } = move;
+  const { timed, role, description, effort, standards, standardsSource, ...rest } = move;
   return {
     ...rest,
     role: role ?? "work",
-    ...(timed ? { effort: "hold" as const } : {}),
+    ...(timed || effort ? { effort: effort ?? ("hold" as const) } : {}),
+    ...(standards ? { standards } : {}),
+    ...(standardsSource ? { standardsSource } : {}),
     description: description ?? move.cues.join(". ") + ".",
     attribution: NTC_ATTRIBUTION,
     sources: move.sources ?? [NTC_ATTRIBUTION],
   };
 }
+
+const cadenceHold = (n: number, b: number, i: number, a: number, e: number, label: string) => ({
+  standards: { novice: n, beginner: b, intermediate: i, advanced: a, elite: e },
+  standardsSource: { kind: "coaching" as const, label },
+});
 
 const CONDITIONING: SeedExercise[] = [
   ntc({
@@ -55,6 +65,7 @@ const CONDITIONING: SeedExercise[] = [
     joints: ["hip", "knee", "ankle"],
     regions: ["general", "legs"],
     timed: true,
+    ...cadenceHold(15, 30, 60, 90, 120, "Coaching: high-knees continuous interval (s)"),
     cues: ["Drive knees to hip height", "Stay on the balls of the feet", "Pump the arms"],
   }),
   ntc({
@@ -80,6 +91,7 @@ const CONDITIONING: SeedExercise[] = [
     timed: true,
     easierId: "ntc_jumping_jacks",
     harderId: "hf_94",
+    ...cadenceHold(15, 30, 60, 90, 120, "Coaching: squat-jack continuous interval (s)"),
     cues: ["Stay low between jumps", "Feet out wide, then together", "Chest up"],
   }),
   ntc({
@@ -92,6 +104,7 @@ const CONDITIONING: SeedExercise[] = [
     regions: ["general", "core"],
     timed: true,
     easierId: "ntc_high_plank",
+    ...cadenceHold(10, 20, 45, 75, 100, "Coaching: plank-jack continuous interval (s)"),
     cues: ["Hips level with shoulders", "Jump feet wide and back", "Hands under shoulders"],
   }),
   ntc({
@@ -103,6 +116,7 @@ const CONDITIONING: SeedExercise[] = [
     joints: ["hip", "knee", "ankle"],
     regions: ["general", "legs"],
     timed: true,
+    ...cadenceHold(15, 30, 60, 90, 120, "Coaching: lateral-shuffle continuous interval (s)"),
     cues: ["Athletic stance, hips back", "Feet never cross", "Push off the trailing foot"],
   }),
   ntc({
@@ -114,6 +128,9 @@ const CONDITIONING: SeedExercise[] = [
     joints: ["hip", "knee", "shoulder", "wrist"],
     regions: ["general", "legs", "core"],
     harderId: "hf_139",
+    effort: "reps",
+    standards: { novice: 6, beginner: 12, intermediate: 24, advanced: 40, elite: 60 },
+    standardsSource: { kind: "coaching", label: "Coaching: squat thrust easier than full burpee" },
     cues: ["Hands down, jump feet back to plank", "Jump feet back to hands", "Stand tall to finish"],
   }),
   ntc({
@@ -125,6 +142,7 @@ const CONDITIONING: SeedExercise[] = [
     joints: ["ankle", "knee"],
     regions: ["general", "legs"],
     timed: true,
+    ...cadenceHold(15, 30, 60, 90, 120, "Coaching: fast-feet continuous interval (s)"),
     cues: ["Quarter squat stance", "Tiny, rapid steps", "Stay light on the toes"],
   }),
   ntc({

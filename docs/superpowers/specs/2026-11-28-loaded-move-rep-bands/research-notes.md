@@ -31,4 +31,5 @@ See `audit.json`: add_band 47, re_research_bw_parent 3, fix_generic_hold 2, excl
 - Band families: exclude kettlebell/dumbbell/weighted/renegade/goblet from push-up/lunge/row/crunch families so loaded bands stick.
 - First + second research batches applied; `not_max_test` 126 → 83.
 - Loaded work moves with bands: **63 / 64** (drills stay tierless: 10/10).
-- **Deferred:** `wger_2661` Dumbbell Calf Raise — conditioning + dumbbell gear skips ladder placement, so researched rows never apply via `wantsStandards`. Needs a small enrich exception or pattern/placement change in a follow-up.
+- **`wger_2661` Dumbbell Calf Raise:** catalogue row carries Endura BW calf raise band 17/25/60/100/150 (same as `calf_raise`); no enrich exception.
+- **Conditioning work (option B):** catalogue/NTC rows get coaching bands for burpees, crawls, jacks, high knees, etc. Pure plyo/power tests (depth jump, bounds, long jump, star jump, …) stay `not_max_test`.

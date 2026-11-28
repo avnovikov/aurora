@@ -950,6 +950,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: carioca cadence set" },
     "regions": [
       "general",
       "legs"
@@ -1610,6 +1613,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: butt-kick cadence set" },
     "regions": [
       "general",
       "legs"
@@ -1824,6 +1830,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: skipping cadence set" },
     "regions": [
       "general",
       "legs"
@@ -6139,6 +6148,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 8, "beginner": 15, "intermediate": 30, "advanced": 45, "elite": 70 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: single-leg butt-kick" },
     "regions": [
       "general",
       "legs"
@@ -6323,6 +6335,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 8, "beginner": 15, "intermediate": 30, "advanced": 45, "elite": 70 },
+    "standardsSource": { "kind": "coaching", "label": "Coaching: skating stride set" },
     "regions": [
       "general",
       "legs"
