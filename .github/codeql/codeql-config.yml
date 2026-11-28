@@ -1,9 +1,17 @@
 name: Aurora CodeQL
-# security-and-quality suite. AlertSuppression cannot be referenced as
-# `codeql/…:AlertSuppression.ql` in a codescanning-config (invalid specifier);
-# in-source lgtm comments still need a follow-up pack/suite (#203).
+# security-and-quality alone omits kind: alert-suppression, so in-source
+# `lgtm[...]` / `codeql[...]` comments never apply. Include AlertSuppression
+# for JS and Java via packs (see #203 / #258).
+# Pack query paths must use `packs`, not `queries: - uses:` — the latter is
+# parsed as an external-repo specifier and breaks CodeQL init.
 queries:
   - uses: security-and-quality
+
+packs:
+  javascript:
+    - codeql/javascript-queries:AlertSuppression.ql
+  java:
+    - codeql/java-queries:AlertSuppression.ql
 
 # Skip dependency trees and Gradle outputs (see #206). For interpreted JS/TS
 # this drops extraction; for Java, the compile classpath may still see Capacitor

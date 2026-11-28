@@ -77,27 +77,102 @@ describe("startStationHold halfway cue", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows and speaks the halfway line once, then advances", () => {
+  it("on a long warmup hold, speaks halfway then 5→1 and hold_done", () => {
     const { root, left, cue } = fakeRoot();
     const onAdvance = vi.fn();
-    const handle = startStationHold(root, step(6), blankState(), "warmup", {
+    const handle = startStationHold(root, step(12), blankState(), "warmup", {
       onRestGap: vi.fn(),
       onAdvance,
       onPaint: vi.fn(),
     });
 
+    expect(left.textContent).toBe("12");
+
+    vi.advanceTimersByTime(6000);
     expect(left.textContent).toBe("6");
-
-    vi.advanceTimersByTime(3000);
-    expect(left.textContent).toBe("3");
-    expect(cue.textContent).toMatch(/halfway|half/i);
+    expect(cue.textContent).toBe("");
     expect(speakExactLine).toHaveBeenCalledTimes(1);
 
-    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(1000); // 5
+    expect(speakExactLine.mock.calls.at(-1)?.[0]).toMatchObject({ id: "five" });
+    vi.advanceTimersByTime(1000); // 4
+    expect(speakExactLine.mock.calls.at(-1)?.[0]).toMatchObject({ id: "four" });
+    vi.advanceTimersByTime(1000); // 3
+    expect(speakExactLine.mock.calls.at(-1)?.[0]).toMatchObject({ id: "three" });
+    vi.advanceTimersByTime(1000); // 2
+    expect(speakExactLine.mock.calls.at(-1)?.[0]).toMatchObject({ id: "two" });
+    vi.advanceTimersByTime(1000); // 1
+    expect(speakExactLine.mock.calls.at(-1)?.[0]).toMatchObject({ id: "one" });
+    vi.advanceTimersByTime(1000); // 0 hold_done
+    expect(speakExactLine.mock.calls.at(-1)?.[0]).toMatchObject({ id: "hold_done" });
     expect(onAdvance).toHaveBeenCalledTimes(1);
-    expect(speakExactLine).toHaveBeenCalledTimes(1);
+    expect(speakExactLine).toHaveBeenCalledTimes(7);
 
     handle?.clear();
+  });
+
+  it("on a short warmup hold, speaks 5→1 and hold_done without halfway", () => {
+    const { root, cue } = fakeRoot();
+    const onAdvance = vi.fn();
+    startStationHold(root, step(6), blankState(), "warmup", {
+      onRestGap: vi.fn(),
+      onAdvance,
+      onPaint: vi.fn(),
+    });
+
+    vi.advanceTimersByTime(6000);
+    expect(onAdvance).toHaveBeenCalledTimes(1);
+    const ids = speakExactLine.mock.calls.map((call) => call[0]?.id);
+    expect(ids).toEqual(["five", "four", "three", "two", "one", "hold_done"]);
+    expect(cue.textContent).toBe("");
+  });
+
+  it("speaks the same end hints on a cool-down hold as on a warm-up hold", () => {
+    const spokenIds = (phase: "warmup" | "cooldown"): string[] => {
+      speakExactLine.mockClear();
+      const { root } = fakeRoot();
+      const handle = startStationHold(root, step(12), blankState(), phase, {
+        onRestGap: vi.fn(),
+        onAdvance: vi.fn(),
+        onPaint: vi.fn(),
+      });
+      vi.advanceTimersByTime(12_000);
+      handle?.clear();
+      return speakExactLine.mock.calls.map((call) => call[0]?.id);
+    };
+
+    const warmupIds = spokenIds("warmup");
+    const cooldownIds = spokenIds("cooldown");
+    expect(cooldownIds).toEqual(warmupIds);
+    expect(cooldownIds).toEqual([
+      "halfway",
+      "five",
+      "four",
+      "three",
+      "two",
+      "one",
+      "hold_done",
+    ]);
+  });
+
+  it("asks the gap to speak on a cool-down station as well as a warm-up station", () => {
+    const speakOnGap = (phase: "warmup" | "cooldown"): unknown => {
+      const onRestGap = vi.fn();
+      const handle = startStationHold(
+        fakeRoot().root,
+        { ...step(1), gapSecondsAfter: 10 },
+        blankState(),
+        phase,
+        { onRestGap, onAdvance: vi.fn(), onPaint: vi.fn() },
+      );
+      vi.advanceTimersByTime(1000);
+      handle?.clear();
+      expect(onRestGap).toHaveBeenCalledTimes(1);
+      return onRestGap.mock.calls[0]?.[2];
+    };
+
+    expect(speakOnGap("cooldown")).toBe(true);
+    expect(speakOnGap("warmup")).toBe(true);
   });
 
   it("leaves the halfway cue to Change side on a per-side station", () => {

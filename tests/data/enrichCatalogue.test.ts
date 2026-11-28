@@ -95,8 +95,9 @@ describe("enriched library", () => {
     expect(byName("Single-Leg Calf Raise").standards?.intermediate).toBeGreaterThanOrEqual(20);
     // Endura single-leg glute bridge men 20–29
     expect(byName("Single Leg Glute Bridge").standards?.beginner).toBe(12);
+    // Lunge family band (#262): the Endura split squat band, also for the supported split squat.
     expect(byName("Supported Split Squat").standards).toEqual({
-      novice: 5, beginner: 8, intermediate: 18, advanced: 34, elite: 54,
+      novice: 4, beginner: 6, intermediate: 15, advanced: 28, elite: 45,
     });
     expect(byName("Split Squats").standards?.intermediate).toBe(15);
     expect(byName("Split Squats").standards?.advanced).toBe(28);
@@ -108,9 +109,15 @@ describe("enriched library", () => {
     expect(byName("Hanging Leg Raise").effort).toBe("reps");
   });
 
-  it("skips standards for stretches and warm-ups", () => {
+  it("skips standards for stretches; curated warm-up jacks keep a band (#300)", () => {
     expect(byName("Pigeon Pose").standards).toBeUndefined();
-    expect(byName("Jumping jacks").standards).toBeUndefined();
+    expect(byName("Jumping jacks").standards).toEqual({
+      novice: 20,
+      beginner: 30,
+      intermediate: 45,
+      advanced: 60,
+      elite: 90,
+    });
   });
 
   it("adds evidence-based safety notes", () => {

@@ -1,3 +1,4 @@
+import type { EquipmentId, JointHistoryEntry } from "./program";
 import type { ExercisePrescription } from "./prescription";
 
 export type { ExercisePrescription } from "./prescription";
@@ -46,6 +47,28 @@ export type SkillTier =
   | "intermediate"
   | "advanced"
   | "elite";
+/**
+ * Where an exercise's tier band comes from (#262). `none`: not a max-rep test
+ * (plyometrics, loaded kit, drills); tiers do not apply and there are no standards.
+ */
+export type StandardsSourceKind =
+  | "seed"
+  | "endura"
+  | "coaching"
+  | "sourced"
+  | "derived"
+  /** A family band (#262): every ordinary member of the family shares one band. */
+  | "family"
+  | "generic"
+  /** A tierless skill-path move given the previous level's band (#262, user decision 8). */
+  | "path_previous"
+  | "none";
+
+export interface StandardsSource {
+  kind: StandardsSourceKind;
+  /** Short Library label, e.g. "Endura push-up men 20–29" or "Derived from sit-up". */
+  label: string;
+}
 /** Difficulty of a movement (a move is never "novice"). */
 export type Difficulty = Exclude<SkillTier, "novice">;
 export type SleepQuality = "good" | "fair" | "poor";
@@ -88,6 +111,8 @@ export interface Exercise {
   muscles: MuscleEntry[];
   easierId?: string;
   harderId?: string;
+  /** Curated loaded twin for session Add weight (#251); unweighted → weighted. */
+  weightedId?: string;
   joints: string[];
   /** Optional; resolved via `resolveExerciseTiming` when absent. */
   effort?: EffortKind;
@@ -95,6 +120,8 @@ export interface Exercise {
   defaultRestSeconds?: number;
   /** Literature-inspired rep/hold floors per tier. */
   standards?: ExerciseStandards;
+  /** Where `standards` come from, or `none` for moves tiers do not apply to (#262). */
+  standardsSource?: StandardsSource;
   /**
    * Pre-parsed dose from description (rounds × amount, total or per side).
    * Warm-up expands it; work clamps tier-standard picks into the band.
@@ -186,6 +213,15 @@ export interface ResolveInput {
   graph: Record<string, Exercise>;
   /** Manual deload week: light-day dose, no progression advance. */
   deloadActive?: boolean;
+  /**
+   * Gear the athlete owns. When set, advance / pain / stall picks only moves
+   * that need no missing gear (#285 — filter before selection).
+   */
+  equipment?: readonly EquipmentId[];
+  /** Exercise ids the athlete never wants; blocked from advance targets. */
+  excluded?: readonly string[];
+  /** Past joint injuries; avoid-moves are blocked from advance targets. */
+  jointHistory?: readonly JointHistoryEntry[];
 }
 
 export type RuleId =

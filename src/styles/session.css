@@ -95,6 +95,7 @@
 }
 
 .session .session-phase,
+.session .session-set,
 .rest-next-line {
   margin: 0;
   color: var(--muted);
@@ -105,11 +106,12 @@
   min-width: 0;
 }
 
-/* Work rest: compact doodle beside the next-set line; countdown stays the hero. */
+.session .session-phase + .session-set {
+  margin-top: 2px;
+}
+
+/* Rest: next-move text above the countdown; doodle sits in the dose row. */
 .rest-next {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin: 8px 0 0;
   min-width: 0;
 }
@@ -133,6 +135,12 @@
   gap: 8px;
   margin: 24px 0 0;
   white-space: nowrap;
+}
+
+/* Rest: align the large doodle with the digit block (right of seconds). */
+.session-dose--rest {
+  align-items: center;
+  gap: 16px;
 }
 
 .session-dose-q {
@@ -160,7 +168,7 @@
   letter-spacing: 0;
 }
 
-/* Work set: − / number / + on one line, the steppers at thumb size. */
+/* Work dose: − stepper / big number + unit / + stepper, all on one line. */
 .session-dose.work-reps-row {
   flex-wrap: nowrap;
   align-items: center;
@@ -169,6 +177,7 @@
   margin: 24px 0 0;
 }
 
+/* Tighter spacing on the unit when inside the stepper row. */
 .work-reps-row .session-dose-unit {
   margin-left: 8px;
 }
@@ -199,11 +208,16 @@
 }
 
 .session .rest-cue {
-  min-height: 24px;
+  --rest-cue-line: 24px;
+  min-height: var(--rest-cue-line);
   margin: 8px 0 0;
   color: var(--foreground);
   font-size: 20px;
-  line-height: 24px;
+  line-height: var(--rest-cue-line);
+}
+
+.session .rest-cue[data-rest-cue-latch] {
+  min-height: calc(2 * var(--rest-cue-line));
 }
 
 .session-hero .tagline {
@@ -317,7 +331,7 @@
 }
 
 .session-work-adjust {
-  padding: 0 24px 8px;
+  padding: 16px 24px 8px;
 }
 
 .session-work-adjust-row {
@@ -559,10 +573,11 @@ html:has(.shell.session) {
   max-height: 7rem;
 }
 
-/* Work-rest preview: override `.session .doodle` so the next row stays compact. */
-.session .rest-next-doodle .doodle {
+/* Rest dose-row doodle: ~digit height. Definite height so viewBox SVGs paint. */
+.session .session-dose--rest .rest-next-doodle .doodle {
   display: block;
-  max-height: 2.75rem;
+  height: 95px;
   width: auto;
+  max-width: 7rem;
   margin: 0;
 }

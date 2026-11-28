@@ -17,10 +17,15 @@ import { excludeExercise } from "../plan/exclusions";
 import { swapChoices, undoExclude, type ExcludeUndo } from "../plan/dayEdits";
 import { rewriteWarmupStepsAfterExclude } from "../rules/resolveWarmupStations";
 import { shellHtml, type WorkAdjustUi } from "./sessionChalk";
-import { wireSessionControls, type SessionControlHandlers } from "./sessionControls";
+import {
+  completeSet,
+  wireSessionControls,
+  type SessionControlHandlers,
+} from "./sessionControls";
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import { resolveExerciseTiming } from "../domain/timing";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
+import { prescribedForNextSet } from "../session/setLog";
 import { displayExerciseName } from "../library/displayName";
 import { startRestTimer, type RestTimerHandle } from "./sessionRest";
 import {
@@ -36,6 +41,7 @@ import {
   startCooldown,
   syncWorkState,
 } from "./sessionState";
+import { startWorkHold, type WorkHoldTimerHandle } from "./sessionWorkHold";
 import { loadMemories } from "../session/history";
 import { pulseConnectedAt, pulseDisconnected } from "./pulseState";
 import { attachSessionPulse, paintPulseReading, sessionHeartRateZone } from "./sessionPulse";
@@ -135,6 +141,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
   const state = initialState(options);
   let restHandle: RestTimerHandle | null = null;
   let warmupHandle: WarmupTimerHandle | null = null;
+  let workHoldHandle: WorkHoldTimerHandle | null = null;
   let pulseTimer: number | null = null;
   let clockTimer: number | null = null;
   let workAdjust: WorkAdjustChrome = { swapOpen: false };
@@ -149,11 +156,17 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     memoryFor: (exerciseId) => loadMemories()[exerciseId],
   });
 
+  const clearWorkHoldTimer = (): void => {
+    workHoldHandle?.clear();
+    workHoldHandle = null;
+  };
+
   const clearWorkTimers = (): void => {
     restHandle?.clear();
     restHandle = null;
     warmupHandle?.clear();
     warmupHandle = null;
+    clearWorkHoldTimer();
     slowSetCue.clear();
   };
 
@@ -234,6 +247,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
   };
 
   const resetCurrentSetProgress = (): void => {
+    clearWorkHoldTimer();
     state.setIndex = 1;
     state.workState = syncWorkState(options.planned, state);
   };
@@ -248,6 +262,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       undoWorkIndex: result.undo ? state.workIndex : undefined,
     };
     if (result.finishExercise) {
+      clearWorkHoldTimer();
       finishExercise();
       return;
     }
@@ -324,6 +339,18 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     persist();
   };
 
+  /** Seed holdLeft before HTML so the first paint shows the full clock. */
+  const prepareHoldWorkForPaint = (workItem: PlannedWorkItem | null): boolean => {
+    if (state.phase !== "work" || !isHoldWorkItem(workItem) || !state.workState) {
+      return false;
+    }
+    state.workState = ensureSetClockStarted(state.workState);
+    if (!workHoldHandle) {
+      state.holdLeft = prescribedForNextSet(state.workState);
+    }
+    return true;
+  };
+
   const paint = (): void => {
     if (pendingLighten) {
       paintLightenConfirm();
@@ -337,8 +364,12 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     if (state.phase === "work" && state.workState && repWork) {
       state.workState = ensureSetClockStarted(state.workState);
     }
+    const holdWork = prepareHoldWorkForPaint(workItem);
     root.innerHTML = shellHtml(options.planned, state, workAdjustUi());
     wireControls();
+    if (holdWork) {
+      ensureWorkHoldTimer();
+    }
     slowSetCue.scheduleIfNeeded({
       phase: state.phase,
       setIndex: state.setIndex,
@@ -363,6 +394,8 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       cooldownIndex: state.cooldownIndex,
       setIndex: state.setIndex,
       nextRepsOverride: state.workState?.nextRepsOverride,
+      addedLoadKg: state.workState?.addedLoadKg,
+      loadSwapFromId: state.workState?.loadSwapFromId,
       startedAt: new Date(state.startedAtMs).toISOString(),
       savedAt: new Date().toISOString(),
     });
@@ -427,7 +460,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     runStationHold(kind);
   };
 
-  /** Run the current warm-up or cool-down station; only warm-up gaps get the voice cue. */
+  /** Run the current warm-up or cool-down station. Both phases speak on the gap. */
   const runStationHold = (kind: "warmup" | "cooldown"): void => {
     clearWorkTimers();
     const isWarmup = kind === "warmup";
@@ -440,9 +473,9 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       onSideSwitch: () => {
         void speakCoachLine("change_side");
       },
-      onRestGap: (_gap, resume) => {
-        // Warm-up / cool-down stations are timed holds — no 4–1 countdown.
-        startRest(resume, isWarmup, true);
+      onRestGap: (_gap, resume, speak) => {
+        // timedNext stays off so a station gap keeps 5→1.
+        startRest(resume, speak);
       },
     });
   };
@@ -589,6 +622,26 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
 
   const wireControls = (): void => {
     wireSessionControls(root, options.planned, state, handlers);
+  };
+
+  /** Start the work-hold countdown once per set; paint may rebuild DOM while it runs. */
+  const ensureWorkHoldTimer = (): void => {
+    if (workHoldHandle || !state.workState) {
+      return;
+    }
+    const item = currentWork(options.planned, state);
+    if (state.phase !== "work" || !isHoldWorkItem(item)) {
+      return;
+    }
+    const holdSeconds = prescribedForNextSet(state.workState);
+    workHoldHandle = startWorkHold(root, state, holdSeconds, {
+      onComplete: () => {
+        clearWorkHoldTimer();
+        completeSet(options.planned, state, "completed", handlers, {
+          skipSetLoggedVoice: true,
+        });
+      },
+    });
   };
 
   /** Coral from silence age, then shout once past the longer voice threshold. */

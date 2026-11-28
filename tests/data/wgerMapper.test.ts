@@ -24,6 +24,18 @@ const RAW = JSON.parse(
   readFileSync(new URL("../../data/raw/wger-exercises.json", import.meta.url), "utf8"),
 ) as WgerExerciseRecord[];
 
+/** Drop curated bands and undefined optionals so import output matches the committed module. */
+function forImportParity(rows: Record<string, unknown>[]) {
+  return rows.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).filter(
+        ([key, value]) =>
+          value !== undefined && key !== "effort" && key !== "standards" && key !== "standardsSource",
+      ),
+    ),
+  );
+}
+
 function record(overrides: Partial<WgerExerciseRecord>): WgerExerciseRecord {
   return {
     id: 42,
@@ -88,6 +100,11 @@ describe("wger mapping", () => {
     expect(isWgerCandidate(record({ equipment: [KETTLEBELL_EQUIPMENT] }))).toBe(true);
     expect(isWgerCandidate(record({ equipment: [KETTLEBELL_EQUIPMENT, "Bench"] }))).toBe(true);
     expect(isWgerCandidate(record({ equipment: ["Dumbbell"] }))).toBe(false);
+    expect(
+      isWgerCandidate(
+        record({ name: "Dumbbell Deadlift", equipment: ["Dumbbell"] }),
+      ),
+    ).toBe(true);
     expect(isWgerCandidate(record({ equipment: [KETTLEBELL_EQUIPMENT, "Dumbbell"] }))).toBe(false);
     expect(isWgerCandidate(record({ name: "Foam Roller quadriceps" }))).toBe(false);
     expect(isWgerCandidate(record({ description: "<p></p>" }))).toBe(false);
@@ -126,7 +143,10 @@ describe("wger mapping", () => {
 describe("buildWgerCatalogue", () => {
   it("matches the committed generated module (re-run npm run import:wger)", () => {
     const existing = [...SEED_EXERCISES, ...HF_CATALOGUE, ...NTC_CATALOGUE, ...FEDB_CATALOGUE];
-    expect(buildWgerCatalogue(RAW, existing).catalogue).toEqual(WGER_CATALOGUE);
+    // Catalogue may carry curated effort/standards overlays (#300); import parity ignores those.
+    expect(forImportParity(buildWgerCatalogue(RAW, existing).catalogue)).toEqual(
+      forImportParity(WGER_CATALOGUE),
+    );
   });
 
   it("selection lists only name rows that exist in the snapshot", () => {

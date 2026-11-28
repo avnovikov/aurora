@@ -19,6 +19,18 @@ const RAW = parseFedbJson(
   readFileSync(new URL("../../data/raw/free-exercise-db.json", import.meta.url), "utf8"),
 );
 
+/** Drop curated bands and undefined optionals so import output matches the committed module. */
+function forImportParity(rows: Record<string, unknown>[]) {
+  return rows.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).filter(
+        ([key, value]) =>
+          value !== undefined && key !== "effort" && key !== "standards" && key !== "standardsSource",
+      ),
+    ),
+  );
+}
+
 function record(overrides: Partial<FedbExerciseRecord>): FedbExerciseRecord {
   return {
     id: "Test_Move",
@@ -115,7 +127,8 @@ describe("buildFedbCatalogue", () => {
   it("matches the committed generated module (re-run npm run import:fedb)", () => {
     const existing = [...SEED_EXERCISES, ...HF_CATALOGUE, ...NTC_CATALOGUE];
     const { catalogue } = buildFedbCatalogue(RAW, existing);
-    expect(catalogue).toEqual(FEDB_CATALOGUE);
+    // Catalogue may carry curated effort/standards overlays (#300); import parity ignores those.
+    expect(forImportParity(catalogue)).toEqual(forImportParity(FEDB_CATALOGUE));
   });
 });
 

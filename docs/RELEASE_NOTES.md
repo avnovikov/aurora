@@ -1,5 +1,34 @@
 # Aurora release notes
 
+## v0.1.4 (2026-11-28)
+
+App id unchanged: **`com.aurora.alvorada`**. `versionCode` **5**.
+
+Promote from `dev` onto the `release/0.1.4` line.
+
+### Functionality
+
+- **Library rep bands (#300)** — externally loaded work moves get five-tier max-clean-rep bands at a working-weight bell (kettlebells, dumbbells, weighted cousins).
+- **Conditioning** — burpee family from Podstawski et al. 2019 3-Minute Burpee Test; jacks, crawls, cadence drills, and cadence plyo from web coaching continuous ladders.
+- Power/distance/landing plyo tests stay tierless (height, RSI, or technique — not max reps).
+- **Cool-down voice (#296 / #299)** — cool-down holds and gaps speak the same hints as the warm-up: halfway when it fits, then 5→1 and hold done; rest voice (get ready, 5→1, go) between stations.
+
+### Download
+
+Install **`aurora-0.1.4.apk`** from GitHub Releases. Same package id as v0.1.3 — Obtainium / sideload update replaces in place; local data is kept.
+
+### Verify
+
+```bash
+apksigner verify --print-certs path/to/aurora-0.1.4.apk
+```
+
+Certificate SHA-256: `ff5e2dd6fd5ba34b3baca196a7e442a6492a5a22d786dc040e9850ac8529f3a6` (same signing key as prior 0.1.x).
+
+APK SHA-256: `5a5d9f786c46b67893e5d055b3d3c4059106683c5c68bbe53c0c390199edfadc`
+
+---
+
 ## v0.1.3 (2026-11-20)
 
 App id unchanged: **`com.aurora.alvorada`**. `versionCode` **4**.

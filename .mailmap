@@ -1,0 +1,7 @@
+# Map machine-local auto-emails to the GitHub noreply identity.
+# Affects git log / shortlog / blame display when mailmap is honored.
+# Does NOT rewrite commit objects or GitHub's stored author emails.
+Alexei Novikov <15693459+avnovikov@users.noreply.github.com> <alexei@Opplanes-MacBook-Pro-2.local>
+Alexei Novikov <15693459+avnovikov@users.noreply.github.com> Alexei Novikov <alexei@Opplanes-MacBook-Pro-2.local>
+Alexei Novikov <15693459+avnovikov@users.noreply.github.com> <alexei@Opplanes-MBP-2.localdomain>
+Alexei Novikov <15693459+avnovikov@users.noreply.github.com> Alexei Novikov <alexei@Opplanes-MBP-2.localdomain>

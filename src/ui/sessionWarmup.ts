@@ -5,9 +5,9 @@ import {
   type WarmupStep,
 } from "../rules/warmupPlan";
 import { setKettlebellCoachContext } from "../voice/coachContext";
-import { speakExactLine } from "../voice/coachVoice";
-import { holdCueSchedule, type HoldCueEvent } from "../voice/holdCue";
+import { holdCueSchedule } from "../voice/holdCue";
 import { isKettlebellExercise } from "../voice/kettlebellExercise";
+import { paintHoldCountdown, speakDueHoldCue } from "./holdCuePlayback";
 import type { ViewState } from "./sessionTypes";
 
 export { sideSwitchAt };
@@ -19,7 +19,7 @@ export interface WarmupTimerHandle {
 }
 
 export interface WarmupRunnerCallbacks {
-  onRestGap: (gapSeconds: number, resumeStations: () => void) => void;
+  onRestGap: (gapSeconds: number, resumeStations: () => void, speak: boolean) => void;
   onAdvance: () => void;
   onPaint: () => void;
   /** Halfway through a per-side station: cue "change side" (voice). */
@@ -64,20 +64,12 @@ export function startStationHold(
   let left = step.holdSeconds;
   const switchAt = sideSwitchAt(step);
   let switchLeft = 0;
-  // A per-side station already speaks "Change side" at its halfway point.
   const kettlebellContext = isKettlebellExercise(step);
   setKettlebellCoachContext(kettlebellContext);
-  const schedule =
-    switchAt === null
-      ? holdCueSchedule(step.holdSeconds, {
-          random: Math.random,
-          effort: stationEffort(step),
-          kettlebellContext,
-        })
-      : [];
+  const schedule = stationHoldCues(step, kettlebellContext);
   const spoken = new Set<number>();
   syncHoldProgress(state, left, switchLeft);
-  paintHold(root, left, schedule);
+  paintHoldCountdown(root, "[data-warmup-left]", left);
 
   const finishHold = (): void => {
     syncHoldProgress(state, 0, 0);
@@ -86,10 +78,14 @@ export function startStationHold(
       state.phase = "rest";
       state.restLeft = gap;
       callbacks.onPaint();
-      callbacks.onRestGap(gap, () => {
-        state.phase = stationPhase;
-        callbacks.onAdvance();
-      });
+      callbacks.onRestGap(
+        gap,
+        () => {
+          state.phase = stationPhase;
+          callbacks.onAdvance();
+        },
+        SPEAK_ON_STATION_GAP,
+      );
     } else {
       callbacks.onAdvance();
     }
@@ -103,8 +99,8 @@ export function startStationHold(
 
   const tickHold = (): boolean => {
     left -= 1;
-    paintHold(root, left, schedule);
-    speakHoldCue(left, schedule, spoken);
+    paintHoldCountdown(root, "[data-warmup-left]", left);
+    speakDueHoldCue(left, schedule, spoken);
     if (left === switchAt && left > 0) {
       switchLeft = SIDE_SWITCH_SECONDS;
       showSideSwitch(root, switchLeft);
@@ -143,55 +139,27 @@ export function startStationHold(
   };
 }
 
-function syncHoldProgress(state: ViewState, holdLeft: number, sideSwitchLeft: number): void {
-  state.holdLeft = holdLeft;
-  state.sideSwitchLeft = sideSwitchLeft;
-}
+/** Warm-up and cool-down gaps both speak the rest cluster (get ready, 5→1, go). */
+const SPEAK_ON_STATION_GAP = true;
 
-/** On-screen hold cue for a given second left; null when nothing is due. */
-export function holdCueText(
-  left: number,
-  schedule: readonly HoldCueEvent[],
-): string | null {
-  return cueAt(left, schedule)?.text ?? null;
-}
-
-function paintHold(
-  root: HTMLElement,
-  left: number,
-  schedule: readonly HoldCueEvent[],
-): void {
-  setText(root, "[data-warmup-left]", String(Math.max(left, 0)));
-  setText(root, "[data-hold-cue]", holdCueText(left, schedule) ?? "");
-}
-
-function speakHoldCue(
-  left: number,
-  schedule: readonly HoldCueEvent[],
-  spoken: Set<number>,
-): void {
-  const due = cueAt(left, schedule);
-  if (!due || spoken.has(left)) {
-    return;
+/**
+ * One-sided warm-up and cool-down holds: halfway when it fits, then 5→1
+ * and hold_done. A per-side station speaks "Change side" instead.
+ */
+function stationHoldCues(step: WarmupStep, kettlebellContext: boolean) {
+  if (sideSwitchAt(step) !== null) {
+    return [];
   }
-  spoken.add(left);
-  void speakExactLine({
-    id: due.lineId,
-    assetKey: due.assetKey,
-    text: due.text,
+  return holdCueSchedule(step.holdSeconds, {
+    random: Math.random,
+    effort: stationEffort(step),
+    kettlebellContext,
+    includeCountdown: true,
+    includeHoldDone: true,
   });
 }
 
-function cueAt(
-  left: number,
-  schedule: readonly HoldCueEvent[],
-): HoldCueEvent | undefined {
-  return schedule.find((event) => event.atSecondsLeft === left);
-}
-
-function setText(root: HTMLElement, selector: string, text: string): void {
-  const el = root.querySelector(selector);
-  if (el) {
-    el.textContent = text;
-  }
+function syncHoldProgress(state: ViewState, holdLeft: number, sideSwitchLeft: number): void {
+  state.holdLeft = holdLeft;
+  state.sideSwitchLeft = sideSwitchLeft;
 }

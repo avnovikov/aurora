@@ -1,5 +1,8 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { SWIPE_BACK_MS, SWIPE_EXIT_MS } from "../src/ui/sessionSwipe";
+
+/** Below this, a "visible" SVG is effectively collapsed (0×0 layout). */
+const MIN_PAINTED_DOODLE_PX = 8;
 
 const PROFILE_KEY = "aurora.poc.profile.v1";
 /** Fake time between two touch moves: one 60 Hz frame. */
@@ -8,15 +11,23 @@ const FRAME_MS = 16;
 const SETTLE_MS = Math.max(SWIPE_EXIT_MS, SWIPE_BACK_MS) + 140;
 /** More swipes than any warm-up has stations and gaps. */
 const MAX_WARMUP_SWIPES = 40;
-/** The gap rest's eyebrow starts with this, then the next station's name. */
-export const GAP_PREFIX = "Rest · next ";
+/** Station-gap next line starts with this, then the next station's name. */
+export const GAP_PREFIX = "next ";
+
+export interface StartSessionOptions {
+  /** Plan block kind to add (`core` for abs holds). Default: first Add-days chip. */
+  blockKind?: "upper" | "lower" | "core" | "full";
+}
 
 /**
  * Open the app with a fake clock (timers only move when a test says so),
  * add one training day, and start a session from Today. Lands on the
  * first warm-up station.
  */
-export async function startSession(page: Page): Promise<void> {
+export async function startSession(
+  page: Page,
+  options: StartSessionOptions = {},
+): Promise<void> {
   await page.clock.install();
   await page.goto("/");
   await page.evaluate(
@@ -26,7 +37,10 @@ export async function startSession(page: Page): Promise<void> {
   await page.reload();
   await page.locator(".tab-bar").getByText("Plan").tap();
   // The add-day buttons sit in a closed menu; this test is about the session, not the menu.
-  await page.locator("[data-add-kind]").first().dispatchEvent("click");
+  const addChip = options.blockKind
+    ? page.locator(`[data-add-kind='${options.blockKind}']`)
+    : page.locator("[data-add-kind]").first();
+  await addChip.dispatchEvent("click");
   await page.locator(".tab-bar").getByText("Today").tap();
   await page.locator("[data-sleep-value='good']").tap();
   await page.locator("[data-start]").tap();
@@ -46,14 +60,35 @@ export function workSwipeSurface(page: Page): Locator {
   return page.locator("[data-swipe-stage='work'] .session-frame");
 }
 
-/** The phase eyebrow above the hero: "Warmup", "Rest", "Get ready", "Set 2 of 4". */
+/** Phase eyebrow above the hero: "Warmup", "Rest", "Get ready", "Cool-down". */
 export function phaseLine(page: Page): Locator {
   return page.locator(".session-phase");
 }
 
-/** Work-rest next-set line (`next Name · Set n of m`), beside the compact doodle. */
+/** Shared set line on warmup (multi-round) and work: "Set 2 of 4". */
+export function setLine(page: Page): Locator {
+  return page.locator(".session-set");
+}
+
+/** Rest next-move line (`next Name…`) above the countdown. */
 export function restNextLine(page: Page): Locator {
   return page.locator(".rest-next-line");
+}
+
+/** Next-move doodle on the rest dose row (right of the seconds). */
+export function restNextDoodle(page: Page): Locator {
+  return page.locator(".session-dose--rest .rest-next-doodle .doodle");
+}
+
+/**
+ * Assert the rest-next doodle has a real layout box.
+ * ViewBox-only SVGs with `width: auto` and only `max-height` collapse to 0×0.
+ */
+export async function expectRestNextDoodlePainted(page: Page): Promise<void> {
+  const box = await restNextDoodle(page).boundingBox();
+  expect(box, "rest-next doodle must have a layout box").toBeTruthy();
+  expect(box!.width, "rest-next doodle width").toBeGreaterThan(MIN_PAINTED_DOODLE_PX);
+  expect(box!.height, "rest-next doodle height").toBeGreaterThan(MIN_PAINTED_DOODLE_PX);
 }
 
 export function moveName(page: Page): Locator {
@@ -133,4 +168,43 @@ export async function swipeUntil(page: Page, kind: "rest" | "work"): Promise<voi
     await swipe(page, stage(page));
   }
   throw new Error(`no ${kind} stage after ${MAX_WARMUP_SWIPES} swipes`);
+}
+
+/** Ticking seconds on a work hold hero. */
+export function workHoldLeft(page: Page): Locator {
+  return page.locator("[data-work-hold-left]");
+}
+
+/** Hold cue slot under the work countdown (schedule lines are voice-only). */
+export function workHoldCue(page: Page): Locator {
+  return page.locator("[data-swipe-stage='work'] [data-hold-cue]");
+}
+
+const MAX_WORK_HOLDS_SWIPES = 24;
+
+/**
+ * From a warm-up station (or later), swipe forward until a work hold timer is on screen.
+ */
+export async function swipeUntilWorkHold(page: Page): Promise<number> {
+  if (!(await stage(page, "work").count())) {
+    await swipeUntil(page, "work");
+  }
+  for (let i = 0; i < MAX_WORK_HOLDS_SWIPES; i += 1) {
+    if (await stage(page, "rest").count()) {
+      await swipe(page, stage(page, "rest"));
+      continue;
+    }
+    if (!(await stage(page, "work").count())) {
+      break;
+    }
+    if (await workHoldLeft(page).count()) {
+      const seconds = Number(await workHoldLeft(page).textContent());
+      if (!Number.isFinite(seconds) || seconds <= 0) {
+        throw new Error(`work hold left is not a positive number: ${seconds}`);
+      }
+      return seconds;
+    }
+    await swipe(page, workSwipeSurface(page));
+  }
+  throw new Error(`no work hold after ${MAX_WORK_HOLDS_SWIPES} work/rest swipes`);
 }

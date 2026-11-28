@@ -1,7 +1,6 @@
 import type { StopReason } from "../domain/types";
 import {
   appendSet,
-  editAddedLoad,
   editNextReps,
   prescribedForNextSet,
   workStateAfterLoggedSet,
@@ -23,6 +22,8 @@ import type { PlannedSession } from "../rules/planSession";
 import { speakCoachLine } from "../voice/coachVoice";
 import { pulseConnectedAt, pulseLostSim } from "./pulseState";
 import { applyConnectHeartRateResult } from "./sessionPulse";
+import { loadAthleteState } from "./athleteState";
+import { applyAddedLoadChange } from "./sessionLoadCousin";
 import type { ViewState } from "./sessionTypes";
 import { currentWork } from "./sessionState";
 import { wireSwipe } from "./sessionSwipe";
@@ -92,9 +93,9 @@ export function wireSessionControls(
     "[data-skip]": () => completeSet(planned, state, "skipped", handlers),
     "[data-reps-minus]": () => adjustNextReps(state, -1, handlers),
     "[data-reps-plus]": () => adjustNextReps(state, 1, handlers),
-    "[data-add-weight]": () => adjustAddedLoad(state, state.addWeightKg, handlers),
-    "[data-load-minus]": () => adjustAddedLoadBy(state, -1, handlers),
-    "[data-load-plus]": () => adjustAddedLoadBy(state, 1, handlers),
+    "[data-add-weight]": () => adjustAddedLoad(planned, state, state.addWeightKg, handlers),
+    "[data-load-minus]": () => adjustAddedLoadBy(planned, state, -1, handlers),
+    "[data-load-plus]": () => adjustAddedLoadBy(planned, state, 1, handlers),
     "[data-cooldown-start]": () => handlers.onStartCooldown(),
     "[data-cooldown-skip]": () => handlers.onSkipCooldown(),
   };
@@ -132,8 +133,10 @@ function wireWorkAdjustControls(root: HTMLElement, handlers: SessionControlHandl
     "[data-work-undo]": () => handlers.onWorkUndo(),
   };
   for (const [selector, onClick] of Object.entries(clicks)) {
-    const el = root.querySelector<HTMLElement>(selector);
-    el?.addEventListener("click", () => onClick(el));
+    // Easier appears twice (scrollable toolbar + sticky bar); wire every match.
+    root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+      el.addEventListener("click", () => onClick(el));
+    });
   }
   root.querySelectorAll<HTMLElement>("[data-work-swap-pick]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -214,24 +217,29 @@ function adjustNextReps(
 }
 
 function adjustAddedLoad(
+  planned: PlannedSession,
   state: ViewState,
   kg: number,
   handlers: SessionControlHandlers,
 ): void {
-  updateWorkState(state, ["work"], (work) => editAddedLoad(work, kg), handlers);
+  if (!state.workState || state.phase !== "work") {
+    return;
+  }
+  planned.work = applyAddedLoadChange(planned, state, kg, loadAthleteState()).work;
+  handlers.onPaint();
 }
 
 function adjustAddedLoadBy(
+  planned: PlannedSession,
   state: ViewState,
   delta: number,
   handlers: SessionControlHandlers,
 ): void {
-  updateWorkState(
-    state,
-    ["work"],
-    (work) => editAddedLoad(work, Math.max(0, work.addedLoadKg + delta)),
-    handlers,
-  );
+  const currentKg = state.workState?.addedLoadKg;
+  if (currentKg === undefined) {
+    return;
+  }
+  adjustAddedLoad(planned, state, Math.max(0, currentKg + delta), handlers);
 }
 
 function wirePulseSimButtons(
@@ -251,12 +259,18 @@ function wirePulseSimButtons(
   });
 }
 
+export interface CompleteSetOptions {
+  /** Work-hold auto timer already spoke hold_done — do not also say set_logged. */
+  skipSetLoggedVoice?: boolean;
+}
+
 /** Exported for unit tests; session wiring calls this from Log set / Failed / Skip and the forward swipe. */
 export function completeSet(
   planned: PlannedSession,
   state: ViewState,
   stopReason: SetStopReason,
   handlers: SessionControlHandlers,
+  options: CompleteSetOptions = {},
 ): void {
   const item = currentWork(planned, state);
   const work = state.workState;
@@ -287,7 +301,7 @@ export function completeSet(
     }),
   );
   persistSetMemory(item.exerciseId, completed, durationSeconds, handlers);
-  announceSetLoggedIfCompleted(stopReason);
+  announceSetLoggedIfCompleted(stopReason, options.skipSetLoggedVoice === true);
   if (isLastSetOrSkipped(state.setIndex, item.dose.sets, stopReason)) {
     handlers.onFinishExercise(
       restBeforeNextExercise(stopReason, state.workIndex, planned.work.length, item.restSeconds),
@@ -343,8 +357,11 @@ function loggedSetFields(input: {
   };
 }
 
-function announceSetLoggedIfCompleted(stopReason: SetStopReason): void {
-  if (stopReason === "completed") {
+function announceSetLoggedIfCompleted(
+  stopReason: SetStopReason,
+  skipSetLoggedVoice: boolean,
+): void {
+  if (stopReason === "completed" && !skipSetLoggedVoice) {
     void speakCoachLine("set_logged");
   }
 }

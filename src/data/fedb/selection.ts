@@ -113,6 +113,10 @@ export interface FedbReclassification {
 /** Source tags these as `stretching`; they are loaded strength work. */
 export const FEDB_RECLASSIFY: Readonly<Record<string, FedbReclassification>> = {
   "Crossover Reverse Lunge": { pattern: "squat", regions: ["legs"], type: "dynamic" },
+  // "Hang" in the name must not force isometric: these are ballistic cleans/pulls (#300).
+  "Double Kettlebell Alternating Hang Clean": { pattern: "hinge", regions: ["legs"], type: "dynamic" },
+  "Kettlebell Hang Clean": { pattern: "hinge", regions: ["legs"], type: "dynamic" },
+  "Kettlebell Sumo High Pull": { pattern: "hinge", regions: ["legs"], type: "dynamic" },
   "One Handed Hang": { pattern: "vertical_pull", regions: ["pull"], type: "isometric" },
   "Scissor Kick": { pattern: "core_anti_extension", regions: ["core"], type: "dynamic" },
   "Side Leg Raises": { pattern: "hinge", regions: ["legs"], type: "dynamic" },
