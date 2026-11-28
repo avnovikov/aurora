@@ -109,9 +109,15 @@ describe("enriched library", () => {
     expect(byName("Hanging Leg Raise").effort).toBe("reps");
   });
 
-  it("skips standards for stretches and warm-ups", () => {
+  it("skips standards for stretches; curated warm-up jacks keep a band (#300)", () => {
     expect(byName("Pigeon Pose").standards).toBeUndefined();
-    expect(byName("Jumping jacks").standards).toBeUndefined();
+    expect(byName("Jumping jacks").standards).toEqual({
+      novice: 20,
+      beginner: 30,
+      intermediate: 45,
+      advanced: 60,
+      elite: 90,
+    });
   });
 
   it("adds evidence-based safety notes", () => {
