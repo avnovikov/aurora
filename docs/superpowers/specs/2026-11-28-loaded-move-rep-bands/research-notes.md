@@ -24,3 +24,11 @@ Working-weight assumption (every method note): challenging but repeatable workin
 ## Audit counts (design-time)
 
 See `audit.json`: add_band 47, re_research_bw_parent 3, fix_generic_hold 2, exclude_drill 10, keep 12.
+
+## Progress (2026-11-28)
+
+- Catalogue: kettlebell swings → hinge work; hang cleans → dynamic reps; sumo high pull → hinge work.
+- Band families: exclude kettlebell/dumbbell/weighted/renegade/goblet from push-up/lunge/row/crunch families so loaded bands stick.
+- First + second research batches applied; `not_max_test` 126 → 83.
+- Loaded work moves with bands: **63 / 64** (drills stay tierless: 10/10).
+- **Deferred:** `wger_2661` Dumbbell Calf Raise — conditioning + dumbbell gear skips ladder placement, so researched rows never apply via `wantsStandards`. Needs a small enrich exception or pattern/placement change in a follow-up.

@@ -19,7 +19,7 @@ const RULES: ReadonlyArray<readonly [Pattern, readonly string[]]> = [
   [
     "hinge",
     [
-      "kettlebell swing", "kb swing",
+      "kettlebell swing", "kb swing", "sumo high pull",
       "bridge", "hip thrust", "deadlift", " rdl ", "good morning", "nordic", "hamstring curl",
       "hamstring kick", "glute", "kickback", "clam", "hydrant", "abduction", "adduction",
       "hyperextension", "superman", "skydiver", "arabesque", "scorpion", "elephant walk", "lateral walk",

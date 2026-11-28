@@ -1371,7 +1371,7 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     "id": "fedb_double_kettlebell_alternating_hang_clean",
     "name": "Double Kettlebell Alternating Hang Clean",
     "pattern": "hinge",
-    "type": "isometric",
+    "type": "dynamic",
     "muscles": [
       {
         "group": "hamstrings",
@@ -3015,7 +3015,7 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     "id": "fedb_kettlebell_hang_clean",
     "name": "Kettlebell Hang Clean",
     "pattern": "hinge",
-    "type": "isometric",
+    "type": "dynamic",
     "muscles": [
       {
         "group": "hamstrings",
@@ -3293,7 +3293,7 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
   {
     "id": "fedb_kettlebell_sumo_high_pull",
     "name": "Kettlebell Sumo High Pull",
-    "pattern": "mobility",
+    "pattern": "hinge",
     "type": "dynamic",
     "muscles": [
       {
@@ -3324,7 +3324,7 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     "joints": [],
     "role": "work",
     "regions": [
-      "general"
+      "legs"
     ],
     "cues": [
       "Place a kettlebell on the ground between your feet. Position your feet in a wide stance, and grasp the kettlebell with two hands. Set your hips back as far as possible, with your knees bent. Keep your chest and head up. This will be your starting position.",
