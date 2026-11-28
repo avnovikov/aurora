@@ -55,7 +55,7 @@ export const WGER_CATALOGUE: SeedExercise[] = [
   {
     "id": "wger_9",
     "name": "2 Handed Kettlebell Swing",
-    "pattern": "mobility",
+    "pattern": "hinge",
     "type": "dynamic",
     "muscles": [
       {
@@ -76,9 +76,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
       }
     ],
     "joints": [],
-    "role": "warmup",
+    "role": "work",
     "regions": [
-      "general"
+      "legs"
     ],
     "cues": [
       "Stand with your feet slightly wider than shoulder-width, the kettlebell on the floor about 20-30 cm in front of your toes.",
@@ -659,6 +659,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 25, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: bear-walk continuous (s); same family as bear crawl' },
     "regions": [
       "general",
       "legs"
@@ -1850,6 +1853,18 @@ export const WGER_CATALOGUE: SeedExercise[] = [
       "general",
       "legs"
     ],
+    "effort": "reps",
+    "standards": {
+      "novice": 17,
+      "beginner": 25,
+      "intermediate": 60,
+      "advanced": 100,
+      "elite": 150
+    },
+    "standardsSource": {
+      "kind": "endura",
+      "label": "Endura BW calf raise men 20–29"
+    },
     "cues": [
       "Stand upright with a dumbbell in each hand, arms hanging at your sides and feet hip-width apart. For a larger range of motion, stand with the balls of your feet on a step or a weight plate.",
       "Rise up onto your toes as high as you can and pause briefly at the top. Then lower your heels slowly until you feel a stretch in your calves. Keep your knees straight but not locked and your upper body upright."
@@ -2821,6 +2836,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 30, "intermediate": 45, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: high-knee-skips continuous (s)' },
     "regions": [
       "general",
       "legs"
@@ -3312,7 +3330,7 @@ export const WGER_CATALOGUE: SeedExercise[] = [
   {
     "id": "wger_331",
     "name": "Kettlebell Swings",
-    "pattern": "mobility",
+    "pattern": "hinge",
     "type": "dynamic",
     "muscles": [
       {
@@ -3325,9 +3343,8 @@ export const WGER_CATALOGUE: SeedExercise[] = [
       }
     ],
     "joints": [],
-    "role": "warmup",
+    "role": "work",
     "regions": [
-      "general",
       "legs"
     ],
     "cues": [
@@ -3815,6 +3832,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 30, "beginner": 45, "intermediate": 60, "advanced": 90, "elite": 120 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: march/jog-in-place continuous (s)' },
     "regions": [
       "general",
       "legs"
@@ -3850,6 +3870,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 20, "beginner": 35, "intermediate": 50, "advanced": 70, "elite": 100 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: marching high-knees continuous (s); easier than high knees' },
     "regions": [
       "general",
       "legs"
@@ -6415,6 +6438,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 25, "beginner": 35, "intermediate": 50, "advanced": 70, "elite": 100 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: step-jack continuous (s); easier than jumping jack' },
     "regions": [
       "general",
       "legs"

@@ -5317,6 +5317,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 23, "beginner": 31, "intermediate": 39, "advanced": 55, "elite": 63 },
+    "standardsSource": { "kind": "derived", "label": 'Derived from 3-MBT (Podstawski 2019) ÷1.2 — burpee adds push-up' },
     "regions": [
       "general",
       "legs",
@@ -5355,6 +5358,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 19, "beginner": 25, "intermediate": 32, "advanced": 45, "elite": 52 },
+    "standardsSource": { "kind": "derived", "label": 'Derived from burpee (Podstawski 2019 family) ÷1.2' },
     "regions": [
       "general",
       "legs",
@@ -5447,6 +5453,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 25, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: bear-crawl continuous (s); Revns / OTF-style' },
     "regions": [
       "general",
       "legs",
@@ -5497,6 +5506,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 10, "beginner": 20, "intermediate": 35, "advanced": 50, "elite": 75 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: crab-walk continuous (s); harder than bear crawl' },
     "regions": [
       "general",
       "legs",
@@ -5763,6 +5775,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "hold",
+    "standards": { "novice": 8, "beginner": 15, "intermediate": 25, "advanced": 40, "elite": 60 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: inchworm continuous (s)' },
     "regions": [
       "general",
       "legs",
@@ -5819,6 +5834,9 @@ export const HF_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
+    "effort": "reps",
+    "standards": { "novice": 20, "beginner": 30, "intermediate": 45, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: star-jump continuous reps; Fitbod working sets + jumping-jack continuous ladders' },
     "regions": [
       "general",
       "legs",

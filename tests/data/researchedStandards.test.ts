@@ -375,11 +375,18 @@ describe("band families (#262, user decisions 2026-11-21)", () => {
     expect(bandFamilyFor({ name: "Push-up", role: "work", effort: "reps", difficulty: "beginner", pattern: "horizontal_push" })?.id).toBe("push-up");
   });
 
-  it("weighted push-ups are tierless, not a family member: their reps depend on the load (user, 2026-11-21)", () => {
+  it("weighted push-ups keep a working-weight band and stay out of the push-up family (#300)", () => {
     const weighted = EXERCISE_GRAPH.wger_1902!;
-    expect(weighted.standardsSource?.kind).toBe("none");
-    expect(weighted.standards).toBeUndefined();
-    expect(isPlannable(weighted)).toBe(false);
+    expect(weighted.standardsSource?.kind).not.toBe("family");
+    expect(weighted.standardsSource?.kind).not.toBe("none");
+    expect(weighted.standards).toEqual({
+      novice: 3,
+      beginner: 5,
+      intermediate: 10,
+      advanced: 15,
+      elite: 20,
+    });
+    expect(isPlannable(weighted)).toBe(true);
   });
 
   it("the row family takes no pull-up or chin-up band", () => {

@@ -41,8 +41,9 @@ export const BAND_FAMILIES: readonly BandFamily[] = [
     patterns: ["horizontal_push"],
     keywords: ["push up", "pushup", "press up"],
     // Hindu and pike push-ups are harder (user, 2026-11-21); pike and handstand
-    // push-ups keep their own Endura pages.
-    skills: ["one arm", "single arm", "archer", "planche", "maltese", "typewriter", "clap", "superman", "hindu", "pike", "handstand", "hspu"],
+    // push-ups keep their own Endura pages. Externally loaded cousins keep their
+    // own researched bands (#300).
+    skills: ["one arm", "single arm", "archer", "planche", "maltese", "typewriter", "clap", "superman", "hindu", "pike", "handstand", "hspu", "kettlebell", "dumbbell", "weighted", "renegade"],
   },
   {
     id: "lunge",
@@ -50,7 +51,7 @@ export const BAND_FAMILIES: readonly BandFamily[] = [
     standards: ENDURA_SPLIT_SQUAT,
     patterns: ["squat"],
     keywords: ["lunge", "split squat"],
-    skills: ["pistol", "shrimp", "skater", "jump"],
+    skills: ["pistol", "shrimp", "skater", "jump", "kettlebell", "dumbbell", "weighted", "goblet"],
   },
   {
     id: "row",
@@ -60,7 +61,8 @@ export const BAND_FAMILIES: readonly BandFamily[] = [
     standards: std(7, 10, 13, 20, 25),
     patterns: ["horizontal_pull", "vertical_pull"],
     keywords: [" row", "australian"],
-    skills: ["one arm", "single arm", "archer", "front lever"],
+    // Externally loaded rows keep researched working-weight bands (#300).
+    skills: ["one arm", "single arm", "archer", "front lever", "kettlebell", "dumbbell", "weighted", "renegade"],
   },
   {
     id: "crunch",
@@ -69,7 +71,7 @@ export const BAND_FAMILIES: readonly BandFamily[] = [
     standards: std(16, 24, 40, 60, 85),
     patterns: ["core_compression"],
     keywords: ["crunch", "sit up", "situp"],
-    skills: ["v up", "jackknife", "dragon", "hanging", "gorilla"],
+    skills: ["v up", "jackknife", "dragon", "hanging", "gorilla", "kettlebell", "dumbbell", "weighted"],
   },
 ];
 
