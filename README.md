@@ -4,7 +4,7 @@
 [![CI](https://github.com/avnovikov/aurora/actions/workflows/ci.yml/badge.svg)](https://github.com/avnovikov/aurora/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/avnovikov/aurora?include_prereleases&style=flat)](https://github.com/avnovikov/aurora/releases)
 
-**v0.1.2 — from the `mvp` release line.** Day-to-day development targets **`dev`**; `mvp` is for releases. This README and its screenshots describe `dev`: the History weeks, the balance-first Body tab and the full doodle set arrive in the next release. App id `com.aurora.alvorada` (registered in Android Developer Console).
+**v0.1.4 — from the `release/0.1.4` line (promoted from `dev`).** Day-to-day development targets **`dev`**; `mvp` / `release/**` are for releases. App id `com.aurora.alvorada` (registered in Android Developer Console).
 
 **Aurora** is private, local-first calisthenics training for Android. **Rassvet** (Рассвет, “dawn”) is the soul mark shown in the app. The UI and spoken voice are British English (`en-GB`).
 
@@ -25,7 +25,7 @@ Four gaps in the apps I used are why I wrote Aurora.
 
 ## Download
 
-**[Download Aurora v0.1.2 for Android](https://github.com/avnovikov/aurora/releases/latest)**
+**[Download Aurora v0.1.4 for Android](https://github.com/avnovikov/aurora/releases/latest)**
 
 Install the APK by allowing installation from your browser or file manager when Android asks.
 
