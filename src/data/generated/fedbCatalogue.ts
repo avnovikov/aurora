@@ -950,9 +950,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: carioca cadence set" },
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 30, "intermediate": 45, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: carioca continuous (s); cadence agility drill' },
     "regions": [
       "general",
       "legs"
@@ -1614,8 +1614,8 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     "joints": [],
     "role": "work",
     "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: butt-kick cadence set" },
+    "standards": { "novice": 8, "beginner": 12, "intermediate": 20, "advanced": 35, "elite": 50 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: double-leg butt-kick continuous reps; Fitnesskar 10–15 / 20–30 s sets' },
     "regions": [
       "general",
       "legs"
@@ -1830,9 +1830,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: skipping cadence set" },
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 30, "intermediate": 45, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: fast-skipping continuous (s); BeginnerFitPath / Vertical Jump Lab 20–60 s' },
     "regions": [
       "general",
       "legs"
@@ -6149,8 +6149,8 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     "joints": [],
     "role": "work",
     "effort": "reps",
-    "standards": { "novice": 8, "beginner": 15, "intermediate": 30, "advanced": 45, "elite": 70 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: single-leg butt-kick" },
+    "standards": { "novice": 5, "beginner": 8, "intermediate": 12, "advanced": 20, "elite": 30 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: single-leg butt-kick continuous reps; harder than double-leg (Davies advanced)' },
     "regions": [
       "general",
       "legs"
@@ -6335,9 +6335,9 @@ export const FEDB_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 8, "beginner": 15, "intermediate": 30, "advanced": 45, "elite": 70 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: skating stride set" },
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 25, "intermediate": 40, "advanced": 55, "elite": 75 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: skating/skater continuous (s); BestExercise conditioning 20–30 s' },
     "regions": [
       "general",
       "legs"

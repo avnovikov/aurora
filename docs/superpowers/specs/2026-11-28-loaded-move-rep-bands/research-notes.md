@@ -32,4 +32,11 @@ See `audit.json`: add_band 47, re_research_bw_parent 3, fix_generic_hold 2, excl
 - First + second research batches applied; `not_max_test` 126 → 83.
 - Loaded work moves with bands: **63 / 64** (drills stay tierless: 10/10).
 - **`wger_2661` Dumbbell Calf Raise:** catalogue row carries Endura BW calf raise band 17/25/60/100/150 (same as `calf_raise`); no enrich exception.
-- **Conditioning work (option B):** catalogue/NTC rows get coaching bands for burpees, crawls, jacks, high knees, etc. Pure plyo/power tests (depth jump, bounds, long jump, star jump, …) stay `not_max_test`.
+- **Conditioning bands:**
+  - **Podstawski et al. 2019** ([PMC6815084](https://ncbi.nlm.nih.gov/pmc/articles/PMC6815084/)) 3-MBT men 18–25 Table 3 floors **28/38/47/66/76** → sourced on `ntc_squat_thrust` (no push-up protocol). `hf_139` / `hf_140` derived ÷1.2.
+  - **Web coaching (continuous seconds/reps)** for cadence work:
+    - Jumping jacks **20/30/45/60/90** s (Daily Burn / HelloMyTrainer / Revns).
+    - High knees **15/30/45/60/90** s; squat/plank jacks shorter; crawls timed.
+  - **Plyo web coaching audit (2026-11-28):**
+    - **Banded (cadence/bounce):** star jump **20/30/45/60/90** reps (Fitbod + jack cousin); ski hops **10/20/30/45/60** s (BestExercise continuous skater 20–30 s); butt kicks / skipping / skating / carioca from Fitnesskar, BeginnerFitPath, Vertical Jump Lab.
+    - **Stay `not_max_test` (coaching agrees):** depth jump (PoinT GO / NASM — height/RSI, 3–5×4–6, never to failure); standing/side long jump (distance cm); bench/box jump (height + low power volume); knee tuck jump (technique screen / power sets); rocket jump; single-leg lateral hop & diagonal bound (distance/control); snap-down & soft-landing holds (landing quality drills).

@@ -11,8 +11,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Plyometric bounding drill; quality and distance matter, no max-clean-rep norms exist. Prescribe by sets/contacts, not a rep ceiling.",
-    "check": "Bounding is a plyometric drill scored on distance and quality. Clean-rep norms don't exist, so not_max_test is correct. Keep it prescribed by contacts or sets."
+    "method": "2026-11-28: bounding scored on distance/quality, contacts budgeted per session. not_max_test confirmed.",
+    "check": "Bounding is a plyometric drill scored on distance and quality. Clean-rep norms don't exist, so not_max_test is correct. Keep it prescribed by contacts or sets. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -26,8 +26,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Box/bench jump is a power drill; the standard metric is height, not max reps. No rep norms found.",
-    "check": "Box and bench jumps are power drills measured by height. Rep norms don't exist, so not_max_test is correct."
+    "method": "2026-11-28 web coaching (NASM, Workout Mag, Daily Burn): box/bench jumps use low power volume (3\u20135\u00d73\u20138) or max height; never to failure. not_max_test confirmed.",
+    "check": "Box and bench jumps are power drills measured by height. Rep norms don't exist, so not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -41,8 +41,8 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "Depth jumps are reactive-strength plyometrics, measured by jump height or reactive strength index with low fixed volume. Rep ceilings are not a meaningful test.",
-    "check": "Depth jumps are measured by jump height or RSI (reactive strength index), with low fixed volume. A max-rep test would push people into fatigued, unsafe reps, so not_max_test is correct."
+    "method": "2026-11-28 web coaching re-check (PoinT GO, NASM/USA Triathlon): depth jumps programmed 3\u20135\u00d74\u20136 with RSI/height as the metric; coaches forbid training to failure. not_max_test confirmed.",
+    "check": "Depth jumps are measured by jump height or RSI (reactive strength index), with low fixed volume. A max-rep test would push people into fatigued, unsafe reps, so not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -56,8 +56,8 @@
     "confidence": "medium",
     "nsources": 1,
     "sources": "Tuck Jump Assessment protocol (JSSM 2017 / World Rugby) <https://passport.world.rugby/conditioning-for-rugby/advanced-conditioning-for-rugby-pre-level-2/functional-screening-and-dynamic-testing/the-tuck-jump-test>",
-    "method": "The only standard is the Myer Tuck Jump Assessment, which is a 10 s technique screen scored by deviations. It has no published rep norms or cutoffs.",
-    "check": "The Tuck Jump Assessment source (World Rugby passport, a plausible and relevant URL) is a 10 s technique screen scored on faults, not on rep count. not_max_test is correct."
+    "method": "2026-11-28: World Rugby tuck-jump screen is technique; SportsMonkie/USA Triathlon programme 3\u00d74\u201310 power sets. No max-clean-rep ladder. not_max_test confirmed.",
+    "check": "The Tuck Jump Assessment source (World Rugby passport, a plausible and relevant URL) is a 10 s technique screen scored on faults, not on rep count. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -71,8 +71,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Explosive vertical jump; judged by height and landing quality. No max-rep norms.",
-    "check": "A single-effort explosive jump scored on height and landing. No rep norms exist, so not_max_test is correct."
+    "method": "2026-11-28: still a single-effort vertical power drill (height). not_max_test confirmed.",
+    "check": "A single-effort explosive jump scored on height and landing. No rep norms exist, so not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -86,8 +86,8 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "Distance jump. Measured in cm, not reps.",
-    "check": "Scored as distance, not reps. not_max_test is correct."
+    "method": "2026-11-28: same as standing long jump \u2014 distance test, not max reps. not_max_test confirmed.",
+    "check": "Scored as distance, not reps. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -101,8 +101,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Lateral hop is an agility and landing-control drill. Hop tests in the literature measure distance or time, with no max-clean-rep norms found.",
-    "check": "Hop tests in the literature use distance or time, such as side-hop counts within a fixed time, not a max clean set. not_max_test is correct."
+    "method": "2026-11-28 (BestExercise): power 3\u20134\u00d74\u20136/leg with stick; continuous skater work is a different drill. Distance/control metric. not_max_test confirmed.",
+    "check": "Hop tests in the literature use distance or time, such as side-hop counts within a fixed time, not a max clean set. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -116,8 +116,8 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "Balance and landing-control drill. Quality is binary, so a rep ceiling is not meaningful.",
-    "check": "A landing and balance control drill. A rep ceiling has no meaning here, so not_max_test is correct."
+    "method": "2026-11-28: soft-landing holds are quality/balance, not a max-rep strip. not_max_test confirmed.",
+    "check": "A landing and balance control drill. A rep ceiling has no meaning here, so not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -126,13 +126,13 @@
     "effort": "hold",
     "current": "20/45/90/150/220",
     "final": "",
-    "status": "not_max_test",
-    "verdict": "accept",
+    "status": "no_data",
+    "verdict": "reject",
     "confidence": "medium",
-    "nsources": 0,
-    "sources": "",
-    "method": "Time-based plyometric/cardio drill (lateral hops). No hold-seconds norms exist, and effort is set by interval prescription.",
-    "check": "A timed interval cardio drill with no hold-seconds norms. not_max_test is correct, and the effort is set by interval prescription."
+    "nsources": 2,
+    "sources": "BestExercise lateral bounds conditioning 20\u201330 s continuous <https://bestexercise.co.uk/lateral-bounds/> ; programme.app ski jumps volume <https://programme.app/exercises/ski-jumps/902>",
+    "method": "2026-11-28: reclassified. Web coaching treats continuous ski/skater hops as timed conditioning (\u224820\u201330 s work intervals). Catalogue now carries hold band 10/20/30/45/60. Dropped from not_max_test so catalogue coaching applies.",
+    "check": "Catalogue web-coaching hold band replaces not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -146,8 +146,8 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "Landing-mechanics drill from athletic coaching (stance-snap). It is a technique pattern, not a strength test.",
-    "check": "A drill for landing mechanics, not a strength or endurance test. not_max_test is correct."
+    "method": "2026-11-28 (BeginnerFitPath, REP): snap-downs are landing drills at 3\u00d75 with a freeze \u2014 technique, not max reps. not_max_test confirmed.",
+    "check": "A drill for landing mechanics, not a strength or endurance test. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -161,8 +161,8 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "Standing long jump is a fitness test, but it is scored as distance (cm), not reps.",
-    "check": "A standard fitness test, but it is scored in cm, not reps. not_max_test is correct."
+    "method": "2026-11-28 web coaching re-check (TopEndSports, Worked Out Fitness): scored as distance (cm/in), not reps. not_max_test confirmed.",
+    "check": "A standard fitness test, but it is scored in cm, not reps. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
     "pattern": "conditioning",
@@ -171,13 +171,13 @@
     "effort": "reps",
     "current": "10/20/35/50/75",
     "final": "",
-    "status": "not_max_test",
-    "verdict": "accept",
+    "status": "no_data",
+    "verdict": "reject",
     "confidence": "medium",
     "nsources": 2,
-    "sources": "Eat This: jumping jacks fitness test <https://www.eatthis.com/jumping-jacks-fitness-test/> ; HuffPost UK: jumping jacks by age <https://huffingtonpost.co.uk/entry/jumping-jack-good-number-by-age_uk_6749907ce4b0918713e2cbae>",
-    "method": "Searched for star jump and jumping-jack norms. Only popular-press per-minute figures exist (Eat This: intermediate 50-60, advanced 70+ per 60 s; HuffPost/Daily Mail age norms men 25: 60-70). They conflict and measure paced cardio over 60 s, not a max clean single set. Mapping them onto the five tiers would be a guess, so no proposal.",
-    "check": "The only figures are popular-press jumping-jack counts per 60 s. Eat This and HuffPost UK are real, relevant pages, but they disagree with each other and measure paced cardio, not a max clean set. Declining to map them onto the tiers is defensible. If the app needs a band, it should remain an interval prescription."
+    "sources": "Fitbod star jump working sets <https://fitbod.me/exercises/star-jump> ; Daily Burn / HelloMyTrainer jumping-jack continuous ladders (star jump \u2248 jack cousin)",
+    "method": "2026-11-28: reclassified. Fitbod working sets ~9\u201312 plus jumping-jack continuous web ladders \u2192 catalogue reps band 20/30/45/60/90 (same continuous meaning as jacks). Dropped from not_max_test.",
+    "check": "Catalogue web-coaching reps band replaces not_max_test."
   },
   {
     "pattern": "core_anti_extension",

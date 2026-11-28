@@ -659,9 +659,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 5, "beginner": 10, "intermediate": 20, "advanced": 30, "elite": 50 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: bear walk continuous set" },
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 25, "intermediate": 40, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: bear-walk continuous (s); same family as bear crawl' },
     "regions": [
       "general",
       "legs"
@@ -974,9 +974,6 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 3, "beginner": 6, "intermediate": 12, "advanced": 20, "elite": 30 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: bronco continuous set" },
     "regions": [
       "general",
       "legs"
@@ -1260,9 +1257,6 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: overhead claps cadence set" },
     "regions": [
       "general",
       "legs"
@@ -2842,9 +2836,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: high-knee skip cadence set" },
+    "effort": "hold",
+    "standards": { "novice": 15, "beginner": 30, "intermediate": 45, "advanced": 60, "elite": 90 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: high-knee-skips continuous (s)' },
     "regions": [
       "general",
       "legs"
@@ -3838,9 +3832,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 15, "beginner": 30, "intermediate": 60, "advanced": 90, "elite": 120 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: march/jog-in-place cadence" },
+    "effort": "hold",
+    "standards": { "novice": 30, "beginner": 45, "intermediate": 60, "advanced": 90, "elite": 120 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: march/jog-in-place continuous (s)' },
     "regions": [
       "general",
       "legs"
@@ -3876,9 +3870,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: marching high knees" },
+    "effort": "hold",
+    "standards": { "novice": 20, "beginner": 35, "intermediate": 50, "advanced": 70, "elite": 100 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: marching high-knees continuous (s); easier than high knees' },
     "regions": [
       "general",
       "legs"
@@ -6444,9 +6438,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 10, "beginner": 20, "intermediate": 40, "advanced": 60, "elite": 90 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: step jack cadence set" },
+    "effort": "hold",
+    "standards": { "novice": 25, "beginner": 35, "intermediate": 50, "advanced": 70, "elite": 100 },
+    "standardsSource": { "kind": "coaching", "label": 'Web coaching: step-jack continuous (s); easier than jumping jack' },
     "regions": [
       "general",
       "legs"
@@ -6610,9 +6604,6 @@ export const WGER_CATALOGUE: SeedExercise[] = [
     ],
     "joints": [],
     "role": "work",
-    "effort": "reps",
-    "standards": { "novice": 5, "beginner": 8, "intermediate": 12, "advanced": 20, "elite": 30 },
-    "standardsSource": { "kind": "coaching", "label": "Coaching: suspended crosses set" },
     "regions": [
       "general",
       "legs"

@@ -381,8 +381,6 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "hf_14": { kind: "family", standards: { novice: 11, beginner: 17, intermediate: 22, advanced: 29, elite: 36 }, source: "Push-up family band (Endura push-up)" },
   // Depth Jump
   "hf_141": { kind: "not_max_test", source: "Not a max-rep test" },
-  // Star Jump
-  "hf_150": { kind: "not_max_test", source: "Not a max-rep test" },
   // Superman Push-Up
   "hf_18": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 6, advanced: 12, elite: 20 }, parent: { id: "hf_17", step: "harder" }, source: "Derived from clap push-up" },
   // Forward Lean Dip
@@ -535,8 +533,6 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "ntc_reverse_snow_angel": { kind: "not_max_test", source: "Not a max-rep test" },
   // Side plank hip lifts
   "ntc_side_plank_hip_lift": { kind: "derived", standards: { novice: 13, beginner: 20, intermediate: 33, advanced: 50, elite: 70 }, parent: { id: "fedb_sit_up", step: "harder" }, source: "Derived from sit-up" },
-  // Ski hops
-  "ntc_ski_hops": { kind: "not_max_test", source: "Not a max-rep test" },
   // Spiderman plank
   "ntc_spiderman_plank": { kind: "derived", standards: { novice: 13, beginner: 20, intermediate: 33, advanced: 50, elite: 70 }, parent: { id: "fedb_sit_up", step: "harder" }, source: "Derived from sit-up" },
   // Staggered push-up
