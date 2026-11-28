@@ -128,6 +128,10 @@ for (const [key, plan] of Object.entries(branch.blockPlans)) {
   }
 }
 const seedTierless = new Set();
-for (const [key, plan] of Object.entries(branch.seed)) for (const w of plan.work) if (tierless(w.exerciseId)) seedTierless.add(w.exerciseId);
+for (const plan of Object.values(branch.seed)) {
+  for (const w of plan.work) {
+    if (tierless(w.exerciseId)) seedTierless.add(w.exerciseId);
+  }
+}
 
 console.log(JSON.stringify({ summary, reasons, unexplained: unexplained.slice(0, 60), unexplainedCount: unexplained.length, invariantViolations: violations.slice(0, 30), invariantCount: violations.length, seedTierless: [...seedTierless] }, null, 1));

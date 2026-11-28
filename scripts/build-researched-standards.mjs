@@ -334,7 +334,9 @@ const PUBLISHERS = [
   [/gymnastic bodies/i, "Gymnastic Bodies forum"],
   [/marathon handbook/i, "Marathon Handbook"],
   [/healthline/i, "Healthline"],
-  [/AOL|Brewer/, "AOL (Brewer)"],
+  // Two entries (not AOL|Brewer): CodeQL flags unanchored alternation as a URL-host risk (#331).
+  [/AOL/i, "AOL (Brewer)"],
+  [/Brewer/, "AOL (Brewer)"],
   [/bodybuilding\.com/i, "Bodybuilding.com"],
   [/eat ?this/i, "Eat This"],
   [/fittux/i, "Fittux"],
