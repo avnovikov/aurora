@@ -23,6 +23,9 @@ playwright-report/
 # Local fidelity / audit reports (regenerate with npm run descriptions:fidelity)
 reports/
 
+# Real-device AuroraSecure / WebView dumps (training data — never commit)
+.device-snapshots/
+
 # Capacitor / Android local
 android/.gradle/
 android/app/build/
