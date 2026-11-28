@@ -382,7 +382,8 @@ const PUBLISHERS = [
   // Two entries (not AOL|Brewer): CodeQL flags unanchored alternation as a URL-host risk (#331).
   [/AOL/i, "AOL (Brewer)"],
   [/Brewer/, "AOL (Brewer)"],
-  [/bodybuilding\.com/i, "Bodybuilding.com"],
+  // Avoid `bodybuilding.com`-shaped URL host regex (CodeQL js/regex/missing-regexp-anchor #331).
+  [/bodybuilding/i, "Bodybuilding.com"],
   [/eat ?this/i, "Eat This"],
   [/fittux/i, "Fittux"],
   [/fitwill/i, "Fitwill"],
