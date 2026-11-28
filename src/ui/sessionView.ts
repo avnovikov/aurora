@@ -460,7 +460,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     runStationHold(kind);
   };
 
-  /** Run the current warm-up or cool-down station; only warm-up gaps get the voice cue. */
+  /** Run the current warm-up or cool-down station. Both phases speak on the gap. */
   const runStationHold = (kind: "warmup" | "cooldown"): void => {
     clearWorkTimers();
     const isWarmup = kind === "warmup";
@@ -473,9 +473,9 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       onSideSwitch: () => {
         void speakCoachLine("change_side");
       },
-      onRestGap: (_gap, resume) => {
-        // Omit timedNext so gaps keep 5→1; cool-down silence is withVoice.
-        startRest(resume, isWarmup);
+      onRestGap: (_gap, resume, speak) => {
+        // timedNext stays off so a station gap keeps 5→1.
+        startRest(resume, speak);
       },
     });
   };

@@ -127,24 +127,52 @@ describe("startStationHold halfway cue", () => {
     expect(cue.textContent).toBe("");
   });
 
-  it("keeps cool-down holds silent at the end (halfway only when long enough)", () => {
-    const { root } = fakeRoot();
-    const onAdvance = vi.fn();
-    startStationHold(root, step(6), blankState(), "cooldown", {
-      onRestGap: vi.fn(),
-      onAdvance,
-      onPaint: vi.fn(),
-    });
+  it("speaks the same end hints on a cool-down hold as on a warm-up hold", () => {
+    const spokenIds = (phase: "warmup" | "cooldown"): string[] => {
+      speakExactLine.mockClear();
+      const { root } = fakeRoot();
+      const handle = startStationHold(root, step(12), blankState(), phase, {
+        onRestGap: vi.fn(),
+        onAdvance: vi.fn(),
+        onPaint: vi.fn(),
+      });
+      vi.advanceTimersByTime(12_000);
+      handle?.clear();
+      return speakExactLine.mock.calls.map((call) => call[0]?.id);
+    };
 
-    vi.advanceTimersByTime(3000);
-    expect(speakExactLine).toHaveBeenCalledTimes(1);
-    expect(speakExactLine.mock.calls[0]?.[0]).toMatchObject({
-      id: expect.stringMatching(/halfway/),
-    });
+    const warmupIds = spokenIds("warmup");
+    const cooldownIds = spokenIds("cooldown");
+    expect(cooldownIds).toEqual(warmupIds);
+    expect(cooldownIds).toEqual([
+      "halfway",
+      "five",
+      "four",
+      "three",
+      "two",
+      "one",
+      "hold_done",
+    ]);
+  });
 
-    vi.advanceTimersByTime(3000);
-    expect(onAdvance).toHaveBeenCalledTimes(1);
-    expect(speakExactLine).toHaveBeenCalledTimes(1);
+  it("asks the gap to speak on a cool-down station as well as a warm-up station", () => {
+    const speakOnGap = (phase: "warmup" | "cooldown"): unknown => {
+      const onRestGap = vi.fn();
+      const handle = startStationHold(
+        fakeRoot().root,
+        { ...step(1), gapSecondsAfter: 10 },
+        blankState(),
+        phase,
+        { onRestGap, onAdvance: vi.fn(), onPaint: vi.fn() },
+      );
+      vi.advanceTimersByTime(1000);
+      handle?.clear();
+      expect(onRestGap).toHaveBeenCalledTimes(1);
+      return onRestGap.mock.calls[0]?.[2];
+    };
+
+    expect(speakOnGap("cooldown")).toBe(true);
+    expect(speakOnGap("warmup")).toBe(true);
   });
 
   it("leaves the halfway cue to Change side on a per-side station", () => {
