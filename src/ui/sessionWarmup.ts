@@ -19,7 +19,7 @@ export interface WarmupTimerHandle {
 }
 
 export interface WarmupRunnerCallbacks {
-  onRestGap: (gapSeconds: number, resumeStations: () => void) => void;
+  onRestGap: (gapSeconds: number, resumeStations: () => void, speak: boolean) => void;
   onAdvance: () => void;
   onPaint: () => void;
   /** Halfway through a per-side station: cue "change side" (voice). */
@@ -64,22 +64,9 @@ export function startStationHold(
   let left = step.holdSeconds;
   const switchAt = sideSwitchAt(step);
   let switchLeft = 0;
-  // A per-side station already speaks "Change side" at its halfway point.
-  // Warmup one-sided holds match work holds: halfway (when it fits) + 5→1 + hold_done.
-  // Cool-down stays halfway-only (silent end).
   const kettlebellContext = isKettlebellExercise(step);
   setKettlebellCoachContext(kettlebellContext);
-  const endVoice = stationPhase === "warmup";
-  const schedule =
-    switchAt === null
-      ? holdCueSchedule(step.holdSeconds, {
-          random: Math.random,
-          effort: stationEffort(step),
-          kettlebellContext,
-          includeCountdown: endVoice,
-          includeHoldDone: endVoice,
-        })
-      : [];
+  const schedule = stationHoldCues(step, kettlebellContext);
   const spoken = new Set<number>();
   syncHoldProgress(state, left, switchLeft);
   paintHoldCountdown(root, "[data-warmup-left]", left);
@@ -91,10 +78,14 @@ export function startStationHold(
       state.phase = "rest";
       state.restLeft = gap;
       callbacks.onPaint();
-      callbacks.onRestGap(gap, () => {
-        state.phase = stationPhase;
-        callbacks.onAdvance();
-      });
+      callbacks.onRestGap(
+        gap,
+        () => {
+          state.phase = stationPhase;
+          callbacks.onAdvance();
+        },
+        SPEAK_ON_STATION_GAP,
+      );
     } else {
       callbacks.onAdvance();
     }
@@ -146,6 +137,26 @@ export function startStationHold(
     },
     finish,
   };
+}
+
+/** Warm-up and cool-down gaps both speak the rest cluster (get ready, 5→1, go). */
+const SPEAK_ON_STATION_GAP = true;
+
+/**
+ * One-sided warm-up and cool-down holds: halfway when it fits, then 5→1
+ * and hold_done. A per-side station speaks "Change side" instead.
+ */
+function stationHoldCues(step: WarmupStep, kettlebellContext: boolean) {
+  if (sideSwitchAt(step) !== null) {
+    return [];
+  }
+  return holdCueSchedule(step.holdSeconds, {
+    random: Math.random,
+    effort: stationEffort(step),
+    kettlebellContext,
+    includeCountdown: true,
+    includeHoldDone: true,
+  });
 }
 
 function syncHoldProgress(state: ViewState, holdLeft: number, sideSwitchLeft: number): void {
