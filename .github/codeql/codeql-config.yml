@@ -14,8 +14,8 @@ packs:
     - codeql/java-queries:AlertSuppression.ql
 
 # Skip dependency trees and Gradle outputs (see #206). For interpreted JS/TS
-# this drops extraction; for Java, Autobuild/manual still follows the compile
-# classpath — remaining Capacitor alerts are dismissed as won't-fix.
+# this drops extraction; for Java, the compile classpath may still see Capacitor
+# — remaining library alerts are dismissed as won't-fix.
 paths-ignore:
   - node_modules
   - "**/node_modules"
