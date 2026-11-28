@@ -36,11 +36,13 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Alternating Floor Press
   "fedb_alternating_floor_press": { kind: "not_max_test", source: "Not a max-rep test" },
   // Alternating Kettlebell Press
-  "fedb_alternating_kettlebell_press": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 15, advanced: 29, elite: 48 }, parent: { id: "hf_19", step: "harder" }, source: "Derived from pike push-up" },
+  //   StrongFirst double kettlebell STRONG! working ~5RM <https://www.strongfirst.com/brutally-strong-with-double-kettlebells/>
+  //   StrongFirst SFG volume press ladders to 5 <https://www.strongfirst.com/sfg-level-ii-prep-guide/>
+  "fedb_alternating_kettlebell_press": { kind: "sourced", standards: { novice: 2, beginner: 5, intermediate: 8, advanced: 12, elite: 15 }, source: "Sourced: StrongFirst" },
   // Alternating Kettlebell Row
-  "fedb_alternating_kettlebell_row": { kind: "not_max_test", source: "Not a max-rep test" },
+  "fedb_alternating_kettlebell_row": { kind: "derived", standards: { novice: 5, beginner: 8, intermediate: 12, advanced: 20, elite: 30 }, parent: { id: "fedb_one_arm_kettlebell_row", step: "same" }, source: "Derived from one-arm kettlebell row" },
   // Alternating Renegade Row
-  "fedb_alternating_renegade_row": { kind: "not_max_test", source: "Not a max-rep test" },
+  "fedb_alternating_renegade_row": { kind: "derived", standards: { novice: 4, beginner: 6, intermediate: 10, advanced: 16, elite: 25 }, parent: { id: "wger_490", step: "same" }, source: "Derived from renegade row" },
   // Bench Jump
   "fedb_bench_jump": { kind: "not_max_test", source: "Not a max-rep test" },
   // Bent-Knee Hip Raise
@@ -72,9 +74,9 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Crunches
   "fedb_crunches": { kind: "family", standards: { novice: 16, beginner: 24, intermediate: 40, advanced: 60, elite: 85 }, source: "Crunch and sit-up family band" },
   // Double Kettlebell Jerk
-  "fedb_double_kettlebell_jerk": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 12, advanced: 24, elite: 40 }, parent: { id: "fedb_alternating_kettlebell_press", step: "harder" }, source: "Derived from alternating kettlebell press" },
+  "fedb_double_kettlebell_jerk": { kind: "derived", standards: { novice: 1, beginner: 4, intermediate: 6, advanced: 10, elite: 12 }, parent: { id: "fedb_alternating_kettlebell_press", step: "harder" }, source: "Derived from alternating kettlebell press" },
   // Double Kettlebell Push Press
-  "fedb_double_kettlebell_push_press": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 12, advanced: 24, elite: 40 }, parent: { id: "fedb_alternating_kettlebell_press", step: "harder" }, source: "Derived from alternating kettlebell press" },
+  "fedb_double_kettlebell_push_press": { kind: "derived", standards: { novice: 1, beginner: 4, intermediate: 6, advanced: 10, elite: 12 }, parent: { id: "fedb_alternating_kettlebell_press", step: "harder" }, source: "Derived from alternating kettlebell press" },
   // Double Kettlebell Snatch
   "fedb_double_kettlebell_snatch": { kind: "derived", standards: { novice: 1, beginner: 4, intermediate: 8, advanced: 15, elite: 21 }, source: "Derived from kettlebell snatch" },
   // Double Kettlebell Windmill
@@ -98,7 +100,9 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Glute Kickback
   "fedb_glute_kickback": { kind: "not_max_test", source: "Not a max-rep test" },
   // Goblet Squat
-  "fedb_goblet_squat": { kind: "not_max_test", source: "Not a max-rep test" },
+  //   NASM goblet squat programming ~10-15 <https://www.nasm.org/resource-center/blog/training/how-to-perform-goblet-squats>
+  //   getfitcraft goblet squat levels 8-12 <https://getfitcraft.com/exercises/goblet-squats>
+  "fedb_goblet_squat": { kind: "sourced", standards: { novice: 5, beginner: 8, intermediate: 12, advanced: 20, elite: 30 }, source: "Sourced: NASM, GetFitCraft" },
   // Gorilla Chin/Crunch
   "fedb_gorilla_chin_crunch": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 6, advanced: 10, elite: 15 }, parent: { id: "pullup", step: "harder" }, source: "Derived from pull-up" },
   // Hanging Pike
@@ -120,7 +124,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Janda Sit-Up
   "fedb_janda_sit_up": { kind: "family", standards: { novice: 16, beginner: 24, intermediate: 40, advanced: 60, elite: 85 }, source: "Crunch and sit-up family band" },
   // Kettlebell Arnold Press
-  "fedb_kettlebell_arnold_press": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 12, advanced: 24, elite: 40 }, parent: { id: "fedb_alternating_kettlebell_press", step: "harder" }, source: "Derived from alternating kettlebell press" },
+  "fedb_kettlebell_arnold_press": { kind: "derived", standards: { novice: 1, beginner: 4, intermediate: 6, advanced: 10, elite: 12 }, parent: { id: "fedb_alternating_kettlebell_press", step: "harder" }, source: "Derived from alternating kettlebell press" },
   // Kettlebell Dead Clean
   "fedb_kettlebell_dead_clean": { kind: "not_max_test", source: "Not a max-rep test" },
   // Kettlebell Figure 8
@@ -138,11 +142,11 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Kettlebell Pirate Ships
   "fedb_kettlebell_pirate_ships": { kind: "not_max_test", source: "Not a max-rep test" },
   // Kettlebell Seated Press
-  "fedb_kettlebell_seated_press": { kind: "derived", standards: { novice: 5, beginner: 6, intermediate: 18, advanced: 35, elite: 58 }, parent: { id: "fedb_alternating_kettlebell_press", step: "easier" }, source: "Derived from alternating kettlebell press" },
+  "fedb_kettlebell_seated_press": { kind: "derived", standards: { novice: 3, beginner: 6, intermediate: 10, advanced: 15, elite: 18 }, parent: { id: "fedb_alternating_kettlebell_press", step: "easier" }, source: "Derived from alternating kettlebell press" },
   // Kettlebell Seesaw Press
-  "fedb_kettlebell_seesaw_press": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 15, advanced: 29, elite: 48 }, parent: { id: "fedb_alternating_kettlebell_press", step: "same" }, source: "Derived from alternating kettlebell press" },
+  "fedb_kettlebell_seesaw_press": { kind: "derived", standards: { novice: 2, beginner: 5, intermediate: 8, advanced: 12, elite: 15 }, parent: { id: "fedb_alternating_kettlebell_press", step: "same" }, source: "Derived from alternating kettlebell press" },
   // Kettlebell Thruster
-  "fedb_kettlebell_thruster": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 15, advanced: 29, elite: 48 }, parent: { id: "fedb_double_kettlebell_push_press", step: "easier" }, source: "Derived from double kettlebell push press" },
+  "fedb_kettlebell_thruster": { kind: "derived", standards: { novice: 2, beginner: 5, intermediate: 8, advanced: 12, elite: 15 }, parent: { id: "fedb_double_kettlebell_push_press", step: "easier" }, source: "Derived from double kettlebell push press" },
   // Kettlebell Turkish Get-Up (Lunge style)
   "fedb_kettlebell_turkish_get_up_lunge_style": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 5, advanced: 8, elite: 12 }, source: "Derived from coaching prescription (3–6 reps per side)" },
   // Kettlebell Turkish Get-Up (Squat style)
@@ -170,7 +174,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // One-Arm Kettlebell Clean
   "fedb_one_arm_kettlebell_clean": { kind: "not_max_test", source: "Not a max-rep test" },
   // One-Arm Kettlebell Clean and Jerk
-  "fedb_one_arm_kettlebell_clean_and_jerk": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 15, advanced: 29, elite: 48 }, parent: { id: "fedb_alternating_kettlebell_press", step: "same" }, source: "Derived from alternating kettlebell press" },
+  "fedb_one_arm_kettlebell_clean_and_jerk": { kind: "derived", standards: { novice: 2, beginner: 5, intermediate: 8, advanced: 12, elite: 15 }, parent: { id: "fedb_alternating_kettlebell_press", step: "same" }, source: "Derived from alternating kettlebell press" },
   // One-Arm Kettlebell Floor Press
   "fedb_one_arm_kettlebell_floor_press": { kind: "not_max_test", source: "Not a max-rep test" },
   // One-Arm Kettlebell Jerk
@@ -182,7 +186,9 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // One-Arm Kettlebell Push Press
   "fedb_one_arm_kettlebell_push_press": { kind: "not_max_test", source: "Not a max-rep test" },
   // One-Arm Kettlebell Row
-  "fedb_one_arm_kettlebell_row": { kind: "not_max_test", source: "Not a max-rep test" },
+  //   BarBend dumbbell row 8-12 hypertrophy / 6-8 strength <https://barbend.com/dumbbell-row/>
+  //   seto kettlebell row 8-12 muscle / 15-20 endurance <https://seto.fit/exercises/kettlebell-row/>
+  "fedb_one_arm_kettlebell_row": { kind: "sourced", standards: { novice: 5, beginner: 8, intermediate: 12, advanced: 20, elite: 30 }, source: "Sourced: BarBend, seto" },
   // One-Arm Kettlebell Snatch
   "fedb_one_arm_kettlebell_snatch": { kind: "not_max_test", source: "Not a max-rep test" },
   // One-Arm Kettlebell Split Jerk
@@ -190,7 +196,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // One-Arm Kettlebell Split Snatch
   "fedb_one_arm_kettlebell_split_snatch": { kind: "not_max_test", source: "Not a max-rep test" },
   // One-Arm Kettlebell Swings
-  "fedb_one_arm_kettlebell_swings": { kind: "not_max_test", source: "Not a max-rep test" },
+  "fedb_one_arm_kettlebell_swings": { kind: "derived", standards: { novice: 4, beginner: 8, intermediate: 16, advanced: 25, elite: 41 }, parent: { id: "wger_331", step: "harder" }, source: "Derived from kettlebell swings" },
   // One-Arm Open Palm Kettlebell Clean
   "fedb_one_arm_open_palm_kettlebell_clean": { kind: "not_max_test", source: "Not a max-rep test" },
   // One-Arm Overhead Kettlebell Squats
@@ -261,7 +267,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Two-Arm Kettlebell Military Press
   "fedb_two_arm_kettlebell_military_press": { kind: "not_max_test", source: "Not a max-rep test" },
   // Two-Arm Kettlebell Row
-  "fedb_two_arm_kettlebell_row": { kind: "not_max_test", source: "Not a max-rep test" },
+  "fedb_two_arm_kettlebell_row": { kind: "derived", standards: { novice: 6, beginner: 10, intermediate: 15, advanced: 24, elite: 36 }, parent: { id: "fedb_one_arm_kettlebell_row", step: "easier" }, source: "Derived from one-arm kettlebell row" },
   // Wind Sprints
   "fedb_wind_sprints": { kind: "derived", standards: { novice: 16, beginner: 24, intermediate: 40, advanced: 60, elite: 85 }, parent: { id: "fedb_sit_up", step: "same" }, source: "Derived from sit-up" },
   // Hindu Push-Up
@@ -767,6 +773,10 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "wger_2766": { kind: "not_max_test", source: "Not a max-rep test" },
   // Incline Plank With Alternate Floor Touch
   "wger_312": { kind: "derived", standards: { novice: 8, beginner: 12, intermediate: 22, advanced: 35, elite: 57 }, source: "Derived from forearm plank" },
+  // Kettlebell Swings
+  //   kettlebellsworkouts.com how many reps <https://kettlebellsworkouts.com/kettlebell-exercises-how-many-reps/>
+  //   HelloMyTrainer kettlebell swings sets by level <https://hellomytrainer.com/exercises/kettlebell-swings>
+  "wger_331": { kind: "sourced", standards: { novice: 5, beginner: 10, intermediate: 20, advanced: 30, elite: 50 }, source: "Sourced: KettlebellsWorkouts, HelloMyTrainer" },
   // L Hold
   //   Bodybuilding.com beginner L-sit guide <https://bodybuilding.com/content/ultimate-beginners-guide-to-the-l-sit.html>
   //   Gymnastic Bodies forum, static hold times <https://www.gymnasticbodies.com/forum/topic/3945-static-hold-times>
@@ -774,7 +784,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Prone Scapular Retraction - Arms at Side
   "wger_468": { kind: "not_max_test", source: "Not a max-rep test" },
   // Renegade Row
-  "wger_490": { kind: "not_max_test", source: "Not a max-rep test" },
+  "wger_490": { kind: "derived", standards: { novice: 4, beginner: 6, intermediate: 10, advanced: 16, elite: 25 }, parent: { id: "fedb_one_arm_kettlebell_row", step: "harder" }, source: "Derived from one-arm kettlebell row" },
   // Reverse Plank
   "wger_500": { kind: "derived", standards: { novice: 37, beginner: 55, intermediate: 105, advanced: 165, elite: 270 }, parent: { id: "hf_99", step: "same" }, source: "Derived from forearm plank" },
   // Shoulder Shrug
@@ -787,6 +797,8 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "wger_674": { kind: "family", standards: { novice: 7, beginner: 10, intermediate: 13, advanced: 20, elite: 25 }, source: "Row family band (bent-knee row norms)" },
   // Weighted Step-ups
   "wger_722": { kind: "not_max_test", source: "Not a max-rep test" },
+  // 2 Handed Kettlebell Swing
+  "wger_9": { kind: "derived", standards: { novice: 5, beginner: 10, intermediate: 20, advanced: 30, elite: 50 }, parent: { id: "wger_331", step: "same" }, source: "Derived from kettlebell swings" },
   // Biceps with TRX
   "wger_958": { kind: "not_max_test", source: "Not a max-rep test" },
   // TRX Rows

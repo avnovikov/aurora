@@ -55,7 +55,7 @@ export const WGER_CATALOGUE: SeedExercise[] = [
   {
     "id": "wger_9",
     "name": "2 Handed Kettlebell Swing",
-    "pattern": "mobility",
+    "pattern": "hinge",
     "type": "dynamic",
     "muscles": [
       {
@@ -76,9 +76,9 @@ export const WGER_CATALOGUE: SeedExercise[] = [
       }
     ],
     "joints": [],
-    "role": "warmup",
+    "role": "work",
     "regions": [
-      "general"
+      "legs"
     ],
     "cues": [
       "Stand with your feet slightly wider than shoulder-width, the kettlebell on the floor about 20-30 cm in front of your toes.",
@@ -3312,7 +3312,7 @@ export const WGER_CATALOGUE: SeedExercise[] = [
   {
     "id": "wger_331",
     "name": "Kettlebell Swings",
-    "pattern": "mobility",
+    "pattern": "hinge",
     "type": "dynamic",
     "muscles": [
       {
@@ -3325,9 +3325,8 @@ export const WGER_CATALOGUE: SeedExercise[] = [
       }
     ],
     "joints": [],
-    "role": "warmup",
+    "role": "work",
     "regions": [
-      "general",
       "legs"
     ],
     "cues": [

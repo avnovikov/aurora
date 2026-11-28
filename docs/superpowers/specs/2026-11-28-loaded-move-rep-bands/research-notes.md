@@ -1,0 +1,26 @@
+# Research notes — loaded-move rep bands (#300)
+
+Working-weight assumption (every method note): challenging but repeatable working bell (~8–15RM for grind lifts; a power bell for ballistics).
+
+## Pattern anchors (first pass)
+
+| Family | Band (N/B/I/A/E) | Sources | Mapping |
+|---|---|---|---|
+| Two-hand swing | 5/10/20/30/50 | [kettlebellsworkouts.com](https://kettlebellsworkouts.com/kettlebell-exercises-how-many-reps/) (beg 5–10, general 10–20); [HelloMyTrainer](https://hellomytrainer.com/exercises/kettlebell-swings) (3×10 / 5×15 / 10×15); Sport Science Insider endurance 20–30+ | Single-set max clean at power bell; novice = round(0.67×10) |
+| One-arm swing | 4/8/17/25/42 | Two-hand ÷ 1.2 (harder unilateral) | derived |
+| Strict press | 2/5/8/12/15 | StrongFirst volume ladders to 5, working ~5RM ([STRONG!](https://www.strongfirst.com/brutally-strong-with-double-kettlebells/), ROP ladders); SFG beginner press entry after solid 5s | Grind lift at ~5–8RM working bell |
+| Push press / jerk | 3/5/10/15/20 | Strict × ~1.2 with leg drive (coaching composite) | derived from strict |
+| Row (1-arm) | 5/8/12/20/30 | BarBend / Liftsmith 8–12 hypertrophy; seto 15–20 endurance; kbemom 10–12 | Max clean at working bell |
+| Loaded squat (goblet/front) | 5/8/12/20/30 | NASM ~10–15; getfitcraft 8–12; StrengthLevel popular 3×10 (prescription only, not 1RM kg) | Grind |
+| Hinge / deadlift | 5/8/12/20/30 | Same grind composite as squat/row | coaching composite |
+| Clean | 3/5/8/12/18 | Ballistic skill; shorter sets than swing | coaching composite |
+| Snatch | 2/4/8/12/16 | Harder than clean; SFG timed tests not used as strip | coaching composite |
+| Floor press | 5/8/12/18/25 | Unilateral loaded press accessory | coaching composite |
+| Windmill (strength) | 2/4/6/10/15 | Technique-limited loaded side bend | coaching composite |
+| Curl / isolation | 5/8/12/20/30 | Standard isolation working sets | coaching composite |
+| Weighted push-up | 3/5/10/15/20 | Harder than BW push-up family; working load | coaching composite |
+| Get-up | keep existing TGU bands unless BW-parent rule hits | — | — |
+
+## Audit counts (design-time)
+
+See `audit.json`: add_band 47, re_research_bw_parent 3, fix_generic_hold 2, exclude_drill 10, keep 12.

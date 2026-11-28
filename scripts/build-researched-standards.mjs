@@ -187,8 +187,14 @@ const STEP_OVERRIDES = {
   hf_127: "harder",
   hf_134: "harder",
   wger_2691: "harder",
-  fedb_alternating_kettlebell_press: "harder",
+  // fedb_alternating_kettlebell_press is sourced (#300); no longer derived from pike push-up.
   fedb_elbow_to_knee: "harder",
+  fedb_one_arm_kettlebell_swings: "harder",
+  wger_9: "same",
+  fedb_two_arm_kettlebell_row: "easier",
+  fedb_alternating_kettlebell_row: "same",
+  wger_490: "harder",
+  fedb_alternating_renegade_row: "same",
   // The method also quotes the parent's "x1.2", but the research numbers sit below the parent:
   fedb_double_kettlebell_push_press: "harder",
   // "pistol x1.2 twice (via archer level)": one step up from the archer squat.
@@ -334,6 +340,13 @@ const PUBLISHERS = [
   [/gymnastic bodies/i, "Gymnastic Bodies forum"],
   [/marathon handbook/i, "Marathon Handbook"],
   [/healthline/i, "Healthline"],
+  [/kettlebellsworkouts/i, "KettlebellsWorkouts"],
+  [/hellomytrainer/i, "HelloMyTrainer"],
+  [/\bNASM\b/i, "NASM"],
+  [/getfitcraft/i, "GetFitCraft"],
+  [/strongfirst/i, "StrongFirst"],
+  [/barbend/i, "BarBend"],
+  [/\bseto\b/i, "seto"],
   // Two entries (not AOL|Brewer): CodeQL flags unanchored alternation as a URL-host risk (#331).
   [/AOL/i, "AOL (Brewer)"],
   [/Brewer/, "AOL (Brewer)"],
