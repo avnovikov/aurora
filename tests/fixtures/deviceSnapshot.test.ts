@@ -58,8 +58,8 @@ describe(`device snapshot ${SNAPSHOT}`, () => {
     for (const id of v1Ids) {
       expect(memories[id]).toBeDefined();
     }
-    // Still 100: the snapshot already holds a row for every id the migration or inference touches, so no inferred-only rows are added.
-    expect(Object.keys(memories)).toHaveLength(100);
+    // 100 snapshot rows + 3 cousin backfills from weighted twins (#327).
+    expect(Object.keys(memories)).toHaveLength(103);
     const counted = Object.values(memories).filter(
       (m) => m.sessionsAtStandard > 0 || m.sessionsBelowFloor > 0,
     );
