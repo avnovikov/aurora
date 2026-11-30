@@ -1,11 +1,12 @@
+import { EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { resolveExerciseTiming } from "../domain/timing";
 import type { StopReason } from "../domain/types";
 import {
-  appendSet,
-  editNextReps,
-  prescribedForNextSet,
-  workStateAfterLoggedSet,
-  type ActiveWorkState,
-} from "../session/setLog";
+  connectHeartRate,
+  disconnectHeartRate,
+  PULSE_STRAP_DISCONNECTED,
+} from "../pulse/hrMonitor";
+import type { PlannedSession } from "../rules/planSession";
 import {
   loadMemories,
   recordBestReps,
@@ -14,19 +15,20 @@ import {
 } from "../session/history";
 import { loggedSetDurationSeconds, shouldArmSlowSetCue } from "../session/setDuration";
 import {
-  connectHeartRate,
-  disconnectHeartRate,
-  PULSE_STRAP_DISCONNECTED,
-} from "../pulse/hrMonitor";
-import type { PlannedSession } from "../rules/planSession";
+  appendSet,
+  editNextReps,
+  prescribedForNextSet,
+  workStateAfterLoggedSet,
+  type ActiveWorkState,
+} from "../session/setLog";
 import { speakCoachLine } from "../voice/coachVoice";
-import { pulseConnectedAt, pulseLostSim } from "./pulseState";
-import { applyConnectHeartRateResult } from "./sessionPulse";
 import { loadAthleteState } from "./athleteState";
 import { applyAddedLoadChange } from "./sessionLoadCousin";
-import type { ViewState } from "./sessionTypes";
+import { pulseConnectedAt, pulseLostSim } from "./pulseState";
+import { applyConnectHeartRateResult } from "./sessionPulse";
 import { currentWork } from "./sessionState";
 import { wireSwipe } from "./sessionSwipe";
+import type { ViewState } from "./sessionTypes";
 
 /** Stop reasons the session UI can log from buttons. */
 export type SetStopReason = Extract<
@@ -280,9 +282,16 @@ export function completeSet(
     return;
   }
   const prescribed = prescribedForNextSet(work);
-  const completed = completedRepsForStop(stopReason, prescribed);
   handlers.onWorkSetEnding(item.exerciseId);
   const durationSeconds = loggedSetDurationSeconds(work.setStartedAtMs, stopReason);
+  const exercise = EXERCISE_GRAPH[item.exerciseId];
+  if (!exercise) {
+    throw new Error(`Unknown work exercise: ${item.exerciseId}`);
+  }
+  const completed = completedRepsForStop(stopReason, prescribed, {
+    effort: resolveExerciseTiming(exercise).effort,
+    elapsedSeconds: durationSeconds,
+  });
   const averageBpm = averageBpmForLoggedSet(
     stopReason,
     work.setStartedAtMs,
@@ -315,9 +324,27 @@ export function completeSet(
   beginRest(state, handlers, item.restSeconds);
 }
 
-function completedRepsForStop(stopReason: SetStopReason, prescribed: number): number {
+/**
+ * How many reps/seconds to store for this stop. Hold + Failed uses elapsed
+ * seconds (#335); rep-set Failed still records the prescription.
+ */
+function completedRepsForStop(
+  stopReason: SetStopReason,
+  prescribed: number,
+  options: {
+    effort: "reps" | "hold";
+    elapsedSeconds: number | undefined;
+  },
+): number {
   if (stopReason === "skipped") {
     return 0;
+  }
+  if (
+    stopReason === "muscular_failure" &&
+    options.effort === "hold" &&
+    options.elapsedSeconds !== undefined
+  ) {
+    return options.elapsedSeconds;
   }
   return prescribed;
 }
