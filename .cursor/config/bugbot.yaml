@@ -20,5 +20,5 @@ prSummary:
   riskScore: true
 
 autofix:
-  # Keep off by default — Autofix burns Cloud Agent credits. Enable in dashboard if wanted.
-  mode: disabled # disabled | newBranch | existingBranch
+  # Applies Bugbot fixes on the open PR branch (uses Cloud Agent credits).
+  mode: existingBranch # disabled | newBranch | existingBranch
