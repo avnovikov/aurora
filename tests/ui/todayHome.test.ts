@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SESSION_TEMPLATES } from "../../src/data/seed";
 import { JOINT_IDS, JOINT_LABEL } from "../../src/settings/jointHistory";
-import { checkInHtml } from "../../src/ui/checkIn";
+import { checkInHtml, checkInModelFor } from "../../src/ui/checkIn";
 import { comingUpHtml } from "../../src/ui/comingUp";
 import { overrideControlsHtml } from "../../src/ui/overrideControls";
 import { todayHomeHtml } from "../../src/ui/todayHome";
@@ -9,6 +9,7 @@ import { useMemoryStorage } from "../helpers/storage";
 
 const legs = SESSION_TEMPLATES.find((t) => t.name === "Legs")!;
 const bars = SESSION_TEMPLATES.find((t) => t.name === "Bars")!;
+const skill = SESSION_TEMPLATES.find((t) => t.name === "Skill")!;
 const model = (over: Partial<Parameters<typeof todayHomeHtml>[0]> = {}) => ({
   next: legs,
   isOverride: false,
@@ -18,6 +19,7 @@ const model = (over: Partial<Parameters<typeof todayHomeHtml>[0]> = {}) => ({
   ...over,
 });
 const count = (html: string, needle: string) => html.split(needle).length - 1;
+const checkIn = checkInHtml(checkInModelFor(legs, [legs, bars, skill]));
 
 describe("Today page", () => {
   const html = todayHomeHtml(model());
@@ -94,14 +96,52 @@ describe("Today page", () => {
     const deload = todayHomeHtml(model({ deloadActive: true }));
     expect(deload.indexOf("data-deload-note")).toBeLessThan(deload.indexOf("data-checkin"));
   });
+
+  it("explains block letters A B C under the fold", () => {
+    expect(html).toContain("today-letter-legend");
+    expect(html).toContain("A · Working day");
+    expect(html).toContain("B · Easier day");
+    expect(html).toContain("C · Focus day");
+    expect(html.indexOf("data-checkin")).toBeLessThan(html.indexOf("today-letter-legend"));
+  });
+});
+
+describe("checkInModelFor", () => {
+  it("omits Then buttons when only today is upcoming", () => {
+    expect(checkInModelFor(legs, [legs]).later).toEqual([]);
+    expect(checkInModelFor(legs, []).later).toEqual([]);
+  });
+
+  it("labels only the next two forecast days as Then 2 and Then 3", () => {
+    const one = checkInModelFor(legs, [legs, bars]);
+    expect(one.later).toHaveLength(1);
+    expect(one.later[0]).toEqual({
+      templateId: bars.id,
+      label: expect.stringMatching(/^Then 2 ·/),
+    });
+    const many = checkInModelFor(legs, [legs, bars, skill, legs]);
+    expect(many.later.map((item) => item.templateId)).toEqual([bars.id, skill.id]);
+  });
 });
 
 describe("check-in", () => {
-  const html = checkInHtml("Start Legs");
+  const html = checkIn;
 
   it("names the session on Start and explains why it starts disabled", () => {
-    expect(html).toMatch(/data-start disabled>Start Legs</);
+    expect(html).toMatch(/data-start disabled>Start Lower body</);
     expect(html).toContain("Pick how you slept to start.");
+  });
+
+  it("offers a quiet Light day start for the same session", () => {
+    expect(html).toMatch(/data-start-light disabled>Lower body Light day</);
+    expect(html).not.toContain("Same moves, fewer sets");
+  });
+
+  it("offers Then 2 and Then 3 for the next planned queue days", () => {
+    expect(html).toContain(`data-start-later="${bars.id}"`);
+    expect(html).toContain(`data-start-later="${skill.id}"`);
+    expect(html).toMatch(new RegExp(`data-start-later="${bars.id}"[^>]*>Then 2 ·`));
+    expect(html).toMatch(new RegExp(`data-start-later="${skill.id}"[^>]*>Then 3 ·`));
   });
 
   it("drops the developer note and the duplicate branding", () => {
@@ -133,7 +173,7 @@ describe("check-in", () => {
     expect(html).toMatch(/<div class="today-pain" role="group" aria-label="Any pain today\?">/);
   });
 
-  it("links Start to its hint and keeps the hints under it", () => {
+  it("links Start to its hint and keeps the hints under the start stack", () => {
     const hintId = /<button[^>]*aria-describedby="([^"]+)"[^>]*data-start disabled>/.exec(html)?.[1];
     expect(hintId).toBeTruthy();
     expect(html).toMatch(new RegExp(`<p[^>]*id="${hintId}" data-start-hint>Pick how you slept to start.</p>`));
