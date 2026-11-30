@@ -46,7 +46,9 @@ export function dropInferred(memory: ExerciseMemory): ExerciseMemory {
 }
 
 /** The athlete's own evidence: Library pick or logged reps. */
-export function testedTier(memory: ExerciseMemory): SkillTier | undefined {
+export function testedTier(
+  memory: Pick<ExerciseMemory, "declaredTier" | "loggedTier">,
+): SkillTier | undefined {
   return maxOf([memory.declaredTier, memory.loggedTier]);
 }
 
