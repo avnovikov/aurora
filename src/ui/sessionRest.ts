@@ -37,8 +37,16 @@ function paintRest(
   goOnOffered: boolean,
 ): void {
   setText(root, "[data-rest-left]", String(Math.max(left, 0)));
-  setText(root, "[data-rest-cue]", heldCue?.text ?? "");
+  setTextIfChanged(root, "[data-rest-cue]", heldCue?.text ?? "");
   setCueLatch(root, goOnOffered);
+}
+
+/** The cue is a live region: rewriting the same text every tick can make a screen reader repeat it. */
+function setTextIfChanged(root: HTMLElement, selector: string, text: string): void {
+  const el = root.querySelector(selector);
+  if (el && el.textContent !== text) {
+    el.textContent = text;
+  }
 }
 
 function setCueLatch(root: HTMLElement, latched: boolean): void {

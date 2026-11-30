@@ -210,6 +210,35 @@ function surfaceHtml(
   state: ViewState,
   adjust: WorkAdjustUi | null,
 ): Surface {
+  const surface = stageSurfaceHtml(planned, state, adjust);
+  if (state.phase !== "rest") {
+    return surface;
+  }
+  return { ...surface, barActions: restActionsHtml(restStartLabel(planned, state)) };
+}
+
+/** Ends the rest like a left swipe, for anyone who cannot or does not swipe (WCAG 2.5.1). */
+function restActionsHtml(label: string): string {
+  return `
+        <div class="work-actions">
+          <button type="button" class="cta" data-rest-skip>${escapeHtml(label)}</button>
+        </div>`;
+}
+
+/** "Start set 2" on a rest between sets; "Start now" on a warm-up or cool-down gap. */
+function restStartLabel(planned: PlannedSession, state: ViewState): string {
+  const stationGap = isWarmupSurface(planned, state) || isCooldownSurface(planned, state);
+  if (stationGap || !state.workState || !currentWork(planned, state)) {
+    return "Start now";
+  }
+  return `Start set ${state.setIndex}`;
+}
+
+function stageSurfaceHtml(
+  planned: PlannedSession,
+  state: ViewState,
+  adjust: WorkAdjustUi | null,
+): Surface {
   if (isWarmupSurface(planned, state)) {
     return offWork(warmupHtml(planned, state));
   }
@@ -341,7 +370,7 @@ function stationGapHtml(next: WarmupStep | undefined, state: ViewState): string 
     <div class="rest-stage swipe-stage" data-swipe-stage="rest">
       ${restHeroHtml("Rest", state, { lead, doodle })}
       <section class="session-read">
-        <p class="hint">Swipe left to start it now</p>
+        <p class="hint">or swipe left</p>
       </section>
     </div>
   `;
@@ -358,15 +387,17 @@ function restHeroHtml(
 ): string {
   const lead = options.lead ?? "";
   const doodleBlock = options.doodle
-    ? `<div class="rest-next-doodle">${options.doodle}</div>`
+    ? `<div class="rest-next-doodle" aria-hidden="true">${options.doodle}</div>`
     : "";
+  // Fixed digit box: the doodle beside it must not move as 10 becomes 9.
+  const digits = String(Math.max(state.restLeft, 0)).length;
   const extra = options.extra ?? "";
   return `
       <section class="session-hero">
-        <p class="eyebrow session-phase">${eyebrow}</p>
+        <h1 class="eyebrow session-phase">${eyebrow}</h1>
         ${lead}
-        <div class="session-dose session-dose--rest">${doseFigureHtml(`<span class="reps" data-rest-left>${state.restLeft}</span>`, SECONDS_UNIT_HTML)}${doodleBlock}</div>
-        <p class="rest-cue" data-rest-cue></p>
+        <div class="session-dose session-dose--rest">${doseFigureHtml(`<span class="reps" data-rest-left style="--rest-digits: ${digits}">${state.restLeft}</span>`, SECONDS_UNIT_HTML)}${doodleBlock}</div>
+        <p class="rest-cue" data-rest-cue role="status"></p>
         ${extra}
       </section>`;
 }
@@ -452,13 +483,27 @@ function nextSetReps(state: ViewState, fallback: number): number {
   return state.workState ? prescribedForNextSet(state.workState) : fallback;
 }
 
+/** Id of the "Next set reps" label that names the rest stepper. */
+const REST_REPS_LABEL_ID = "rest-reps-label";
+
+interface StepperOptions {
+  /** "s" for a timed hold, "reps" otherwise: the buttons say which they change. */
+  unit: string;
+  /** Id of a visible label for the row; makes it a named group. */
+  labelledBy?: string;
+}
+
 /** Shared − / value / + stepper: the work hero and the rest "Next set reps" row. */
-function repsStepperHtml(rowClass: string, valueHtml: string): string {
+function repsStepperHtml(rowClass: string, valueHtml: string, options: StepperOptions): string {
+  const word = options.unit === "s" ? "second" : "rep";
+  const group = options.labelledBy
+    ? ` role="group" aria-labelledby="${escapeHtml(options.labelledBy)}"`
+    : "";
   return `
-      <div class="row ${rowClass}">
-        <button type="button" class="rest-step" data-reps-minus aria-label="One fewer">−</button>
+      <div class="row ${rowClass}"${group}>
+        <button type="button" class="rest-step" data-reps-minus aria-label="One fewer ${word}">−</button>
         ${valueHtml}
-        <button type="button" class="rest-step" data-reps-plus aria-label="One more">+</button>
+        <button type="button" class="rest-step" data-reps-plus aria-label="One more ${word}">+</button>
       </div>`;
 }
 
@@ -479,7 +524,7 @@ function workUnit(item: PlannedWorkItem): string {
 /** The work dose as the hero: − / big number + unit / +. */
 function workDoseHtml(reps: number, unit: string): string {
   const figure = doseFigureHtml(`<span class="reps">${reps}</span>`, `<span class="session-dose-unit">${unit}</span>`);
-  return repsStepperHtml("session-dose work-reps-row", figure);
+  return repsStepperHtml("session-dose work-reps-row", figure, { unit });
 }
 
 /** Quiet toolbar button: `Label: move` for the aria-label. */
@@ -626,9 +671,12 @@ function restHtml(planned: PlannedSession, state: ViewState): string {
         extra: getReadyNote,
       })}
       <section class="session-read">
-        <p class="tagline">Next set reps</p>
-        ${repsStepperHtml("rest-reps-row", `<span class="reps-edit">${reps}</span>`)}
-        <p class="hint">Swipe left to end the rest now</p>
+        <p class="tagline" id="${REST_REPS_LABEL_ID}">Next set reps</p>
+        ${repsStepperHtml("rest-reps-row", `<span class="reps-edit">${reps}</span>`, {
+          unit: item ? workUnit(item) : "reps",
+          labelledBy: REST_REPS_LABEL_ID,
+        })}
+        <p class="hint">or swipe left</p>
       </section>
     </div>
   `;
