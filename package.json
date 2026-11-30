@@ -27,7 +27,9 @@
     "doodles": "tsx scripts/generate-doodles.ts",
     "doodles:check": "node scripts/measure-doodle-fit.mjs",
     "doodles:cards": "tsx scripts/doodle-cards.ts",
-    "doodles:missing": "tsx scripts/rank-missing-doodles.ts"
+    "doodles:missing": "tsx scripts/rank-missing-doodles.ts",
+    "codeql:db": "bash scripts/codeql-local.sh db",
+    "codeql:scan": "bash scripts/codeql-local.sh scan"
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.2",
