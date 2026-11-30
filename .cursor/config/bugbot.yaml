@@ -1,0 +1,24 @@
+# Cursor Bugbot — repo settings (read from the PR *base* branch).
+# Dashboard / personal overrides can still win for some fields; see Cursor Bugbot docs.
+version: 1
+
+triggers:
+  drafts: true
+  frequency: everyPush # everyPush | oncePerPr
+
+review:
+  # Prefer low while usage is prepaid / ~€10-scale; raise to default/high later if needed.
+  effort: low # low | default | high | smart
+  smartPrompt: >-
+    Prefer Low for docs-only, Dependabot, or tiny config PRs. Prefer Default when
+    src/, tests/, e2e/, or Capacitor/Android app code changes. Prefer High only for
+    large cross-cutting refactors of rules, session, or storage.
+  incremental: true
+
+prSummary:
+  mode: comment # disabled | description | comment
+  riskScore: true
+
+autofix:
+  # Keep off by default — Autofix burns Cloud Agent credits. Enable in dashboard if wanted.
+  mode: disabled # disabled | newBranch | existingBranch
