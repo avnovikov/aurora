@@ -409,10 +409,10 @@ The compare script was tightened in this run. `dev` records no band source kind,
 
 ## Follow-ups
 
-1. Replace or drop the AOL/Brewer citation on the two ab wheel rows (404).
-2. Decide the generic leftovers: Maltese Push-Up and Planche Push-Up (skill push-ups with no rep-move parent); the rest have no data after two passes. The placeholder skills (Manna, Ice Cream Maker, Pelican Curl) are skills the user kept as they are.
+1. ~~Replace or drop the AOL/Brewer citation on the two ab wheel rows (404).~~ Done in #271 polish: citation dropped; bands unchanged; labels are StrengthLevel + FitnessVolt only.
+2. ~~Decide the generic leftovers…~~ Done in #271 housekeeping: leftovers and placeholder skills stay on the generic table with explicit Library labels (`Generic by difficulty — …`); Progress labels Endura men 20–29 and defines Novice→Elite in plain language. No new invented bands.
 3. Recheck the Crow Pose, Elbow Lever and Bear plank elite bands.
-4. Any dose rule of their own for tierless moves (contacts for plyometrics, load for kettlebell moves) needs evidence first; until then the generator does not pick them.
+4. Any dose rule of their own for tierless moves (contacts for plyometrics, load for kettlebell moves) needs evidence first; until then the generator does not pick them. Remaining anchor conflicts and skill pins stay deferred (see below).
 
 **Skills: not changed (user decision).** Straddle against full planche, tuck L-sit against L-sit, the muscle-up's advanced tier, the scapular pull-up, Wall walk-up and Japanese Handstand, and the placeholder skills (Manna, Ice Cream Maker, Pelican Curl). Their conflicts stay pinned.
 
