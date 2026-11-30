@@ -100,7 +100,8 @@ function workChalkLabel(planned: PlannedSession, state: ViewState): string {
   if (!item) {
     return "Session";
   }
-  const next = planned.work[state.workIndex + 1];
+  // During a rest the hero already names what comes next; one "next" per screen.
+  const next = state.phase === "rest" ? undefined : planned.work[state.workIndex + 1];
   return joinChalk(
     `${state.workIndex + 1} of ${planned.work.length}`,
     displayExerciseName(item.label),

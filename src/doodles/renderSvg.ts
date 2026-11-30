@@ -448,6 +448,8 @@ export function figureExtent(poses: Solved[], props: readonly Prop[], spec: Dood
 
 interface Layout {
   view: ViewBox;
+  /** What is drawn (strokes included), before PADDING and the square widening. */
+  drawing: ViewBox;
   focus?: Focus;
   inset?: Inset;
 }
@@ -461,12 +463,27 @@ function layoutFor(spec: DoodleSpec, timeline: FlatSamples, extras: PanelExtras 
   const focus = FOCUS_BY_ID[spec.id];
   const inset = insetFor(focus, poses, figure);
   const drawing = inset ? union(figure, insetExtent(inset, focus)) : figure;
-  return { view: frame(drawing), focus, inset };
+  return { view: frame(drawing), drawing, focus, inset };
 }
 
 export function specViewBox(spec: DoodleSpec, timeline?: FlatSamples): ViewBox {
   if (spec.views) return secondView(spec) === "top" ? topLayout(spec).view : dualLayout(spec).view;
   return layoutFor(spec, timeline ?? sampleTimeline(spec)).view;
+}
+
+/**
+ * The framed view without the widening to square: the drawing plus PADDING.
+ * For tight spots (the rest screen) where the side space of a standing figure
+ * would only make it smaller. Dual and top views keep their framed view.
+ */
+export function tightViewBox(spec: DoodleSpec, timeline?: FlatSamples): ViewBox {
+  if (spec.views) return specViewBox(spec, timeline);
+  const { drawing } = layoutFor(spec, timeline ?? sampleTimeline(spec));
+  const h = drawing.h + 2 * PADDING;
+  const w = drawing.w + 2 * PADDING;
+  const view = frame(drawing);
+  // A drawing wide enough was not widened: keep exactly the framed view.
+  return w >= view.w ? view : { x: drawing.x - PADDING, y: drawing.y - PADDING, w, h };
 }
 
 /** Joints a highlighted segment runs through. */

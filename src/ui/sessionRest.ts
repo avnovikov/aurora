@@ -1,7 +1,7 @@
 import type { HeartRateZone } from "../pulse/hrZones";
 import { speakExactLine } from "../voice/coachVoice";
 import { pickLine, type CoachLine } from "../voice/lines";
-import { cueSchedule, type RestCueEvent } from "../voice/restCue";
+import { cueSchedule, REST_COUNTDOWN_FROM, type RestCueEvent } from "../voice/restCue";
 import { REST_ADD_SECONDS, shouldAddRest, shouldOfferRestedGoOn } from "./restPulse";
 import type { ViewState } from "./sessionTypes";
 
@@ -39,6 +39,24 @@ function paintRest(
   setText(root, "[data-rest-left]", String(Math.max(left, 0)));
   setTextIfChanged(root, "[data-rest-cue]", heldCue?.text ?? "");
   setCueLatch(root, goOnOffered);
+  // While "want to go on?" stands, the accent moves from the seconds to Start (CSS).
+  setGoOnFlag(root, heldCue?.id === "rest_go_on");
+  lockStepper(root, left <= REST_COUNTDOWN_FROM);
+}
+
+function setGoOnFlag(root: HTMLElement, on: boolean): void {
+  if (on) {
+    root.setAttribute("data-rest-go-on", "");
+  } else {
+    root.removeAttribute("data-rest-go-on");
+  }
+}
+
+/** In the spoken countdown the next set's dose is settled: a late tap must not change it. */
+function lockStepper(root: HTMLElement, locked: boolean): void {
+  root.querySelectorAll<HTMLButtonElement>("[data-reps-minus], [data-reps-plus]").forEach((button) => {
+    button.disabled = locked;
+  });
 }
 
 /** The cue is a live region: rewriting the same text every tick can make a screen reader repeat it. */
@@ -107,6 +125,7 @@ export function startRestTimer(
 
   const clearCueLatch = (): void => {
     setCueLatch(root, false);
+    setGoOnFlag(root, false);
   };
 
   const speakLine = (line: CoachLine): void => {

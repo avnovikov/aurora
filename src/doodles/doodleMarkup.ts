@@ -1,7 +1,7 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import { GENERATED_DOODLES } from "../data/generated/doodleMap";
 import { escapeHtml } from "../library/present";
-import { renderDoodleSvg } from "./renderSvg";
+import { fmt, renderDoodleSvg, tightViewBox } from "./renderSvg";
 import type { DoodleSpec } from "./rig";
 import { DOODLE_SPECS } from "./specs";
 
@@ -31,6 +31,7 @@ function svgFor(spec: DoodleSpec): string {
  */
 export function clearDoodleCache(): void {
   SVG_CACHE.clear();
+  TIGHT_CACHE.clear();
 }
 
 /**
@@ -65,7 +66,29 @@ function resolveDoodlePath(idOrPath: string): string | undefined {
  * inlined as `<svg class="doodle">` so its `var(--doodle-…)` colours follow the
  * active palette; a hand-drawn JPG stays an `<img class="doodle">`.
  */
-export function doodleMarkup(idOrPath: string | undefined, title: string): string {
+/** Tight viewBox attribute per spec id (sampling again is the expensive part). */
+const TIGHT_CACHE = new Map<string, string>();
+
+function tightViewBoxAttr(spec: DoodleSpec): string {
+  let attr = TIGHT_CACHE.get(spec.id);
+  if (attr === undefined) {
+    const box = tightViewBox(spec);
+    attr = [box.x, box.y, box.w, box.h].map(fmt).join(" ");
+    TIGHT_CACHE.set(spec.id, attr);
+  }
+  return attr;
+}
+
+export interface DoodleMarkupOptions {
+  /** Crop to the drawing (no square widening), for small spots that need the figure big. */
+  tight?: boolean;
+}
+
+export function doodleMarkup(
+  idOrPath: string | undefined,
+  title: string,
+  options: DoodleMarkupOptions = {},
+): string {
   if (!idOrPath) {
     return "";
   }
@@ -78,8 +101,9 @@ export function doodleMarkup(idOrPath: string | undefined, title: string): strin
   if (!spec) {
     return `<img class="doodle" src="${escapeHtml(path)}" alt="${label}" />`;
   }
-  return svgFor(spec).replace(
+  const svg = svgFor(spec).replace(
     /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"([^>]*) aria-label="[^"]*">\s*<title>[^<]*<\/title>/,
     `<svg class="doodle" xmlns="http://www.w3.org/2000/svg"$1 aria-label="${label}">`,
   );
+  return options.tight ? svg.replace(/viewBox="[^"]*"/, `viewBox="${tightViewBoxAttr(spec)}"`) : svg;
 }

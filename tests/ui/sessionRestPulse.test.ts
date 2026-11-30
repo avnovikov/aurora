@@ -60,7 +60,20 @@ function restRoot(): {
       return attrs.has(name);
     },
   };
+  const rootAttrs = new Set<string>();
   const root = {
+    setAttribute(name: string) {
+      rootAttrs.add(name);
+    },
+    removeAttribute(name: string) {
+      rootAttrs.delete(name);
+    },
+    hasAttribute(name: string) {
+      return rootAttrs.has(name);
+    },
+    querySelectorAll() {
+      return [];
+    },
     querySelector(selector: string) {
       if (selector === "[data-rest-left]") {
         return left;

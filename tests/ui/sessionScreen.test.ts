@@ -254,13 +254,14 @@ describe("dose as hero", () => {
     const next = displayExerciseName(item.exerciseName);
     expect(html).toMatch(/<h1 class="eyebrow session-phase">Rest<\/h1>/);
     expect(html).not.toContain("Rest · next");
-    expect(html).toContain('class="rest-next"');
     expect(html).toContain('class="session-dose session-dose--rest"');
     expect(html).toContain('class="rest-next-doodle"');
     expect(html).toContain('class="doodle"');
-    expect(html).toContain(`next ${next} · Set 2 of ${item.dose.sets}`);
-    expect(html.indexOf('class="rest-next"')).toBeLessThan(html.indexOf("data-rest-left"));
-    expect(html.indexOf("data-rest-left")).toBeLessThan(html.indexOf('class="rest-next-doodle"'));
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(next)}</p>`);
+    expect(html).toContain(`<p class="rest-next-set">Set 2 of ${item.dose.sets}</p>`);
+    // Seconds, then the name, then the doodle to its right.
+    expect(html.indexOf("data-rest-left")).toBeLessThan(html.indexOf('class="rest-next-move"'));
+    expect(html.indexOf('class="rest-next-move"')).toBeLessThan(html.indexOf('class="rest-next-doodle"'));
   });
 
   it("keeps the next-set line without a doodle frame when the move has none", () => {
@@ -268,8 +269,8 @@ describe("dose as hero", () => {
     const item = planned.work[0]!;
     item.doodlePath = undefined;
     const html = shellHtml(planned, restView(planned));
-    expect(html).toContain('class="rest-next"');
-    expect(html).toContain(`next ${displayExerciseName(item.exerciseName)} · Set 2 of ${item.dose.sets}`);
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(displayExerciseName(item.exerciseName))}</p>`);
+    expect(html).toContain(`<p class="rest-next-set">Set 2 of ${item.dose.sets}</p>`);
     expect(html).not.toContain('class="rest-next-doodle"');
     expect(html).not.toContain('class="doodle"');
   });
@@ -284,7 +285,7 @@ describe("dose as hero", () => {
     state.restLeft = 10;
     const html = shellHtml(planned, state);
     expect(html).toMatch(/<h1 class="eyebrow session-phase">Rest<\/h1>/);
-    expect(html).toContain(`next ${escapeHtml(displayExerciseName(next!.name))}`);
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(displayExerciseName(next!.name))}</p>`);
     expect(html).toContain('class="session-dose session-dose--rest"');
     expect(html.indexOf("data-rest-left")).toBeLessThan(html.indexOf('class="rest-next-doodle"'));
     expect(html).toContain('class="doodle"');
@@ -308,9 +309,7 @@ describe("forward swipe", () => {
     const html = shellHtml(planned, state);
     expect(html).toContain('data-swipe-stage="rest"');
     expect(html).not.toContain('data-swipe-stage="work"');
-    expect(slice(html, 'data-swipe-stage="rest"', "</section>\n    </div>")).toContain(
-      "or swipe left",
-    );
+    expect(pulseBar(html)).toContain("or swipe left");
   });
 });
 

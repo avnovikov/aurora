@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_TEMPLATES, templateToStarter } from "../../src/data/seed";
 import type { Readiness } from "../../src/domain/types";
 import { displayExerciseName } from "../../src/library/displayName";
+import { escapeHtml } from "../../src/library/present";
 import type { WarmupStep } from "../../src/rules/warmupPlan";
 import { planSession, type PlannedSession } from "../../src/rules/planSession";
 import { createEmptyLog } from "../../src/session/setLog";
@@ -77,8 +78,8 @@ describe("the gap between warm-up stations", () => {
     expect(html).toContain(`data-swipe-stage="rest"`);
     expect(html).toContain("data-rest-left");
     expect(html).toMatch(/<h1 class="eyebrow session-phase">Rest<\/h1>/);
-    expect(html).toContain(`next ${next}`);
-    expect(html).toContain('class="rest-next-line"');
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(next)}</p>`);
+    expect(html).not.toContain('class="rest-next-set"');
     expect(html).not.toContain("Get ready");
     expect(html).not.toContain("Next set reps");
   });
