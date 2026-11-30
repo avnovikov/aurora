@@ -167,6 +167,8 @@ function wireStageSwipe(
       wireSwipe(stage, onForward);
     }
   });
+  // The same step as the rest swipe, as a button (WCAG 2.5.1).
+  root.querySelector("[data-rest-skip]")?.addEventListener("click", () => handlers.onSkipRest());
 }
 
 function wirePulseConnectButtons(

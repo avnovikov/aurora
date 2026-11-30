@@ -95,14 +95,28 @@
 }
 
 .session .session-phase,
-.session .session-set,
-.rest-next-line {
+.session .session-set {
   margin: 0;
   color: var(--muted);
   font-size: 12.8px;
   line-height: 20px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
+  min-width: 0;
+}
+
+/* On rest the phase word is the screen's h1; keep the eyebrow look, not the global h1. */
+.session h1.session-phase {
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+/* Next move on rest: exercise names stay in sentence case (DESIGN.md), so no caps here. */
+.rest-next-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
   min-width: 0;
 }
 
@@ -141,6 +155,14 @@
 .session-dose--rest {
   align-items: center;
   gap: 16px;
+}
+
+/* Fixed digit box (width of the digits the rest started with), digits to the right,
+   so the "s" and the doodle stay put as 10 becomes 9. Tabular digits are 1ch each. */
+.session-dose--rest [data-rest-left] {
+  display: inline-block;
+  min-width: calc(var(--rest-digits, 2) * 1ch);
+  text-align: right;
 }
 
 .session-dose-q {
@@ -378,6 +400,11 @@
   line-height: 16px;
 }
 
+/* `.session .session-read > p` zeroes margins; the hint under the stepper needs its gap back. */
+.session .session-read > .hint {
+  margin-top: 16px;
+}
+
 .session-read .tagline {
   font-size: 16px;
   line-height: 24px;
@@ -389,7 +416,7 @@
 }
 
 .session-read .reps-edit {
-  color: var(--accent);
+  color: var(--foreground);
   font-family: var(--session-display);
   font-size: 39px;
   font-weight: 600;
