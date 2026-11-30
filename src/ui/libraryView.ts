@@ -201,6 +201,7 @@ export function renderLibraryView(
       memory: {
         skillTier: memory.skillTier,
         declaredTier: memory.declaredTier,
+        loggedTier: memory.loggedTier,
         bestReps: memory.bestReps,
         source: describeLevelSource(memory, now, (id) => EXERCISE_GRAPH[id]?.name ?? id),
         suggestion: suggestionFor(exerciseId, memories, (id) => EXERCISE_GRAPH[id]?.pattern, undefined, now),

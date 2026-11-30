@@ -11,7 +11,7 @@ import {
 } from "./skillPresent";
 import type { SkillTier } from "../domain/types";
 import type { TierSuggestion } from "../progress/suggestTiers";
-import { RETEST_AFTER_DAYS } from "../progress/levelEvidence";
+import { RETEST_AFTER_DAYS, testedTier } from "../progress/levelEvidence";
 import { describeMoveLevel, describeStandardsSource, type LevelSourceView } from "./levelSource";
 import { toggleHtml } from "./chips";
 import { displayExerciseName } from "./displayName";
@@ -51,6 +51,8 @@ export interface DetailActions {
 export interface DetailMemoryView {
   skillTier?: SkillTier;
   declaredTier?: SkillTier;
+  /** Log-derived tier; when set, Your level follows evidence (#303). */
+  loggedTier?: SkillTier;
   bestReps?: number;
   source?: LevelSourceView;
   suggestion?: TierSuggestion;
@@ -223,26 +225,33 @@ function loggedSetsSectionHtml(
   `;
 }
 
-/** The level select: only the athlete's own pick (#116), never inferred/plan. */
-function pickerTier(memory: DetailMemoryView): SkillTier {
-  return memory.declaredTier ?? "beginner";
-}
-
 /** Effective level for standards mark and the "Effective level" hint. */
 function effectiveTier(memory: DetailMemoryView): SkillTier {
-  return memory.skillTier ?? memory.declaredTier ?? "beginner";
+  return memory.skillTier ?? testedTier(memory) ?? "beginner";
+}
+
+/**
+ * Visible Your level control. With a log, follow effective skill so raised
+ * evidence wins over a stale declare (#303). Inferred/plan alone never
+ * pre-selects (#116).
+ */
+function pickerTier(memory: DetailMemoryView): SkillTier {
+  if (memory.loggedTier !== undefined) {
+    return effectiveTier(memory);
+  }
+  return memory.declaredTier ?? "beginner";
 }
 
 /** True when inferred/plan skill differs from what the picker shows. */
 function effectiveDiffersFromPicker(memory: DetailMemoryView): boolean {
-  return memory.skillTier !== undefined && memory.skillTier !== memory.declaredTier;
+  return memory.skillTier !== undefined && memory.skillTier !== pickerTier(memory);
 }
 
 function levelHintHtml(memory: DetailMemoryView): string {
   if (effectiveDiffersFromPicker(memory)) {
     return `<p class="hint" data-effective-level>Effective level · ${escapeHtml(effectiveLabel(effectiveTier(memory)))}</p>`;
   }
-  if (memory.declaredTier === undefined) {
+  if (testedTier(memory) === undefined) {
     return `<p class="hint">Set your starting level; logged sets refine it.</p>`;
   }
   return "";
