@@ -2,26 +2,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PLAN_QUEUE } from "../../src/data/seed";
 import { displayExerciseName } from "../../src/library/displayName";
-import type { PlannedSession } from "../../src/rules/planSession";
 import { startRestTimer } from "../../src/ui/sessionRest";
 import type { ViewState } from "../../src/ui/sessionTypes";
 import type { HeartRateZone } from "../../src/pulse/hrZones";
 import { REST_EXTEND, REST_GO_ON } from "../../src/voice/lines";
 import { useMemoryStorage } from "../helpers/storage";
-import { baseState, mount, planLegs, warmupGap, workRest } from "../helpers/restScreen";
+import { baseState, mount, planLegs, restDom, warmupGap, workRest, workView } from "../helpers/restScreen";
 
 vi.mock("../../src/voice/coachVoice", () => ({
   speakExactLine: vi.fn(async () => undefined),
 }));
 
 useMemoryStorage(() => ({ "aurora.poc.planQueue.v1": JSON.stringify(DEFAULT_PLAN_QUEUE) }));
-
-function workView(planned: PlannedSession): ViewState {
-  const state = workRest(planned);
-  state.phase = "work";
-  state.setIndex = 1;
-  return state;
-}
 
 describe("rest hero: number, then the next move as a caption beside its doodle", () => {
   it("shows the move name without 'next' and the set line, left of a tight doodle", () => {
@@ -125,13 +117,6 @@ describe("rest timer: go-on accent and the last-5-s stepper lock", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
-
-  function restDom(): HTMLElement {
-    const root = document.createElement("div");
-    root.innerHTML = `<span data-rest-left></span><p data-rest-cue role="status"></p>
-      <button data-reps-minus></button><button data-reps-plus></button>`;
-    return root;
-  }
 
   it("flags the go-on offer on the root, and drops the flag for the extension and on clear", () => {
     const root = restDom();

@@ -24,22 +24,31 @@ export function baseState(planned: PlannedSession): ViewState {
   return state;
 }
 
-/** Rest after set 1 of the first exercise: the next set is set 2. */
-export function workRest(planned: PlannedSession): ViewState {
+/** Set 1 of the first exercise, warm-up done. */
+export function workView(planned: PlannedSession): ViewState {
   const state = baseState(planned);
   const item = planned.work[0]!;
-  state.phase = "rest";
+  state.phase = "work";
   state.warmupIndex = planned.warmup.length;
   state.workIndex = 0;
-  state.setIndex = 2;
-  state.restLeft = 90;
+  state.setIndex = 1;
   state.workState = {
     slotId: item.slotId,
     exerciseId: item.exerciseId,
-    setIndex: 2,
+    setIndex: 1,
     prescribedReps: item.dose.reps,
     addedLoadKg: 0,
   };
+  return state;
+}
+
+/** Rest after set 1 of the first exercise: the next set is set 2. */
+export function workRest(planned: PlannedSession): ViewState {
+  const state = workView(planned);
+  state.phase = "rest";
+  state.setIndex = 2;
+  state.restLeft = 90;
+  state.workState = { ...state.workState!, setIndex: 2 };
   return state;
 }
 
@@ -86,3 +95,11 @@ export function mount(planned: PlannedSession, state: ViewState): HTMLElement {
   return root;
 }
 
+
+/** The bits of the rest screen the rest timer paints: seconds, cue, stepper. */
+export function restDom(): HTMLElement {
+  const root = document.createElement("div");
+  root.innerHTML = `<span data-rest-left></span><p data-rest-cue role="status"></p>
+    <button data-reps-minus></button><button data-reps-plus></button>`;
+  return root;
+}

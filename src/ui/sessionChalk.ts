@@ -218,12 +218,13 @@ function surfaceHtml(
 }
 
 /**
- * The rest's bottom bar: next-set stepper (work rest only), then Start, which
- * ends the rest like a left swipe (WCAG 2.5.1), then the swipe hint.
+ * The rest's bottom bar: next-set stepper (rest between sets only), then Start,
+ * which ends the rest like a left swipe (WCAG 2.5.1), then the swipe hint.
+ * Warm-up and cool-down gaps have no work state, so they get "Start now" alone.
  */
 function restActionsHtml(planned: PlannedSession, state: ViewState): string {
-  const label = restStartLabel(planned, state);
-  const item = label === "Start now" ? null : currentWork(planned, state);
+  const item = state.workState ? currentWork(planned, state) : null;
+  const label = item ? `Start set ${state.setIndex}` : "Start now";
   const stepper = item ? restRepsStepperHtml(item, state) : "";
   return `
         <div class="work-actions rest-actions">
@@ -238,15 +239,6 @@ function restRepsStepperHtml(item: PlannedWorkItem, state: ViewState): string {
   const unit = workUnit(item);
   const value = `<span class="rest-reps-value"><span class="reps-edit">${nextSetReps(state, 0)}</span> <span class="rest-reps-unit">${unit}</span></span>`;
   return repsStepperHtml("rest-reps-row", value, { unit, label: "Next set reps" });
-}
-
-/** "Start set 2" on a rest between sets; "Start now" on a warm-up or cool-down gap. */
-function restStartLabel(planned: PlannedSession, state: ViewState): string {
-  const stationGap = isWarmupSurface(planned, state) || isCooldownSurface(planned, state);
-  if (stationGap || !state.workState || !currentWork(planned, state)) {
-    return "Start now";
-  }
-  return `Start set ${state.setIndex}`;
 }
 
 function stageSurfaceHtml(

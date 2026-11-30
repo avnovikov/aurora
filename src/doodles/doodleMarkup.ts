@@ -1,7 +1,7 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import { GENERATED_DOODLES } from "../data/generated/doodleMap";
 import { escapeHtml } from "../library/present";
-import { fmt, renderDoodleSvg, tightViewBox } from "./renderSvg";
+import { renderDoodleSvg } from "./renderSvg";
 import type { DoodleSpec } from "./rig";
 import { DOODLE_SPECS } from "./specs";
 
@@ -13,14 +13,15 @@ const SPEC_BY_PATH = new Map<string, DoodleSpec>(
   }),
 );
 
-/** Rendered SVG per spec id: sampling the timeline is the expensive part. */
+/** Rendered SVG per spec id and crop: sampling the timeline is the expensive part. */
 const SVG_CACHE = new Map<string, string>();
 
-function svgFor(spec: DoodleSpec): string {
-  let svg = SVG_CACHE.get(spec.id);
+function svgFor(spec: DoodleSpec, tight = false): string {
+  const key = tight ? `${spec.id}:tight` : spec.id;
+  let svg = SVG_CACHE.get(key);
   if (svg === undefined) {
-    svg = renderDoodleSvg(spec).trim();
-    SVG_CACHE.set(spec.id, svg);
+    svg = renderDoodleSvg(spec, { tight }).trim();
+    SVG_CACHE.set(key, svg);
   }
   return svg;
 }
@@ -31,7 +32,6 @@ function svgFor(spec: DoodleSpec): string {
  */
 export function clearDoodleCache(): void {
   SVG_CACHE.clear();
-  TIGHT_CACHE.clear();
 }
 
 /**
@@ -66,19 +66,6 @@ function resolveDoodlePath(idOrPath: string): string | undefined {
  * inlined as `<svg class="doodle">` so its `var(--doodle-…)` colours follow the
  * active palette; a hand-drawn JPG stays an `<img class="doodle">`.
  */
-/** Tight viewBox attribute per spec id (sampling again is the expensive part). */
-const TIGHT_CACHE = new Map<string, string>();
-
-function tightViewBoxAttr(spec: DoodleSpec): string {
-  let attr = TIGHT_CACHE.get(spec.id);
-  if (attr === undefined) {
-    const box = tightViewBox(spec);
-    attr = [box.x, box.y, box.w, box.h].map(fmt).join(" ");
-    TIGHT_CACHE.set(spec.id, attr);
-  }
-  return attr;
-}
-
 export interface DoodleMarkupOptions {
   /** Crop to the drawing (no square widening), for small spots that need the figure big. */
   tight?: boolean;
@@ -101,9 +88,8 @@ export function doodleMarkup(
   if (!spec) {
     return `<img class="doodle" src="${escapeHtml(path)}" alt="${label}" />`;
   }
-  const svg = svgFor(spec).replace(
+  return svgFor(spec, options.tight).replace(
     /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"([^>]*) aria-label="[^"]*">\s*<title>[^<]*<\/title>/,
     `<svg class="doodle" xmlns="http://www.w3.org/2000/svg"$1 aria-label="${label}">`,
   );
-  return options.tight ? svg.replace(/viewBox="[^"]*"/, `viewBox="${tightViewBoxAttr(spec)}"`) : svg;
 }

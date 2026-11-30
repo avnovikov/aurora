@@ -78,6 +78,11 @@ export function restNextSet(page: Page): Locator {
   return page.locator(".rest-next-set");
 }
 
+/** Rest: the next-set stepper in the bottom bar (rest between sets only). */
+export function restRepsRow(page: Page): Locator {
+  return page.locator(".rest-reps-row");
+}
+
 /** Next-move doodle on the rest screen (right of its name). */
 export function restNextDoodle(page: Page): Locator {
   return page.locator(".rest-next-row .rest-next-doodle .doodle");

@@ -111,7 +111,6 @@
   font-weight: 400;
 }
 
-
 .session .session-phase + .session-set {
   margin-top: 2px;
 }
@@ -287,10 +286,6 @@
   line-height: var(--rest-cue-line);
 }
 
-.session .rest-cue[data-rest-cue-latch] {
-  min-height: calc(2 * var(--rest-cue-line));
-}
-
 .session-hero .tagline {
   margin: 8px 0 0;
   color: var(--muted);
@@ -449,11 +444,6 @@
   line-height: 16px;
 }
 
-/* `.session .session-read > p` zeroes margins; the hint under the stepper needs its gap back. */
-.session .session-read > .hint {
-  margin-top: 16px;
-}
-
 .session-read .tagline {
   font-size: 16px;
   line-height: 24px;
@@ -494,7 +484,7 @@
 }
 
 .session-bar .pulse-chip {
-  margin: 0 auto 0 -8px;
+  margin: 0 0 0 -8px;
   padding-left: 4px;
   border-left: 4px solid transparent;
   color: var(--muted);
@@ -665,7 +655,6 @@ html:has(.shell.session) {
 }
 
 .session-bar .rest-actions .rest-reps-row {
-  display: flex;
   align-items: center;
   justify-content: space-between;
   margin: 0 0 16px;
@@ -678,7 +667,6 @@ html:has(.shell.session) {
 }
 
 .session-bar .rest-reps-row .reps-edit {
-  min-width: 0;
   color: var(--foreground);
   font-family: var(--session-display);
   font-size: 39px;
@@ -702,7 +690,7 @@ html:has(.shell.session) {
   color: var(--muted);
 }
 
-/* With no pulse chip (after the warm-up) Strap still sits at the right. */
+/* Strap owns the right edge, with or without the pulse chip before it. */
 .session-bar .strap {
   margin-left: auto;
 }

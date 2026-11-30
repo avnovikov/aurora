@@ -35,38 +35,19 @@ function countSpokenById(lineId: string): number {
 function restRoot(): {
   root: HTMLElement;
   left: { textContent: string };
-  cue: {
-    textContent: string;
-    getAttribute(name: string): string | null;
-    setAttribute(name: string, value: string): void;
-    removeAttribute(name: string): void;
-    hasAttribute(name: string): boolean;
-  };
+  cue: { textContent: string };
 } {
   const left = { textContent: "" };
-  const attrs = new Map<string, string>();
-  const cue = {
-    textContent: "",
-    getAttribute(name: string) {
-      return attrs.has(name) ? attrs.get(name)! : null;
-    },
-    setAttribute(name: string, value: string) {
-      attrs.set(name, value);
-    },
-    removeAttribute(name: string) {
-      attrs.delete(name);
-    },
-    hasAttribute(name: string) {
-      return attrs.has(name);
-    },
-  };
+  const cue = { textContent: "" };
   const rootAttrs = new Set<string>();
   const root = {
-    setAttribute(name: string) {
-      rootAttrs.add(name);
-    },
-    removeAttribute(name: string) {
-      rootAttrs.delete(name);
+    toggleAttribute(name: string, on: boolean) {
+      if (on) {
+        rootAttrs.add(name);
+      } else {
+        rootAttrs.delete(name);
+      }
+      return on;
     },
     hasAttribute(name: string) {
       return rootAttrs.has(name);
@@ -121,7 +102,7 @@ describe("rest pulse", () => {
     advanceSeconds(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(countSpoken(REST_GO_ON.text)).toBe(1);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
     handle.clear();
   });
@@ -140,7 +121,7 @@ describe("rest pulse", () => {
     advanceSeconds(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(countSpoken(REST_GO_ON.text)).toBe(1);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
     zone = "work";
     advanceSeconds(1);
@@ -161,7 +142,7 @@ describe("rest pulse", () => {
     advanceSeconds(5);
     expect(countSpoken(REST_GO_ON.text)).toBe(0);
     expect(cue.textContent).not.toBe(REST_GO_ON.text);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(false);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(false);
 
     handle.clear();
   });
@@ -175,12 +156,12 @@ describe("rest pulse", () => {
     advanceSeconds(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(speakExactLine).not.toHaveBeenCalled();
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
     handle.clear();
   });
 
-  it("keeps the cue latch after go-on when Get ready is voice-only", () => {
+  it("keeps the go-on flag after go-on when Get ready is voice-only", () => {
     const { root, cue } = restRoot();
     const handle = startRestTimer(
       root,
@@ -192,12 +173,12 @@ describe("rest pulse", () => {
 
     advanceSeconds(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
     advanceSeconds(1);
-    // Schedule lines (Get ready) no longer paint; go-on held text + latch remain.
+    // Schedule lines (Get ready) no longer paint; go-on held text + flag remain.
     expect(cue.textContent).toBe(REST_GO_ON.text);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
     handle.clear();
   });
@@ -263,30 +244,30 @@ describe("rest pulse", () => {
     extendHandle.clear();
   });
 
-  it("clears the cue latch on finish", () => {
-    const { root, cue } = restRoot();
+  it("clears the go-on flag on finish", () => {
+    const { root } = restRoot();
     const handle = startRestTimer(root, restState(20), true, vi.fn(), {
       readZone: () => "easy",
     });
 
     advanceSeconds(1);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
     handle.finish();
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(false);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(false);
 
     handle.clear();
   });
 
-  it("clears the cue latch on clear", () => {
-    const { root, cue } = restRoot();
+  it("clears the go-on flag on clear", () => {
+    const { root } = restRoot();
     const handle = startRestTimer(root, restState(20), true, vi.fn(), {
       readZone: () => "easy",
     });
 
     advanceSeconds(1);
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(true);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
     handle.clear();
-    expect(cue.hasAttribute("data-rest-cue-latch")).toBe(false);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(false);
   });
 
   it("stays quiet when the pulse only settles inside Get ready", () => {

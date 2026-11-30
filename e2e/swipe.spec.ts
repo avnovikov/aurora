@@ -6,6 +6,7 @@ import {
   phaseLine,
   setLine,
   restNextMove,
+  restRepsRow,
   restNextSet,
   stage,
   startSession,
@@ -31,7 +32,7 @@ test.describe("warm-up swipe", () => {
     await expect(phaseLine(page)).toHaveText(/^Rest$/);
     await expect(restNextMove(page)).not.toBeEmpty();
     await expect(restNextSet(page)).toHaveCount(0);
-    await expect(page.locator(".rest-reps-row")).toHaveCount(0);
+    await expect(restRepsRow(page)).toHaveCount(0);
     const next = (await restNextMove(page).textContent()) ?? "";
     await swipe(page, stage(page, "rest"));
     await expect(stage(page, "station")).toBeVisible();

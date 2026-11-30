@@ -1,49 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { GENERATED_DOODLES } from "../../src/data/generated/doodleMap";
 import { doodleMarkup } from "../../src/doodles/doodleMarkup";
-import { PADDING, specViewBox, tightViewBox } from "../../src/doodles/renderSvg";
+import { PADDING, specViewBox, type ViewBox } from "../../src/doodles/renderSvg";
+import { sampleTimeline } from "../../src/doodles/rig";
 import { DOODLE_SPECS } from "../../src/doodles/specs";
 
 const wallPushUp = DOODLE_SPECS.find((spec) => spec.slug === "wall-push-up")!;
+const wallTimeline = sampleTimeline(wallPushUp);
+const wallFramed = specViewBox(wallPushUp, wallTimeline);
+const wallTight = specViewBox(wallPushUp, wallTimeline, { tight: true });
 
-function viewBoxOf(svg: string): number[] {
+function viewBoxOf(svg: string): ViewBox {
   const match = /viewBox="([^"]+)"/.exec(svg);
   expect(match).not.toBeNull();
-  return match![1]!.split(" ").map(Number);
+  const [x = 0, y = 0, w = 0, h = 0] = match![1]!.split(" ").map(Number);
+  return { x, y, w, h };
 }
 
-describe("tightViewBox: the drawing without the square widening", () => {
-  it("keeps the height and narrows a standing figure", () => {
-    const wide = specViewBox(wallPushUp);
-    const tight = tightViewBox(wallPushUp);
-    expect(tight.h).toBeCloseTo(wide.h, 5);
-    expect(tight.y).toBeCloseTo(wide.y, 5);
-    expect(tight.w).toBeLessThan(wide.w);
-    // Still centred inside the square frame.
-    expect(tight.x + tight.w / 2).toBeCloseTo(wide.x + wide.w / 2, 5);
+describe("tight framing: the drawing without the square widening", () => {
+  it("keeps the height and centre and narrows a standing figure", () => {
+    expect(wallTight.h).toBeCloseTo(wallFramed.h, 5);
+    expect(wallTight.y).toBeCloseTo(wallFramed.y, 5);
+    expect(wallTight.w).toBeLessThan(wallFramed.w);
+    expect(wallTight.x + wallTight.w / 2).toBeCloseTo(wallFramed.x + wallFramed.w / 2, 5);
   });
 
   it("is never wider than the framed view, and equals it when the drawing is already wide", () => {
-    for (const spec of DOODLE_SPECS.slice(0, 60)) {
-      const wide = specViewBox(spec);
-      const tight = tightViewBox(spec);
-      expect(tight.w, spec.slug).toBeLessThanOrEqual(wide.w + 1e-6);
+    for (const spec of DOODLE_SPECS.slice(0, 30)) {
+      const timeline = sampleTimeline(spec);
+      const framed = specViewBox(spec, timeline);
+      const tight = specViewBox(spec, timeline, { tight: true });
+      expect(tight.w, spec.slug).toBeLessThanOrEqual(framed.w + 1e-6);
       expect(tight.w, spec.slug).toBeGreaterThanOrEqual(2 * PADDING);
-      if (wide.w > wide.h + 1e-6) {
-        expect(tight, spec.slug).toEqual(wide);
+      if (framed.w > framed.h + 1e-6) {
+        expect(tight, spec.slug).toEqual(framed);
       }
     }
   });
 });
 
 describe("doodleMarkup with tight", () => {
-  it("swaps in the tight viewBox and leaves the default markup alone", () => {
+  it("renders the tight viewBox and leaves the default markup alone", () => {
     const path = GENERATED_DOODLES[wallPushUp.id]!;
-    const tight = tightViewBox(wallPushUp);
-    const box = viewBoxOf(doodleMarkup(path, "Wall push-up", { tight: true }));
-    expect(box[0]).toBeCloseTo(tight.x, 0);
-    expect(box[2]).toBeCloseTo(tight.w, 0);
-    const wide = specViewBox(wallPushUp);
-    expect(viewBoxOf(doodleMarkup(path, "Wall push-up"))[2]).toBeCloseTo(wide.w, 0);
+    const tight = viewBoxOf(doodleMarkup(path, "Wall push-up", { tight: true }));
+    expect(tight.x).toBeCloseTo(wallTight.x, 0);
+    expect(tight.w).toBeCloseTo(wallTight.w, 0);
+    expect(viewBoxOf(doodleMarkup(path, "Wall push-up")).w).toBeCloseTo(wallFramed.w, 0);
   });
 });

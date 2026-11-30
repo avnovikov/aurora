@@ -149,13 +149,6 @@ button:disabled {
   margin-top: 0.5rem;
 }
 
-.reps-edit {
-  font-size: 2rem;
-  color: var(--brass);
-  min-width: 3rem;
-  text-align: center;
-}
-
 .work-load-row {
   align-items: center;
   justify-content: center;
@@ -278,10 +271,6 @@ button:disabled {
   font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.rest-reps-row {
-  align-items: center;
 }
 
 .swipe-stage {

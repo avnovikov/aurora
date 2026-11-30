@@ -7,7 +7,7 @@ import { wireSessionControls } from "../../src/ui/sessionControls";
 import { startRestTimer } from "../../src/ui/sessionRest";
 import type { ViewState } from "../../src/ui/sessionTypes";
 import { useMemoryStorage } from "../helpers/storage";
-import { handlers, mount, planLegs, workRest, warmupGap } from "../helpers/restScreen";
+import { handlers, mount, planLegs, restDom, workRest, warmupGap } from "../helpers/restScreen";
 
 vi.mock("../../src/voice/coachVoice", () => ({
   speakExactLine: vi.fn(async () => undefined),
@@ -90,11 +90,6 @@ describe("rest: structure for assistive tech", () => {
     expect(uppercased.some((rule) => /\.rest-next/.test(rule.selector))).toBe(false);
   });
 
-  it("keeps 16px between the stepper and the hint under it", () => {
-    const rule = cssRules(SESSION_CSS).find((r) => r.selector.trim() === ".session .session-read > .hint");
-    expect(rule?.body).toMatch(/margin-top:\s*16px/);
-  });
-
   it("gives the countdown a fixed width so the doodle does not move", () => {
     const rule = cssRules(SESSION_CSS).find((r) =>
       r.selector.trim() === ".session-dose--rest [data-rest-left]",
@@ -120,8 +115,7 @@ describe("rest timer writes the cue only when it changes", () => {
   });
 
   it("leaves the cue node alone on plain ticks", () => {
-    const root = document.createElement("div");
-    root.innerHTML = `<span data-rest-left></span><p data-rest-cue role="status"></p>`;
+    const root = restDom();
     const cue = root.querySelector("[data-rest-cue]")!;
     let writes = 0;
     const proto = Object.getPrototypeOf(cue) as object;
