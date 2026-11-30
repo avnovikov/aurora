@@ -1,5 +1,5 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
-import { SKILL_TIER_LABELS } from "../domain/skillTier";
+import { SKILL_TIER_BLURBS, SKILL_TIERS, SKILL_TIER_LABELS } from "../domain/skillTier";
 import type { Pattern } from "../domain/types";
 import { escapeHtml } from "../library/present";
 import { loadPlanLevel, type PlanLevel } from "../plan/planLevel";
@@ -42,6 +42,8 @@ export function renderProgressView(
     <main class="shell progress-shell">
       <p class="eyebrow">Progress</p>
       <h1>Where you stand</h1>
+      ${normsNoteHtml()}
+      ${tierLegendHtml()}
       ${profileSection(profile.rows)}
       ${weakSection(weak.cards, planLevel)}
       ${readinessSection(readiness.rows)}
@@ -113,6 +115,26 @@ function assertNonEmpty(
   if (!value) {
     throw new Error(`Missing ${label} on history drill-in control`);
   }
+}
+
+/** Endura population used for bodyweight bars (#271). */
+function normsNoteHtml(): string {
+  return `<p class="hint progress-norms" data-progress-norms>Rep and hold bars use Endura bodyweight norms for men aged 20–29 — the same reference for everyone for now.</p>`;
+}
+
+/** Plain-language Novice → Elite (#271). */
+function tierLegendHtml(): string {
+  const items = SKILL_TIERS.map(
+    (tier) =>
+      `<li><span class="tier-legend-name">${escapeHtml(SKILL_TIER_LABELS[tier])}</span> <span class="hint">${escapeHtml(SKILL_TIER_BLURBS[tier])}</span></li>`,
+  ).join("");
+  return `
+    <section class="progress-card progress-tier-legend" data-tier-legend>
+      <p class="eyebrow">Tiers</p>
+      <h2 class="chain-title">What each level means</h2>
+      <ul class="tier-legend-list">${items}</ul>
+    </section>
+  `;
 }
 
 function profileSection(rows: readonly PatternProfileRow[]): string {

@@ -140,8 +140,35 @@ describe("researched tier table (#262)", () => {
   });
 
   it("keeps the generic table for rows the research left open", () => {
-    expect(EXERCISE_GRAPH[idNamed("Manna")]!.standardsSource?.kind).toBe("generic");
-    expect(EXERCISE_GRAPH[idNamed("Pelican Curl")]!.standardsSource?.kind).toBe("generic");
+    expect(EXERCISE_GRAPH[idNamed("Manna")]!.standardsSource).toEqual({
+      kind: "generic",
+      label: "Generic by difficulty — placeholder skill (no sourced norms)",
+    });
+    expect(EXERCISE_GRAPH[idNamed("Pelican Curl")]!.standardsSource).toEqual({
+      kind: "generic",
+      label: "Generic by difficulty — placeholder skill (no sourced norms)",
+    });
+    expect(EXERCISE_GRAPH[idNamed("Ice Cream Maker")]!.standardsSource).toEqual({
+      kind: "generic",
+      label: "Generic by difficulty — placeholder skill (no sourced norms)",
+    });
+    expect(EXERCISE_GRAPH.hf_16!.standardsSource).toEqual({
+      kind: "generic",
+      label: "Generic by difficulty — no sourced norms",
+    });
+    expect(EXERCISE_GRAPH[idNamed("Tibialis Raise")]!.standardsSource).toEqual({
+      kind: "generic",
+      label: "Generic by difficulty — no sourced norms",
+    });
+  });
+
+  it("drops the dead AOL/Brewer citation from ab-wheel sourced labels (#271)", () => {
+    for (const id of [idNamed("Ab Wheel Rollout"), idNamed("Ab wheel")]) {
+      const source = EXERCISE_GRAPH[id]!.standardsSource!;
+      expect(source.kind).toBe("sourced");
+      expect(source.label).toBe("Sourced: StrengthLevel, FitnessVolt");
+      expect(source.label).not.toMatch(/AOL|Brewer/i);
+    }
   });
 });
 

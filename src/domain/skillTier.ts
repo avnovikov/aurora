@@ -22,6 +22,18 @@ export const SKILL_TIER_LABELS: Record<SkillTier, string> = {
 };
 
 /**
+ * Plain-language meaning of each tier (#271). Mapped from population norms:
+ * beginner ≈ 20–25th percentile, intermediate ≈ 50th, advanced ≈ 80th, elite ≈ 95th.
+ */
+export const SKILL_TIER_BLURBS: Record<SkillTier, string> = {
+  novice: "Just starting — below a published beginner bar.",
+  beginner: "Early solid form — about the lower quarter of published norms.",
+  intermediate: "Typical trained level — around the middle of published norms.",
+  advanced: "Strong for most people — around the top fifth of published norms.",
+  elite: "Rare strength — around the top few percent of published norms.",
+};
+
+/**
  * Highest tier whose standard the athlete’s best clean set meets.
  */
 export function inferTierFromBest(

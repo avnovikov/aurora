@@ -379,9 +379,6 @@ const PUBLISHERS = [
   [/kettlebellweight/i, "KettlebellWeight"],
   [/coaching composite/i, "coaching composite"],
   [/H[eé]bert-Losier/i, "Hébert-Losier"],
-  // Two entries (not AOL|Brewer): CodeQL flags unanchored alternation as a URL-host risk (#331).
-  [/AOL/i, "AOL (Brewer)"],
-  [/Brewer/, "AOL (Brewer)"],
   // Anchored: CodeQL reads an unanchored host-like pattern as a URL check (#315).
   [/^bodybuilding\.com\b/i, "Bodybuilding.com"],
   [/eat ?this/i, "Eat This"],
