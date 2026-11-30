@@ -31,8 +31,9 @@ Before merge, the change must pass the project’s automated and local checks:
 | Clean-code / smell | `npm run smell` (ESLint + SonarJS; `--max-warnings 0`) |
 | Build | `npm run build` |
 | Security / CodeQL | `.github/workflows/security.yml` (CodeQL and related scans on the PR) |
+| Cursor Bugbot (advisory) | Automatic PR review when enabled; rules in `.cursor/BUGBOT.md`, settings in `.cursor/config/bugbot.yaml`. Comment `cursor review` to re-run. Does **not** replace `npm run smell`. |
 
-A failing smell or security check blocks merge the same way a failing test does.
+A failing smell or security check blocks merge the same way a failing test does. Bugbot posts review comments and a check; require **Cursor Bugbot** in branch protection only if you want reviews before merge.
 
 ## Privacy and scope
 

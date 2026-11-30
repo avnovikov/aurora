@@ -46,6 +46,8 @@ CI also runs `npm run test:ui` (Playwright, phone-sized Chromium with touch) on 
 
 Run `test`, `smell`, and `build` before opening a PR into **`dev`**. A failing smell check fails CI the same way a failing test does: the job exits non-zero and the PR should not merge until it is fixed.
 
+**Cursor Bugbot** (when GitHub is connected and the repo is enabled in Cursor Automations) reviews PRs for bugs and maintainability using `.cursor/BUGBOT.md`. Mechanical smell stays in CI; Bugbot is judgment, not a substitute for `npm run smell`. Settings live in `.cursor/config/bugbot.yaml` on the PR **base** branch.
+
 ## Architecture
 
 | Piece | Where / what |
@@ -75,8 +77,8 @@ Rulesets require a PR (no direct pushes; no delete / force-push) on `main`, `mvp
 
 | Target | Required checks before merge |
 |--------|------------------------------|
-| **`dev`** | `test-and-smell`, `ui` |
-| **`main`**, **`mvp`**, **`release/**`** | `test-and-smell`, `ui`, `SAST + Dependencies + Secrets` |
+| **`dev`** | `test-and-smell`, `ui` (optional: `Cursor Bugbot`) |
+| **`main`**, **`mvp`**, **`release/**`** | `test-and-smell`, `ui`, `SAST + Dependencies + Secrets` (optional: `Cursor Bugbot`) |
 
 Full security (CodeQL, npm audit high+, Trivy HIGH+, Gitleaks) is a merge gate only on release lines and `main`. It still runs on push to `dev` (informational) and on a weekly schedule. Dependabot and secret scanning stay enabled at the repo level.
 
