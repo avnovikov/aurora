@@ -80,7 +80,19 @@ export function todayHomeHtml(model: TodayHomeModel): string {
       <div class="today-rest">
         ${comingUpHtml(model.upcoming)}
         ${model.overrideHtml}
+        ${blockLetterLegendHtml()}
       </div>
     </main>
+  `;
+}
+
+/** Block letters A/B/C — one training sentence each (generateBlock emphasis). */
+function blockLetterLegendHtml(): string {
+  return `
+    <section class="today-letter-legend" aria-label="Day letters">
+      <p>A · Working day — your current clean step on each ladder.</p>
+      <p>B · Easier day — one rung easier, so the same areas load with less strain.</p>
+      <p>C · Focus day — the goal (or weakest) ladder first, with different moves from A and B when you have them.</p>
+    </section>
   `;
 }

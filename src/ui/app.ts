@@ -1,34 +1,32 @@
 import type { BodyViewMode } from "../body/aggregate";
-import { templateToStarter } from "../data/seed";
 import type { HistoryPulse, SessionEvaluation } from "../domain/program";
+import type { Readiness } from "../domain/types";
 import { readScrollY, restoreScrollY } from "../library/detailScroll";
 import {
   loadPlanQueue,
   peekNextTemplate,
   peekUpcomingWithOverride,
 } from "../plan/queue";
-import { dayTitle } from "../plan/dayKinds";
-import { loadExcluded } from "../plan/exclusions";
 import { loadScheduleOverride } from "../plan/scheduleOverride";
-import { planSession, type PlannedSession } from "../rules/planSession";
+import type { PlannedSession } from "../rules/planSession";
 import { warmupLevelForTargets } from "../rules/warmupLevel";
-import {
-  appendHistory,
-  loadHistory,
-  loadMemories,
-  saveMemories,
-} from "../session/history";
+import { appendHistory, loadMemories, saveMemories } from "../session/history";
 import type { WorkoutLog } from "../session/setLog";
 import { loadSession } from "../session/storage";
 import { loadDeloadActive } from "../settings/deload";
 import { loadProfile } from "../settings/profile";
 import { speakCoachLine, unlockCoachAudio } from "../voice/coachVoice";
 import { renderBodyView } from "./bodyView";
-import { renderCheckIn } from "./checkIn";
+import {
+  checkInModelFor,
+  renderCheckIn,
+  type CheckInStartChoice,
+} from "./checkIn";
 import { renderEvaluationView } from "./evaluationView";
 import { renderLibraryView } from "./libraryView";
 import { createNavigation, type NavEntry, type Navigation } from "./navigation";
 import { overrideControlsHtml, wireOverrideControls } from "./overrideControls";
+import { planTodaySession } from "./planTodaySession";
 import { advancePlanAfterSession, renderPlanView } from "./planView";
 import { renderProgressView } from "./progressView";
 import { renderHistoryView } from "./historyView";
@@ -234,41 +232,34 @@ function showTodayHome(root: HTMLElement): void {
 
   wireOverrideControls(root, () => showTodayHome(root));
   disposeTodayPulse = wireTodayPulse(root);
-  renderCheckIn(root.querySelector("[data-checkin]")!, {
-    onStart: (readiness) => {
-      clearTodayPulse();
-      clearPendingLightenGate();
-      void (async () => {
-        await unlockCoachAudio();
-        await speakCoachLine("session_start");
-      })();
-      const template = peekNextTemplate(
-        loadPlanQueue(),
-        loadScheduleOverride(),
-      );
-      const profile = loadProfile();
-      const planned = planSession(
-        readiness,
-        templateToStarter(template),
-        loadMemories(),
-        {
-          history: loadHistory(),
-          focus: template.focus,
-          deloadActive: loadDeloadActive(),
-          jointHistory: profile.jointHistory,
-          equipment: profile.equipment,
-          excluded: loadExcluded(),
-        },
-      );
-      renderSessionView(root, {
-        planned,
-        addWeightKg: profile.addWeightKg,
-        onDone: (log, livePlanned, startedAtMs, pulse) => {
-          showEvaluation(root, log, livePlanned, startedAtMs, pulse);
-        },
-      });
+  renderCheckIn(
+    root.querySelector("[data-checkin]")!,
+    { onStart: (readiness, choice) => startTodaySession(root, readiness, choice) },
+    checkInModelFor(next, upcoming),
+  );
+}
+
+function startTodaySession(
+  root: HTMLElement,
+  readiness: Readiness,
+  choice: CheckInStartChoice,
+): void {
+  clearTodayPulse();
+  clearPendingLightenGate();
+  void greetWithCoachVoice();
+  const profile = loadProfile();
+  renderSessionView(root, {
+    planned: planTodaySession(readiness, choice, profile),
+    addWeightKg: profile.addWeightKg,
+    onDone: (log, livePlanned, startedAtMs, pulse) => {
+      showEvaluation(root, log, livePlanned, startedAtMs, pulse);
     },
-  }, `Start ${dayTitle(next)}`);
+  });
+}
+
+async function greetWithCoachVoice(): Promise<void> {
+  await unlockCoachAudio();
+  await speakCoachLine("session_start");
 }
 
 function showEvaluation(
