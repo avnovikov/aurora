@@ -110,6 +110,8 @@ const name = base.endsWith(".json") ? base : `${base}.json`;
 const dir = resolve(".device-snapshots");
 mkdirSync(dir, { recursive: true });
 const file = resolve(dir, name);
+// Intentional local USB capture of the user's own device into gitignored .device-snapshots/.
+// codeql[js/http-to-file-access] Dev-only adb/CDP dump; never shipped or committed (#315).
 writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
 console.log(`wrote ${file}`);
 for (const [k, v] of Object.entries(out.secureStorage)) {
