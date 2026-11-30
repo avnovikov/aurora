@@ -13,14 +13,15 @@ const SPEC_BY_PATH = new Map<string, DoodleSpec>(
   }),
 );
 
-/** Rendered SVG per spec id: sampling the timeline is the expensive part. */
+/** Rendered SVG per spec id and crop: sampling the timeline is the expensive part. */
 const SVG_CACHE = new Map<string, string>();
 
-function svgFor(spec: DoodleSpec): string {
-  let svg = SVG_CACHE.get(spec.id);
+function svgFor(spec: DoodleSpec, tight = false): string {
+  const key = tight ? `${spec.id}:tight` : spec.id;
+  let svg = SVG_CACHE.get(key);
   if (svg === undefined) {
-    svg = renderDoodleSvg(spec).trim();
-    SVG_CACHE.set(spec.id, svg);
+    svg = renderDoodleSvg(spec, { tight }).trim();
+    SVG_CACHE.set(key, svg);
   }
   return svg;
 }
@@ -65,7 +66,16 @@ function resolveDoodlePath(idOrPath: string): string | undefined {
  * inlined as `<svg class="doodle">` so its `var(--doodle-…)` colours follow the
  * active palette; a hand-drawn JPG stays an `<img class="doodle">`.
  */
-export function doodleMarkup(idOrPath: string | undefined, title: string): string {
+export interface DoodleMarkupOptions {
+  /** Crop to the drawing (no square widening), for small spots that need the figure big. */
+  tight?: boolean;
+}
+
+export function doodleMarkup(
+  idOrPath: string | undefined,
+  title: string,
+  options: DoodleMarkupOptions = {},
+): string {
   if (!idOrPath) {
     return "";
   }
@@ -78,7 +88,7 @@ export function doodleMarkup(idOrPath: string | undefined, title: string): strin
   if (!spec) {
     return `<img class="doodle" src="${escapeHtml(path)}" alt="${label}" />`;
   }
-  return svgFor(spec).replace(
+  return svgFor(spec, options.tight).replace(
     /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"([^>]*) aria-label="[^"]*">\s*<title>[^<]*<\/title>/,
     `<svg class="doodle" xmlns="http://www.w3.org/2000/svg"$1 aria-label="${label}">`,
   );

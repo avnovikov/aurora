@@ -380,10 +380,13 @@ export function union(a: ViewBox, b: ViewBox): ViewBox {
   return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
 }
 
-/** The drawing centred with an even PADDING, widened to MIN_ASPECT when tall. */
-export function frame(drawing: ViewBox): ViewBox {
+/**
+ * The drawing centred with an even PADDING, widened to `minAspect` when tall.
+ * `minAspect` 0 keeps the drawing's own width (a tight crop for small spots).
+ */
+export function frame(drawing: ViewBox, minAspect = MIN_ASPECT): ViewBox {
   const h = drawing.h + 2 * PADDING;
-  const w = Math.max(drawing.w + 2 * PADDING, h * MIN_ASPECT);
+  const w = Math.max(drawing.w + 2 * PADDING, h * minAspect);
   return { x: drawing.x + drawing.w / 2 - w / 2, y: drawing.y - PADDING, w, h };
 }
 
@@ -446,6 +449,11 @@ export function figureExtent(poses: Solved[], props: readonly Prop[], spec: Dood
   ], STROKE_REACH);
 }
 
+export interface RenderOptions {
+  /** Crop to the drawing (no widening to square): the figure gets bigger in a narrow spot. */
+  tight?: boolean;
+}
+
 interface Layout {
   view: ViewBox;
   focus?: Focus;
@@ -455,18 +463,25 @@ interface Layout {
 /** Floors run under the partner as well as the exerciser: the poses a panel's floors resolve against. */
 export const partnerFloor = (poses: Solved[], extras: PanelExtras): Solved[] => (extras.partner ? [...poses, ...extras.partner.poses] : poses);
 
-function layoutFor(spec: DoodleSpec, timeline: FlatSamples, extras: PanelExtras = flatExtras(spec, timeline)): Layout {
+function layoutFor(
+  spec: DoodleSpec,
+  timeline: FlatSamples,
+  extras: PanelExtras = flatExtras(spec, timeline),
+  options: RenderOptions = {},
+): Layout {
   const { poses } = timeline;
   const figure = figureExtent(poses, resolveFloors(spec.props ?? [], partnerFloor(poses, extras)), spec, panelOf(spec), extraPoints(extras));
   const focus = FOCUS_BY_ID[spec.id];
   const inset = insetFor(focus, poses, figure);
   const drawing = inset ? union(figure, insetExtent(inset, focus)) : figure;
-  return { view: frame(drawing), focus, inset };
+  return { view: frame(drawing, options.tight ? 0 : MIN_ASPECT), focus, inset };
 }
 
-export function specViewBox(spec: DoodleSpec, timeline?: FlatSamples): ViewBox {
+/** Dual and top views keep their own framing; `tight` applies to the side view. */
+export function specViewBox(spec: DoodleSpec, timeline?: FlatSamples, options: RenderOptions = {}): ViewBox {
   if (spec.views) return secondView(spec) === "top" ? topLayout(spec).view : dualLayout(spec).view;
-  return layoutFor(spec, timeline ?? sampleTimeline(spec)).view;
+  const samples = timeline ?? sampleTimeline(spec);
+  return layoutFor(spec, samples, flatExtras(spec, samples), options).view;
 }
 
 /** Joints a highlighted segment runs through. */
@@ -672,13 +687,13 @@ ${label}`;
 }
 
 /** Animated SVG (SMIL), loops forever; plays standalone, in an <img>, or inlined (doodleMarkup). */
-export function renderDoodleSvg(spec: DoodleSpec): string {
+export function renderDoodleSvg(spec: DoodleSpec, render: RenderOptions = {}): string {
   if (spec.views) return secondView(spec) === "top" ? renderTopSvg(spec) : renderDualSvg(spec);
   const timeline = sampleTimeline(spec);
   const { poses } = timeline;
   const timing = timingAttr(timeline);
   const extras = flatExtras(spec, timeline);
-  const { view, focus, inset } = layoutFor(spec, timeline, extras);
+  const { view, focus, inset } = layoutFor(spec, timeline, extras, render);
   const props = resolveFloors(spec.props ?? [], partnerFloor(poses, extras)).map(propSvg).join("");
   const options: FigureOptions = { farOpacity: farOpacityOf(spec) };
   return svgShell(view, spec.title, [

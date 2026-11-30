@@ -1,7 +1,7 @@
 import type { HeartRateZone } from "../pulse/hrZones";
 import { speakExactLine } from "../voice/coachVoice";
 import { pickLine, type CoachLine } from "../voice/lines";
-import { cueSchedule, type RestCueEvent } from "../voice/restCue";
+import { cueSchedule, REST_COUNTDOWN_FROM, type RestCueEvent } from "../voice/restCue";
 import { REST_ADD_SECONDS, shouldAddRest, shouldOfferRestedGoOn } from "./restPulse";
 import type { ViewState } from "./sessionTypes";
 
@@ -30,35 +30,29 @@ function speakRestCue(
 }
 
 /** Paint rest seconds and interactive held cue (go-on / +30); schedule lines stay voice-only. */
-function paintRest(
-  root: HTMLElement,
-  left: number,
-  heldCue: CoachLine | null,
-  goOnOffered: boolean,
-): void {
+function paintRest(root: HTMLElement, left: number, heldCue: CoachLine | null): void {
   setText(root, "[data-rest-left]", String(Math.max(left, 0)));
-  setTextIfChanged(root, "[data-rest-cue]", heldCue?.text ?? "");
-  setCueLatch(root, goOnOffered);
+  setText(root, "[data-rest-cue]", heldCue?.text ?? "");
+  // While "want to go on?" stands, the accent moves from the seconds to Start (CSS).
+  setGoOnFlag(root, heldCue?.id === "rest_go_on");
+  lockStepper(root, left <= REST_COUNTDOWN_FROM);
 }
 
-/** The cue is a live region: rewriting the same text every tick can make a screen reader repeat it. */
-function setTextIfChanged(root: HTMLElement, selector: string, text: string): void {
-  const el = root.querySelector(selector);
-  if (el && el.textContent !== text) {
-    el.textContent = text;
+const GO_ON_ATTR = "data-rest-go-on";
+
+function setGoOnFlag(root: HTMLElement, on: boolean): void {
+  if (root.hasAttribute(GO_ON_ATTR) !== on) {
+    root.toggleAttribute(GO_ON_ATTR, on);
   }
 }
 
-function setCueLatch(root: HTMLElement, latched: boolean): void {
-  const el = root.querySelector("[data-rest-cue]");
-  if (!el) {
-    return;
-  }
-  if (latched) {
-    el.setAttribute("data-rest-cue-latch", "");
-  } else {
-    el.removeAttribute("data-rest-cue-latch");
-  }
+/** In the spoken countdown the next set's dose is settled: a late tap must not change it. */
+function lockStepper(root: HTMLElement, locked: boolean): void {
+  root.querySelectorAll<HTMLButtonElement>("[data-reps-minus], [data-reps-plus]").forEach((button) => {
+    if (button.disabled !== locked) {
+      button.disabled = locked;
+    }
+  });
 }
 
 export interface RestTimerHandle {
@@ -75,7 +69,7 @@ export interface RestTimerOptions {
 }
 
 interface RestTickState {
-  /** Go-on was offered: block a second ask and keep two-line cue height. */
+  /** Go-on was offered: block a second ask, extensions included. */
   alreadyAsked: boolean;
   heldCue: CoachLine | null;
   schedule: RestCueEvent[];
@@ -102,11 +96,11 @@ export function startRestTimer(
   let finished = false;
 
   const paint = (): void => {
-    paintRest(root, state.restLeft, tickState.heldCue, tickState.alreadyAsked);
+    paintRest(root, state.restLeft, tickState.heldCue);
   };
 
-  const clearCueLatch = (): void => {
-    setCueLatch(root, false);
+  const clearGoOn = (): void => {
+    setGoOnFlag(root, false);
   };
 
   const speakLine = (line: CoachLine): void => {
@@ -130,7 +124,7 @@ export function startRestTimer(
     finished = true;
     window.clearInterval(timerId);
     state.restLeft = 0;
-    clearCueLatch();
+    clearGoOn();
     onDoneRest();
   };
 
@@ -188,7 +182,7 @@ export function startRestTimer(
   return {
     clear: () => {
       window.clearInterval(timerId);
-      clearCueLatch();
+      clearGoOn();
     },
     finish,
   };
@@ -205,9 +199,10 @@ function restSchedule(
   return cueSchedule(remainingSeconds, { timedNext });
 }
 
+/** Write only on change: the cue is a live region, and rewriting the same text can make a screen reader repeat it. */
 function setText(root: HTMLElement, selector: string, text: string): void {
   const el = root.querySelector(selector);
-  if (el) {
+  if (el && el.textContent !== text) {
     el.textContent = text;
   }
 }

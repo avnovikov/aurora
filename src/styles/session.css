@@ -111,23 +111,46 @@
   font-weight: 400;
 }
 
-/* Next move on rest: exercise names stay in sentence case (DESIGN.md), so no caps here. */
-.rest-next-line {
-  margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 24px;
-  min-width: 0;
-}
-
 .session .session-phase + .session-set {
   margin-top: 2px;
 }
 
-/* Rest: next-move text above the countdown; doodle sits in the dose row. */
+/* ---------- Rest: read from the floor (#318) ----------
+   Seconds, then the next move's name as a caption beside its doodle, then a
+   two-line cue slot. Exercise names stay in sentence case (DESIGN.md). */
+
+.session .rest-hero {
+  padding-top: 24px;
+}
+
+.rest-next-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px 0 0;
+}
+
 .rest-next {
-  margin: 8px 0 0;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+.session .rest-next-move {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--session-display);
+  font-size: 31px;
+  font-weight: 600;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.session .rest-next-set {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .rest-next-doodle {
@@ -151,10 +174,34 @@
   white-space: nowrap;
 }
 
-/* Rest: align the large doodle with the digit block (right of seconds). */
+/* Rest seconds: the one accent, big enough to read at 2 m (~24 mm on a phone). */
 .session-dose--rest {
-  align-items: center;
-  gap: 16px;
+  margin: 8px 0 0;
+}
+
+.session-dose--rest .session-dose-fig {
+  font-size: 186px;
+  font-weight: 700;
+  line-height: 140px;
+  letter-spacing: 0;
+}
+
+.session-dose--rest .session-dose-unit {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* Go-on offered: the accent moves from the seconds to Start (one accent per screen). */
+[data-rest-go-on] .session-dose--rest .session-dose-fig {
+  color: var(--muted);
+}
+
+[data-rest-go-on] .session-bar .rest-actions .cta {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Fixed digit box (width of the digits the rest started with), digits to the right,
@@ -231,15 +278,12 @@
 
 .session .rest-cue {
   --rest-cue-line: 24px;
-  min-height: var(--rest-cue-line);
+  /* Always two lines reserved, so nothing moves when a cue appears (#318). */
+  min-height: calc(2 * var(--rest-cue-line));
   margin: 8px 0 0;
   color: var(--foreground);
   font-size: 20px;
   line-height: var(--rest-cue-line);
-}
-
-.session .rest-cue[data-rest-cue-latch] {
-  min-height: calc(2 * var(--rest-cue-line));
 }
 
 .session-hero .tagline {
@@ -400,27 +444,9 @@
   line-height: 16px;
 }
 
-/* `.session .session-read > p` zeroes margins; the hint under the stepper needs its gap back. */
-.session .session-read > .hint {
-  margin-top: 16px;
-}
-
 .session-read .tagline {
   font-size: 16px;
   line-height: 24px;
-}
-
-.session-read .rest-reps-row {
-  gap: 16px;
-  margin: 8px 0 0;
-}
-
-.session-read .reps-edit {
-  color: var(--foreground);
-  font-family: var(--session-display);
-  font-size: 39px;
-  font-weight: 600;
-  line-height: 44px;
 }
 
 .session .cooldown-offer h2 {
@@ -458,7 +484,7 @@
 }
 
 .session-bar .pulse-chip {
-  margin: 0 auto 0 -8px;
+  margin: 0 0 0 -8px;
   padding-left: 4px;
   border-left: 4px solid transparent;
   color: var(--muted);
@@ -600,11 +626,84 @@ html:has(.shell.session) {
   max-height: 7rem;
 }
 
-/* Rest dose-row doodle: ~digit height. Definite height so viewBox SVGs paint. */
-.session .session-dose--rest .rest-next-doodle .doodle {
+/* Rest doodle: tall enough to read at 2 m, cropped to its drawing (doodleMarkup
+   tight). Definite height so the viewBox SVG paints; every line drawn at 5px on
+   screen whatever the scale, so thin limbs do not vanish at a distance. */
+.session .rest-next-doodle .doodle {
   display: block;
-  height: 95px;
+  height: 208px;
   width: auto;
-  max-width: 7rem;
+  max-width: 180px;
+  max-height: none;
   margin: 0;
+}
+
+.session .rest-next-doodle svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.session .rest-next-doodle svg g {
+  stroke-width: 5px;
+}
+
+/* ---------- Rest bottom bar: stepper, Start, hint ---------- */
+
+.session-bar .rest-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.session-bar .rest-actions .rest-reps-row {
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+}
+
+.session-bar .rest-reps-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.session-bar .rest-reps-row .reps-edit {
+  color: var(--foreground);
+  font-family: var(--session-display);
+  font-size: 39px;
+  font-weight: 700;
+  line-height: 48px;
+}
+
+.session-bar .rest-reps-unit {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.session-bar .rest-actions .cta {
+  min-height: 56px;
+  font-size: 20px;
+}
+
+.session-bar .rest-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+/* Strap owns the right edge, with or without the pulse chip before it. */
+.session-bar .strap {
+  margin-left: auto;
+}
+
+/* ---------- Header during rest: quiet, so the seconds read first ---------- */
+
+.session--rest .session-clock-num {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.session--rest .session-rail li.active {
+  background: var(--muted);
 }
