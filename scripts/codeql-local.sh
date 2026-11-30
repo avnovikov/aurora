@@ -67,6 +67,16 @@ case "${1:-}" in
       --output="$SARIF" \
       --sarif-category=javascript-typescript
     echo "SARIF written to $SARIF"
+    # Summary: results without an in-source codeql[...] suppression.
+    node -e '
+      const runs = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).runs;
+      const open = runs.flatMap((r) => r.results).filter((r) => !(r.suppressions || []).length);
+      for (const r of open) {
+        const l = r.locations[0].physicalLocation;
+        console.log(`  ${r.ruleId}  ${l.artifactLocation.uri}:${l.region.startLine}`);
+      }
+      console.log(`${open.length} unsuppressed result(s)`);
+    ' "$SARIF"
     ;;
   *)
     echo "usage: $0 db|scan" >&2

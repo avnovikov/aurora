@@ -29,6 +29,7 @@ async function loadJson(): Promise<string> {
       throw new Error(`free-exercise-db download failed: ${response.status}`);
     }
     const body = await response.text();
+    // codeql[js/http-to-file-access] Maintainer import: fixed HTTPS URL into data/raw; not shipped (#200).
     await writeFile(rawPath, body, "utf8");
     return body;
   }
