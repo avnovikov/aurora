@@ -445,6 +445,7 @@ describe("Consider adding", () => {
         ...emptyMemory("fedb_bodyweight_mid_row"),
         bestReps: 12,
         sessionsAtStandard: 1,
+        lastSessionAt: new Date(NOW).toISOString(),
       },
     };
     const model = buildBalanceModel({
@@ -494,7 +495,12 @@ describe("Consider adding", () => {
       adv: move("adv", "horizontal_pull", ["lats"], { name: "Advanced row", difficulty: "advanced" }),
     });
     const withBest = (bestReps: number): Record<string, ExerciseMemory> => ({
-      trained: { ...emptyMemory("trained"), bestReps, sessionsAtStandard: 1 },
+      trained: {
+        ...emptyMemory("trained"),
+        bestReps,
+        sessionsAtStandard: 1,
+        lastSessionAt: new Date(NOW).toISOString(),
+      },
     });
 
     expect(sortedMoveIds(suggestMoves(base))).toEqual(["mid", "trained"]);

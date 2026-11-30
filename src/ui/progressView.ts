@@ -133,7 +133,7 @@ function profileSection(rows: readonly PatternProfileRow[]): string {
     <section class="progress-card">
       <p class="eyebrow">Level profile</p>
       <h2 class="chain-title">By pattern</h2>
-      <p class="tagline">Each line is its own tier on novice → elite</p>
+      <p class="tagline">Current ladder tips, fading like Body when you stop</p>
       <div class="profile-list">${list}</div>
     </section>
   `;
