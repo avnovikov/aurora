@@ -43,10 +43,10 @@ export function renderProgressView(
       <p class="eyebrow">Progress</p>
       <h1>Where you stand</h1>
       ${normsNoteHtml()}
-      ${tierLegendHtml()}
       ${profileSection(profile.rows)}
       ${weakSection(weak.cards, planLevel)}
       ${readinessSection(readiness.rows)}
+      ${tierLegendHtml()}
       <p class="hint">Tap a row to open History for that thread.</p>
     </main>
   `;
