@@ -189,21 +189,21 @@ interface Used {
 }
 
 function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, ctx: StepContext, used: Used): LadderMember | undefined {
-  const working = workingStep(spec.family, ctx, used.day);
-  if (!working) {
-    return undefined;
-  }
+  const inBlock = new Set([...used.day, ...used.block]);
   if (emphasis === "easier") {
-    // One rung down; at the bottom of the ladder, a sibling move at the same level.
+    // Same working step A would take (ignore siblings), then one rung down; soft-avoid
+    // block collisions on the easier pick (#344).
+    const working = workingStep(spec.family, ctx, used.day);
+    if (!working) {
+      return undefined;
+    }
     return (
-      easierStep(spec.family, working, ctx, used.day) ??
-      workingStep(spec.family, ctx, new Set([...used.day, working.exercise.id]))
+      easierStep(spec.family, working, ctx, inBlock) ??
+      workingStep(spec.family, ctx, new Set([...inBlock, working.exercise.id]))
     );
   }
-  if (emphasis === "focus") {
-    return workingStep(spec.family, ctx, new Set([...used.day, ...used.block]));
-  }
-  return working;
+  // Working (A) and focus (C): never start from a move already planned in the block.
+  return workingStep(spec.family, ctx, inBlock);
 }
 
 type Lead = "skill" | "area";
@@ -352,8 +352,9 @@ function buildDay(
  * the area's ladders; they differ only in which move is chosen: A the
  * athlete's working step, B one step easier, C the goal's ladder (or the
  * weakest) first using different moves from A and B where the ladder has
- * them. Doses come from the library and the seed days, nothing here sets a
- * training load. Pure: the caller decides what to save and where to queue.
+ * them. Continuations pass sibling *planned* ids so replenished letters keep
+ * that soft variety (#344). Doses come from the library and the seed days.
+ * Pure: the caller decides what to save and where to queue.
  */
 export function generateBlock(input: BlockInput): SessionTemplate[] {
   const count = input.count ?? LETTERS.length;
@@ -379,6 +380,16 @@ export interface ContinuationInput {
   finished: SessionTemplate;
   context: StepContext;
   newId?: () => string;
+  /**
+   * Planned exercise ids already spoken for in this block (finished day +
+   * siblings still on the queue). Softly avoided when picking the new day (#344).
+   */
+  blockPlannedExerciseIds?: ReadonlySet<string>;
+}
+
+/** Every slot's exercise on a stored day — what the block planned, not only what was logged. */
+export function plannedExerciseIds(day: SessionTemplate): string[] {
+  return day.slots.map((slot) => slot.exerciseId);
 }
 
 /**
@@ -402,7 +413,7 @@ export function generateBlockLetterDay(
     return buildDay(
       { kind, target, context },
       { letter, blockId: finished.block.id, dayId: generatedDayId(base, letter) },
-      new Set(),
+      new Set(input.blockPlannedExerciseIds ?? []),
     );
   } catch (error) {
     // Session close must still succeed when gear/joints leave no legal continuation.
@@ -438,6 +449,7 @@ export function generateMissingBlockDays(
     return [];
   }
   const present = new Set<BlockLetter>(input.presentLetters);
+  const used = new Set(input.blockPlannedExerciseIds ?? []);
   const created: SessionTemplate[] = [];
   let n = 0;
   for (const letter of BLOCK_LETTERS) {
@@ -447,12 +459,16 @@ export function generateMissingBlockDays(
     const day = generateBlockLetterDay({
       ...input,
       letter,
+      blockPlannedExerciseIds: used,
       newId: input.newId ? () => `${input.newId!()}${n}` : undefined,
     });
     n += 1;
     if (day) {
       created.push(day);
       present.add(letter);
+      for (const id of plannedExerciseIds(day)) {
+        used.add(id);
+      }
     }
   }
   return created;

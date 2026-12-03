@@ -118,6 +118,25 @@ function difficultyIndex(member: LadderMember): number {
  * advances or regresses it from there. `avoid` steers a block's other days
  * to different moves at that level.
  */
+/**
+ * Prefer an unused move; widen from the nearest tier band across the ladder
+ * before soft-falling back to the preferred pick (#344).
+ */
+function pickAvoiding(
+  preferred: readonly LadderMember[],
+  wider: readonly LadderMember[],
+  avoid: ReadonlySet<string>,
+): LadderMember | undefined {
+  if (preferred.length === 0) {
+    return undefined;
+  }
+  return (
+    preferred.find((member) => !avoid.has(member.exercise.id)) ??
+    wider.find((member) => !avoid.has(member.exercise.id)) ??
+    preferred[0]
+  );
+}
+
 export function workingStep(
   familyId: string,
   ctx: StepContext,
@@ -130,7 +149,10 @@ export function workingStep(
   const want = tierIndex(familyTier(familyId, ctx));
   const nearest = Math.min(...members.map((member) => Math.abs(difficultyIndex(member) - want)));
   const pool = members.filter((member) => Math.abs(difficultyIndex(member) - want) === nearest);
-  return pool.find((member) => !avoid.has(member.exercise.id)) ?? pool[0];
+  const byDistance = [...members].sort(
+    (a, b) => Math.abs(difficultyIndex(a) - want) - Math.abs(difficultyIndex(b) - want),
+  );
+  return pickAvoiding(pool, byDistance, avoid);
 }
 
 /** The move one rank below `from` on the ladder, if there is one. */
@@ -146,7 +168,8 @@ export function easierStep(
   }
   const top = Math.max(...lower.map((member) => member.rank));
   const pool = lower.filter((member) => member.rank === top);
-  return pool.find((member) => !avoid.has(member.exercise.id)) ?? pool[0];
+  const byRank = [...lower].sort((a, b) => b.rank - a.rank);
+  return pickAvoiding(pool, byRank, avoid);
 }
 
 /** The ladder a move sits on, if it sits on one. */
