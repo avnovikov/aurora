@@ -1,6 +1,6 @@
 import { EXERCISE_GRAPH, isPlannable, sourceRank } from "../data/exerciseGraph";
 import type { SeedExercise } from "../data/seed";
-import type { EquipmentId, JointHistoryEntry } from "../domain/program";
+import type { EquipmentId, HistoryEntry, JointHistoryEntry } from "../domain/program";
 import { tierIndex } from "../domain/skillTier";
 import type { ExerciseMemory, SkillTier } from "../domain/types";
 import { libraryFamilyLadderIndex, type FamilyLadderIndex } from "../progress/familyLadderIndex";
@@ -13,6 +13,7 @@ import { FAMILY_AREA } from "./recipes";
 /** Everything that decides which ladder members this athlete can be given. */
 export interface StepContext {
   memories: Readonly<Record<string, ExerciseMemory>>;
+  history?: readonly HistoryEntry[];
   equipment?: readonly EquipmentId[];
   jointHistory: readonly JointHistoryEntry[];
   excluded: readonly string[];

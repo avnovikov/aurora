@@ -92,7 +92,7 @@ function blockLetterLegendHtml(): string {
     <section class="today-letter-legend" aria-label="Day letters">
       <p>A · Working day — your current clean step on each ladder.</p>
       <p>B · Easier day — one rung easier, so the same areas load with less strain.</p>
-      <p>C · Focus day — the goal (or weakest) ladder first, with different moves from A and B when you have them.</p>
+      <p>C · Focus day — your chosen goal or a gap in recent training first, with different moves from A and B when they fit.</p>
     </section>
   `;
 }

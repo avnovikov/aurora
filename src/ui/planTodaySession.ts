@@ -1,8 +1,7 @@
-import { templateToStarter } from "../data/seed";
 import type { UserProfile } from "../domain/program";
 import type { Readiness } from "../domain/types";
-import { loadExcluded } from "../plan/exclusions";
-import { loadPlanQueue, peekNextTemplate } from "../plan/queue";
+import { planTemplateSession } from "../plan/planTemplateSession";
+import { loadPlanQueue, peekNextTemplate, peekUpcoming } from "../plan/queue";
 import {
   loadScheduleOverride,
   saveScheduleOverride,
@@ -11,9 +10,8 @@ import {
   LIGHT_DAY_REASON_TODAY,
   lightenPlannedSession,
 } from "../rules/lightenPlannedSession";
-import { planSession, type PlannedSession } from "../rules/planSession";
-import { loadHistory, loadMemories } from "../session/history";
-import { loadDeloadActive } from "../settings/deload";
+import type { PlannedSession } from "../rules/planSession";
+import { loadAthleteState } from "./athleteState";
 import type { CheckInStartChoice } from "./checkIn";
 
 /**
@@ -28,14 +26,13 @@ export function planTodaySession(
   if (choice.templateId) {
     saveScheduleOverride({ templateId: choice.templateId });
   }
-  const template = peekNextTemplate(loadPlanQueue(), loadScheduleOverride());
-  const planned = planSession(readiness, templateToStarter(template), loadMemories(), {
-    history: loadHistory(),
-    focus: template.focus,
-    deloadActive: loadDeloadActive(),
-    jointHistory: profile.jointHistory,
-    equipment: profile.equipment,
-    excluded: loadExcluded(),
+  const queue = loadPlanQueue();
+  const template = peekNextTemplate(queue, loadScheduleOverride());
+  const planned = planTemplateSession({
+    template,
+    readiness,
+    queue: template.block?.letter === "C" && queue.items.length ? peekUpcoming(queue, queue.items.length) : [],
+    athlete: { ...loadAthleteState(), jointHistory: profile.jointHistory, equipment: profile.equipment },
   });
   return choice.light
     ? lightenPlannedSession(planned, LIGHT_DAY_REASON_TODAY)

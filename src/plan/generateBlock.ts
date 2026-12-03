@@ -8,7 +8,6 @@ import type {
   SessionTemplate,
   TemplateSlot,
 } from "../domain/program";
-import { tierIndex } from "../domain/skillTier";
 import { resolveExerciseTiming } from "../domain/timing";
 import { estimateSessionDuration } from "../rules/sessionDuration";
 import { applySkillDose } from "../rules/skillDose";
@@ -26,7 +25,7 @@ import {
 import {
   easierStep,
   familyOf,
-  familyTier,
+  usableMembers,
   workingStep,
   type LadderMember,
   type StepContext,
@@ -35,6 +34,8 @@ import { careSlotFor } from "./jointCareDay";
 import { memoryAtLevel } from "./levelDeclare";
 import { GENERATED_DAY_PREFIX, newDayId } from "./planDays";
 import { AREA_RECIPES, FAMILY_AREA, type LadderSlotSpec } from "./recipes";
+import { focusLadder } from "./focusLadder";
+import { explicitBlockTarget } from "./blockTarget";
 
 export type BlockKind = AreaKind | "skill";
 
@@ -64,7 +65,7 @@ const NEXT_BLOCK_LETTER: Record<BlockLetter, BlockLetter> = {
 const LETTERS = BLOCK_LETTERS;
 const MAX_SLOTS = 5;
 
-function isBlockKind(kind: DayKind | undefined): kind is BlockKind {
+export function isBlockKind(kind: DayKind | undefined): kind is BlockKind {
   return kind === "skill" || AREA_KINDS.some((area) => area === kind);
 }
 
@@ -83,14 +84,6 @@ export function nextBlockLetter(letter: BlockLetter): BlockLetter {
 
 function generatedDayId(base: string, letter: BlockLetter): string {
   return `${GENERATED_DAY_PREFIX}${base}${letter.toLowerCase()}`;
-}
-
-/** Goal stored on a finished day: skill always; area only when generated with a single target. */
-function targetOfFinished(finished: SessionTemplate, kind: BlockKind): string | undefined {
-  if (kind === "skill") {
-    return finished.targetExerciseIds[0];
-  }
-  return finished.targetExerciseIds.length === 1 ? finished.targetExerciseIds[0] : undefined;
 }
 
 interface DayPlacement {
@@ -171,17 +164,6 @@ function recipeFor(input: BlockInput): { specs: LadderSlotSpec[]; lead?: LadderS
   return { specs: specs.slice(0, MAX_SLOTS), lead, area };
 }
 
-/** The ladder the athlete is weakest on (lowest tier); ties keep recipe order. */
-function weakestSpec(specs: readonly LadderSlotSpec[], ctx: StepContext): LadderSlotSpec | undefined {
-  return specs.reduce<LadderSlotSpec | undefined>(
-    (weakest, spec) =>
-      weakest === undefined || tierIndex(familyTier(spec.family, ctx)) < tierIndex(familyTier(weakest.family, ctx))
-        ? spec
-        : weakest,
-    undefined,
-  );
-}
-
 /** Moves already taken: in this day (never repeat) and in the block's earlier days (day C avoids them). */
 interface Used {
   day: ReadonlySet<string>;
@@ -237,10 +219,11 @@ function careSlot(area: AreaKind, ctx: StepContext, dayId: string, used: Readonl
   return undefined;
 }
 
-/** The ladders of one day in order: the goal's ladder first, or on day C the weakest. */
+/** The goal's ladder first, or on day C a gap in recent training. */
 function orderedSpecs(input: BlockInput, emphasis: BlockEmphasis): { ordered: LadderSlotSpec[]; area: AreaKind } {
   const { specs, lead, area } = recipeFor(input);
-  const first = lead ?? (emphasis === "focus" ? weakestSpec(specs, input.context) : undefined);
+  const usableLead = lead && usableMembers(lead.family, input.context).length ? lead : undefined;
+  const first = usableLead ?? (emphasis === "focus" ? focusLadder(specs, input.context) : undefined);
   return { ordered: first ? [first, ...specs.filter((spec) => spec !== first)] : specs, area };
 }
 
@@ -335,7 +318,7 @@ function buildDay(
     name: blockDayName(title, letter),
     focus: focusOfKind(input.kind),
     kind: input.kind,
-    block: { id: blockId, letter, emphasis },
+    block: { id: blockId, letter, emphasis, ...(input.target ? { targetExerciseId: input.target } : {}) },
     targetExerciseIds: input.target ? [input.target] : [...seed.targetExerciseIds],
     // Per-level lists; the level is picked from the athlete's tier in the day's target family.
     warmupByLevel: seed.warmupByLevel,
@@ -350,8 +333,8 @@ function buildDay(
 /**
  * A block of 1 to 3 days for one area (or one named skill). Every day trains
  * the area's ladders; they differ only in which move is chosen: A the
- * athlete's working step, B one step easier, C the goal's ladder (or the
- * weakest) first using different moves from A and B where the ladder has
+ * athlete's working step, B one step easier, C the goal's ladder (or a recent
+ * training gap) first using different moves from A and B where the ladder has
  * them. Continuations pass sibling *planned* ids so replenished letters keep
  * that soft variety (#344). Doses come from the library and the seed days.
  * Pure: the caller decides what to save and where to queue.
@@ -404,7 +387,7 @@ export function generateBlockLetterDay(
     return undefined;
   }
   const kind = finished.kind;
-  const target = targetOfFinished(finished, kind);
+  const target = explicitBlockTarget(finished);
   if (kind === "skill" && !target) {
     return undefined;
   }

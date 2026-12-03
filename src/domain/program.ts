@@ -22,7 +22,7 @@ export type DayKind =
   | "joint_care";
 
 /** Which day of a generated block this is, and how it differs from the others. */
-/** A: the athlete's working step; B: one step easier; C: the goal's ladder (or weakest) first, using different moves. */
+/** A: working step; B: easier; C: explicit goal or a training gap. */
 export type BlockEmphasis = "working" | "easier" | "focus";
 
 export interface BlockInfo {
@@ -30,6 +30,8 @@ export interface BlockInfo {
   id: string;
   letter: "A" | "B" | "C";
   emphasis: BlockEmphasis;
+  /** A deliberate goal, distinct from the template's default warm-up targets. */
+  targetExerciseId?: string;
 }
 
 export interface TemplateSlot {
