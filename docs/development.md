@@ -46,7 +46,7 @@ CI also runs `npm run test:ui` (Playwright, phone-sized Chromium with touch) on 
 
 Run `test`, `smell`, and `build` before opening a PR into **`dev`**. A failing smell check fails CI the same way a failing test does: the job exits non-zero and the PR should not merge until it is fixed.
 
-**Cursor Bugbot** (when GitHub is connected and the repo is enabled in Cursor Automations) reviews PRs for bugs and maintainability using `.cursor/BUGBOT.md`. Mechanical smell stays in CI; Bugbot is judgment, not a substitute for `npm run smell`. Settings live in `.cursor/config/bugbot.yaml` on the PR **base** branch. Autofix is enabled (`existingBranch`) so Bugbot may push fix commits onto the PR branch (Cloud Agent credits).
+**Cursor Bugbot** (when GitHub is connected and the repo is enabled in Cursor Automations) reviews PRs for bugs and maintainability using `.cursor/BUGBOT.md`. Mechanical smell stays in CI; Bugbot is judgment, not a substitute for `npm run smell`. Settings live in `.cursor/config/bugbot.yaml` on the PR **base** branch. Autofix is enabled (`existingBranch`) so Bugbot may push fix commits onto the PR branch (Cloud Agent credits). Automatic **PR Summary** issue comments are off (`prSummary.mode: disabled`).
 
 ## Architecture
 
