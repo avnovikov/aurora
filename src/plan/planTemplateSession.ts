@@ -90,12 +90,12 @@ function mergeFinishedBlockSiblings(
   history: readonly HistoryEntry[],
   forecastedTemplateIds: ReadonlySet<string>,
 ): void {
+  const seen = new Set<string>();
   for (const entry of history) {
     if (forecastedTemplateIds.has(entry.templateId)) {
       continue;
     }
-    const template = findTemplate(entry.templateId);
-    const block = template?.block;
+    const block = entry.block ?? findTemplate(entry.templateId)?.block;
     if (!block || block.letter === "C") {
       continue;
     }
@@ -103,10 +103,21 @@ function mergeFinishedBlockSiblings(
     if (!row) {
       continue;
     }
-    for (const exerciseId of entry.exerciseIds) {
+    const key = `${block.id}:${block.letter}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    for (const exerciseId of completedExercises(entry)) {
       row.siblings.add(exerciseId);
     }
   }
+}
+
+function completedExercises(entry: HistoryEntry): readonly string[] {
+  return entry.sets?.length
+    ? entry.sets.filter((set) => set.completedReps > 0).map((set) => set.exerciseId)
+    : entry.exerciseIds;
 }
 
 /** Recheck the same rolling forecast shown to the athlete, including later siblings. */

@@ -5,9 +5,10 @@ import { generateBlock, generateBlockLetterDay } from "../../src/plan/generateBl
 import { getPlanDay, replaceDaySlotExercise, savePlanDays } from "../../src/plan/planDays";
 import { savePlanQueue } from "../../src/plan/queue";
 import { rebuildQueuedBlockDays } from "../../src/plan/rebuildQueuedBlockDays";
-import { emptyMemory } from "../../src/session/history";
+import { appendHistory, emptyMemory, loadHistory } from "../../src/session/history";
 import { loadProfile } from "../../src/settings/profile";
 import { planTodaySession } from "../../src/ui/planTodaySession";
+import { commitSessionEvaluation } from "../../src/ui/sessionEvaluation";
 import { useMemoryStorage } from "../helpers/storage";
 
 const now = new Date();
@@ -139,4 +140,23 @@ it("uses the exercises actually forecast on a persisted B day when rotating C", 
   const [, workB, , workC] = previewQueue(queue, { ...athlete, history: [], memories: {} });
   expect(workB?.[0]?.exerciseId).toBe("elevated_pike");
   expect(workC?.[0]?.exerciseId).not.toBe(workB?.[0]?.exerciseId);
+});
+
+it("uses completed A work after its template has been pruned", () => {
+  const [a, , c] = generateBlock({ kind: "lower", context: athlete });
+  savePlanDays([a!, c!]);
+  savePlanQueue({ items: [a!.id, c!.id] });
+  const profile = { ...loadProfile(), equipment: [...athlete.equipment] };
+  const planned = planTodaySession({ sleepQuality: "good", painJoints: [] }, { light: false }, profile);
+  expect(planned.work.some((row) => row.exerciseId === "bulgarian_split")).toBe(true);
+  const { history } = commitSessionEvaluation({
+    evaluation: "on_target", planned, log: { entries: [] }, memories: athlete.memories,
+  });
+  appendHistory(history);
+  savePlanQueue({ items: [c!.id] });
+  expect(getPlanDay(a!.id)).toBeUndefined();
+  const [work] = previewQueue([c!], { ...athlete, history: loadHistory() });
+  expect(work?.some((row) => row.exerciseId === "bulgarian_split")).toBe(false);
+  const started = planTodaySession({ sleepQuality: "good", painJoints: [] }, { light: false }, profile);
+  expect(started.work.map((row) => row.exerciseId)).toEqual(work?.map((row) => row.exerciseId));
 });

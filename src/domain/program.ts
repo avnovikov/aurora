@@ -203,6 +203,8 @@ export interface HistoryEntry {
   completedAt: string;
   templateId: string;
   templateName: string;
+  /** Retained after the completed template leaves the queue and is pruned. */
+  block?: Pick<BlockInfo, "id" | "letter">;
   evaluation: SessionEvaluation;
   setCount: number;
   exerciseIds: string[];

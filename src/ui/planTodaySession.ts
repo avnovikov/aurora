@@ -29,10 +29,10 @@ export function planTodaySession(
   const queue = loadPlanQueue();
   const template = peekNextTemplate(queue, loadScheduleOverride());
   const athlete = { ...loadAthleteState(), jointHistory: profile.jointHistory, equipment: profile.equipment };
-  const planned = template.block?.letter === "C" && queue.items.length
+  const planned = template.block?.letter === "C"
     ? planTemplateQueue([
         template,
-        ...peekUpcoming(queue, queue.items.length).filter((day) => day.id !== template.id),
+        ...peekUpcoming(queue, Math.max(1, queue.items.length)).filter((day) => day.id !== template.id),
       ], athlete, readiness)[0]!
     : planTemplateSession({ template, athlete, readiness });
   return choice.light
