@@ -58,6 +58,8 @@ export function applySkillDose(
   }
   const tier = effectiveSkillTier(memory, exercise);
   const targetRir = rirForTier(dose.targetRir, tier);
+  // Tier band, optional proven-best floor (advance), then tier cap (#342).
+  // Cap still wins when bestReps sit above REP_CAP / HOLD_CAP for the tier.
   const fromTier = workingRepsForTier(standards, tier, targetRir);
   let working = fromTier;
   if (options?.provenBestFloor && memory.bestReps !== undefined) {
