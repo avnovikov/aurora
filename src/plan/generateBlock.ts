@@ -387,9 +387,9 @@ export interface ContinuationInput {
   blockPlannedExerciseIds?: ReadonlySet<string>;
 }
 
-/** Every slot's exercise on a stored day — what the block planned, not only what was logged. */
+/** Strength picks planned on a stored day (pinned care excluded), matching blockExerciseIds in buildDay. */
 export function plannedExerciseIds(day: SessionTemplate): string[] {
-  return day.slots.map((slot) => slot.exerciseId);
+  return day.slots.filter((slot) => !slot.pinned).map((slot) => slot.exerciseId);
 }
 
 /**
