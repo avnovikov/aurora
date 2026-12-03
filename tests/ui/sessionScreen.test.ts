@@ -330,7 +330,8 @@ describe("pulse bar", () => {
     const planned = planLegs();
     const state = warmupView(planned);
     state.bpm = 62;
-    expect(shellHtml(planned, state)).toContain("Pulse 62");
+    expect(shellHtml(planned, state)).toMatch(/pulse-chip[^>]*>62</);
+    expect(shellHtml(planned, state)).not.toContain("Pulse 62");
     state.pulse = {
       connected: true,
       lastValidAtMs: Date.now() - (PULSE_LOST_UI_MS + 1_000),
@@ -363,7 +364,8 @@ describe("pulse bar", () => {
     state.bpm = 72;
     state.pulseStatus = PULSE_STRAP_ALREADY_CONNECTED;
     const bar = pulseBar(shellHtml(planned, state));
-    expect(bar).toContain("Pulse 72");
+    expect(bar).toMatch(/pulse-chip[^>]*>72</);
+    expect(bar).not.toContain("Pulse 72");
     expect(bar).not.toContain("data-pulse-status");
     expect(bar).not.toContain(PULSE_STRAP_ALREADY_CONNECTED);
   });

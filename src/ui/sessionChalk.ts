@@ -62,7 +62,11 @@ export function shellHtml(
       </header>
       ${pendingUndo}
       ${surface.body}
-      ${pulseBarHtml(state, surface.barActions, isWarmupSurface(planned, state))}
+      ${pulseBarHtml(
+        state,
+        surface.barActions,
+        isWarmupSurface(planned, state) || state.pulse.connected,
+      )}
     </main>
   `;
 }

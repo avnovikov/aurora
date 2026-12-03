@@ -75,7 +75,7 @@ describe("rest bar: stepper, Start, hint — all in thumb reach", () => {
   });
 });
 
-describe("pulse line only during the warm-up", () => {
+describe("pulse chip on warm-up and when connected", () => {
   it("shows the pulse chip on warm-up stations and gaps", () => {
     const planned = planLegs();
     const station = baseState(planned);
@@ -85,11 +85,25 @@ describe("pulse line only during the warm-up", () => {
     expect(mount(planned, warmupGap(planned)).querySelector(".pulse-chip")).not.toBeNull();
   });
 
-  it("hides it on work and rest once the warm-up is over, keeping Strap", () => {
+  it("hides the chip on work and rest when not connected, keeping Strap", () => {
     const planned = planLegs();
     for (const state of [workView(planned), workRest(planned)]) {
+      state.pulse = { ...state.pulse, connected: false };
       const root = mount(planned, state);
       expect(root.querySelector(".pulse-chip"), state.phase).toBeNull();
+      expect(root.querySelector("footer.session-bar .strap"), state.phase).not.toBeNull();
+    }
+  });
+
+  it("shows the chip on work and rest when connected", () => {
+    const planned = planLegs();
+    for (const state of [workView(planned), workRest(planned)]) {
+      state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null };
+      state.bpm = 142;
+      const root = mount(planned, state);
+      const chip = root.querySelector(".pulse-chip");
+      expect(chip, state.phase).not.toBeNull();
+      expect(chip!.textContent).toBe("142");
       expect(root.querySelector("footer.session-bar .strap"), state.phase).not.toBeNull();
     }
   });

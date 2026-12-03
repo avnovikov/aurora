@@ -276,11 +276,12 @@ describe("pulse band colour", () => {
     state.bpm = 150;
     state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null };
     expect(pulseChipHtml(state)).toContain('data-hr-zone="work"');
-    expect(pulseChipHtml(state)).toContain("Pulse 150");
+    expect(pulseChipHtml(state)).toContain("150");
+    expect(pulseChipHtml(state)).not.toContain("Pulse 150");
 
     const chip = pulseChipStub();
     paintPulseReading(rootFor(chip), state);
-    expect(chip.textContent).toBe("Pulse 150");
+    expect(chip.textContent).toBe("150");
     expect(chip.zone).toBe("work");
   });
 
