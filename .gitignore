@@ -13,6 +13,8 @@ dist-ssr
 *.local
 .hotspottriage/
 .worktrees/
+# Brainstorm visual companion sessions
+.superpowers/
 # Local CodeQL databases and SARIF (npm run codeql:db / codeql:scan)
 .codeql/
 # Desk Studio local workspace (jobs, mocks, renders). Brand tokens live in docs/design/.
