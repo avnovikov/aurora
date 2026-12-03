@@ -52,7 +52,11 @@ export function applySkillDose(
   }
   const tier = effectiveSkillTier(memory, exercise);
   const targetRir = rirForTier(dose.targetRir, tier);
-  let working = capDose(workingRepsForTier(standards, tier, targetRir), exercise, tier);
+  // Tier band first; proven last-set / PB is a floor so advance/preview cannot
+  // drop below what the athlete already hit (Nordic 3 staying at 1, #342).
+  const fromTier = workingRepsForTier(standards, tier, targetRir);
+  const fromBest = memory.bestReps ?? 0;
+  let working = capDose(Math.max(fromTier, fromBest), exercise, tier);
   if (exercise.prescription) {
     working = clampToPrescription(working, exercise.prescription);
   }

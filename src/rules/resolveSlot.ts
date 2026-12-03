@@ -105,11 +105,16 @@ function tryAdvance(
   if (!canSelect(harder, input)) {
     return null;
   }
-  const starter = applySkillDose(
-    { ...dose, reps: Math.min(dose.reps, 3) },
-    harder,
-    emptyMemory(harder.id),
-  );
+  const harderMemory = input.memories?.[harder.id] ?? emptyMemory(harder.id);
+  const hasHarderSignal =
+    harderMemory.bestReps !== undefined ||
+    harderMemory.loggedTier !== undefined ||
+    harderMemory.declaredTier !== undefined ||
+    harderMemory.sessionsAtStandard > 0;
+  // First exposure on the harder move: soft starter. Otherwise keep the day
+  // dose seed and apply the harder move's own tier / proven best (#342).
+  const seed = hasHarderSignal ? dose : { ...dose, reps: Math.min(dose.reps, 3) };
+  const starter = applySkillDose(seed, harder, harderMemory);
   return result(
     harder.id,
     starter.dose,
