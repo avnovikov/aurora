@@ -1,7 +1,7 @@
 /**
  * Produce a local storage patch from a phone snapshot without touching the
  * phone. Queue IDs/order, schedule overrides and workout history stay intact.
- * Usage: npx tsx scripts/rebuild-device-plans.mjs path/to/snapshot.json
+ * Usage: npx tsx scripts/rebuild-device-plans.mjs path/to/snapshot.json [--reset-legacy-slots]
  */
 import { readFileSync } from "node:fs";
 import { Window } from "happy-dom";
@@ -13,6 +13,10 @@ const MEMORY = "aurora.poc.memory.v2";
 const path = process.argv[2];
 if (!path) {
   throw new Error("Pass an explicit snapshot path (see scripts/pull-secure-snapshot.mjs).");
+}
+const flag = process.argv[3];
+if ((flag && flag !== "--reset-legacy-slots") || process.argv.length > 4) {
+  throw new Error("The only supported option is --reset-legacy-slots.");
 }
 const { secureStorage } = JSON.parse(readFileSync(path, "utf8"));
 if (!Array.isArray(secureStorage?.[PLAN_QUEUE]?.items)) {
@@ -36,7 +40,14 @@ const { declareLevelForDays } = await import("../src/plan/levelDeclare.ts");
 
 const athlete = loadAthleteState();
 const originals = secureStorage[PLAN_QUEUE].items.map(resolveTemplate);
-const rebuilt = rebuildQueuedBlockDays(originals, athlete).filter((day, index) => day !== originals[index]);
+const rebuilt = rebuildQueuedBlockDays(originals, athlete, flag ? "reset" : "preserve")
+  .filter((day, index) => day !== originals[index]);
+for (const day of originals.filter((day) => day.block)) {
+  const ambiguous = day.slots.filter((slot) => !slot.pinned && slot.generatedExerciseId === undefined);
+  if (ambiguous.length) {
+    console.error(`${day.name}: ${flag ? "explicitly resetting" : "keeping"} legacy slots: ${ambiguous.map((slot) => slot.label).join(", ")}`);
+  }
+}
 savePlanDays(rebuilt);
 
 const patch = { [PLAN_DAYS]: JSON.parse(localStorage.getItem(PLAN_DAYS) ?? "{}") };

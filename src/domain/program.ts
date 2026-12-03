@@ -38,6 +38,8 @@ export interface TemplateSlot {
   id: string;
   label: string;
   exerciseId: string;
+  /** Original block pick; unlike exerciseId this does not change on a saved swap. */
+  generatedExerciseId?: string;
   pattern: Pattern;
   dose: Dose;
   restSeconds: number;

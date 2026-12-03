@@ -19,43 +19,95 @@ function sessionOptions(template: SessionTemplate, athlete: AthleteState, histor
   };
 }
 
-function siblingWork(
-  template: SessionTemplate,
-  queue: readonly SessionTemplate[],
-  athlete: AthleteState,
-): Set<string> {
-  const ids = new Set<string>();
-  for (const day of queue) {
-    if (!day.block || day.block.id !== template.block?.id || day.block.letter === "C") {
-      continue;
-    }
-    const work = planSession(NORMAL_MORNING, templateToStarter(day), athlete.memories,
-      sessionOptions(day, athlete, athlete.history)).work;
-    const pinned = new Set(day.slots.filter((slot) => slot.pinned).map((slot) => slot.id));
-    for (const item of work) {
-      if (!pinned.has(item.slotId)) {
-        ids.add(item.exerciseId);
-      }
-    }
-  }
-  return ids;
-}
-
-/** Shared by Plan preview and Today start so both check resolved A/B exercises. */
 export function planTemplateSession(input: {
   template: SessionTemplate;
   athlete: AthleteState;
-  queue?: readonly SessionTemplate[];
+  avoid?: ReadonlySet<string>;
   readiness?: Readiness;
   history?: readonly HistoryEntry[];
 }): PlannedSession {
-  const { template, athlete, queue = [], readiness = NORMAL_MORNING, history = athlete.history } = input;
-  const target = explicitBlockTarget(template);
-  const blockVariety = template.block?.letter === "C"
-    ? { avoid: siblingWork(template, queue, athlete), goalFamily: target ? familyOf(target) : undefined }
-    : undefined;
+  const { template, athlete, avoid, readiness = NORMAL_MORNING, history = athlete.history } = input;
+  const goal = explicitBlockTarget(template);
   return planSession(readiness, templateToStarter(template), athlete.memories, {
     ...sessionOptions(template, athlete, history),
-    blockVariety,
+    blockVariety: avoid ? { avoid, goalFamily: goal ? familyOf(goal) : undefined } : undefined,
   });
+}
+
+function forecastQueue(
+  templates: readonly SessionTemplate[],
+  athlete: AthleteState,
+  avoid: ReadonlyMap<string, ReadonlySet<string>>,
+  firstReadiness?: Readiness,
+): PlannedSession[] {
+  let history = athlete.history;
+  return templates.map((template, index) => {
+    const planned = planTemplateSession({
+      template, athlete, history,
+      readiness: index === 0 ? firstReadiness : undefined,
+      avoid: template.block?.letter === "C" ? avoid.get(template.block.id) : undefined,
+    });
+    const assumedDone: HistoryEntry = {
+      id: `preview-${index}`,
+      completedAt: "",
+      templateId: template.id,
+      templateName: template.name,
+      evaluation: "on_target",
+      setCount: 0,
+      exerciseIds: planned.work.map((item) => item.exerciseId),
+    };
+    history = [assumedDone, ...history];
+    return planned;
+  });
+}
+
+function collectForecastWork(
+  templates: readonly SessionTemplate[],
+  forecast: readonly PlannedSession[],
+): Map<string, { siblings: Set<string>; focus: Set<string> }> {
+  const blocks = new Map<string, { siblings: Set<string>; focus: Set<string> }>();
+  templates.forEach((template, index) => {
+    if (!template.block) {
+      return;
+    }
+    const { id, letter } = template.block;
+    const block = blocks.get(id) ?? { siblings: new Set<string>(), focus: new Set<string>() };
+    const pinned = new Set(template.slots.filter((slot) => slot.pinned).map((slot) => slot.id));
+    const exercises = letter === "C" ? block.focus : block.siblings;
+    for (const item of forecast[index]!.work) {
+      if (!pinned.has(item.slotId)) {
+        exercises.add(item.exerciseId);
+      }
+    }
+    blocks.set(id, block);
+  });
+  return blocks;
+}
+
+/** Recheck the same rolling forecast shown to the athlete, including later siblings. */
+export function planTemplateQueue(
+  templates: readonly SessionTemplate[],
+  athlete: AthleteState,
+  firstReadiness?: Readiness,
+): PlannedSession[] {
+  const avoid = new Map<string, Set<string>>();
+  for (;;) {
+    const forecast = forecastQueue(templates, athlete, avoid, firstReadiness);
+    let added = false;
+    for (const [id, { siblings, focus }] of collectForecastWork(templates, forecast)) {
+      const observed = avoid.get(id) ?? new Set<string>();
+      if ([...focus].some((exercise) => siblings.has(exercise) && !observed.has(exercise))) {
+        // Each rerun adds a new collision from the finite catalogue. A repeat
+        // that survives (goal or no suitable alternative) cannot trigger a loop.
+        for (const exercise of siblings) {
+          observed.add(exercise);
+        }
+        avoid.set(id, observed);
+        added = true;
+      }
+    }
+    if (!added) {
+      return forecast;
+    }
+  }
 }

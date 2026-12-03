@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { previewQueue } from "../../src/plan/dayPreview";
 import type { AthleteState } from "../../src/plan/dayPreview";
 import { generateBlock, generateBlockLetterDay } from "../../src/plan/generateBlock";
-import { savePlanDays } from "../../src/plan/planDays";
+import { getPlanDay, replaceDaySlotExercise, savePlanDays } from "../../src/plan/planDays";
 import { savePlanQueue } from "../../src/plan/queue";
 import { rebuildQueuedBlockDays } from "../../src/plan/rebuildQueuedBlockDays";
 import { emptyMemory } from "../../src/session/history";
@@ -93,4 +93,50 @@ it("rebuilds interleaved days in place without promoting defaults to explicit go
   expect(rebuilt[3]).toBe(nonBlock);
   expect(rebuilt[4]?.slots[0]?.label).toBe("Hamstring");
   expect(rebuilt[5]?.block?.targetExerciseId).toBe("pistol_squat");
+});
+
+it("keeps a legacy explicit goal even if no lead slot could be used", () => {
+  const [day] = generateBlock({
+    kind: "lower", target: "pullup", context: { ...athlete, equipment: ["body"] },
+  });
+  const legacy = { ...day!, block: { ...day!.block!, targetExerciseId: undefined } };
+  expect(legacy.slots.some((slot) => slot.id.endsWith("_lead"))).toBe(false);
+  expect(rebuildQueuedBlockDays([legacy], athlete)[0]?.block?.targetExerciseId).toBe("pullup");
+});
+
+it("preserves a saved swap through a rebuild", () => {
+  const [day] = generateBlock({ kind: "lower", context: athlete });
+  const slot = day!.slots[0]!;
+  savePlanDays([day!]);
+  replaceDaySlotExercise(day!.id, slot.id, "pistol_squat");
+  const changed = getPlanDay(day!.id)!;
+  expect(rebuildQueuedBlockDays([changed], athlete)[0]?.slots.find((row) => row.id === slot.id))
+    .toMatchObject({ exerciseId: "pistol_squat", dose: slot.dose });
+  expect(rebuildQueuedBlockDays([changed], athlete, "reset")[0]?.slots.find((row) => row.id === slot.id))
+    .toMatchObject({ exerciseId: "pistol_squat" });
+});
+
+it("retains ambiguous legacy slots when rebuilding", () => {
+  const [day] = generateBlock({ kind: "lower", context: athlete });
+  const slots = day!.slots.map((slot, index) => {
+    const { id, label, pattern, dose, restSeconds, pinned } = slot;
+    return { id, label, pattern, dose, restSeconds, pinned, exerciseId: index === 0 ? "pistol_squat" : slot.exerciseId };
+  });
+  const legacy = { ...day!, slots };
+  expect(rebuildQueuedBlockDays([legacy], athlete)[0]?.slots[0]?.exerciseId).toBe("pistol_squat");
+  expect(rebuildQueuedBlockDays([legacy], athlete, "reset")[0]?.slots[0]?.exerciseId).toBe(day!.slots[0]?.exerciseId);
+});
+
+it("uses the exercises actually forecast on a persisted B day when rotating C", () => {
+  const [a, b, c] = generateBlock({ kind: "upper", context: athlete });
+  const oneMove = (day: NonNullable<typeof a>, exerciseId: string) => ({
+    ...day,
+    slots: [{ ...day.slots[0]!, exerciseId, pattern: "vertical_push" as const }],
+  });
+  const [lower] = generateBlock({ kind: "lower", context: athlete });
+  const queue = [oneMove(a!, "ntc_wall_walk_up"), oneMove(b!, "ntc_wall_walk_up"), lower!, oneMove(c!, "elevated_pike")];
+  savePlanDays(queue);
+  const [, workB, , workC] = previewQueue(queue, { ...athlete, history: [], memories: {} });
+  expect(workB?.[0]?.exerciseId).toBe("elevated_pike");
+  expect(workC?.[0]?.exerciseId).not.toBe(workB?.[0]?.exerciseId);
 });

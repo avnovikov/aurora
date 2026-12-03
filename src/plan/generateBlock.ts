@@ -35,7 +35,7 @@ import { memoryAtLevel } from "./levelDeclare";
 import { GENERATED_DAY_PREFIX, newDayId } from "./planDays";
 import { AREA_RECIPES, FAMILY_AREA, type LadderSlotSpec } from "./recipes";
 import { focusLadder } from "./focusLadder";
-import { explicitBlockTarget } from "./blockTarget";
+import { explicitBlockTarget, SEED_BY_AREA } from "./blockTarget";
 
 export type BlockKind = AreaKind | "skill";
 
@@ -91,14 +91,6 @@ interface DayPlacement {
   blockId: string;
   dayId: string;
 }
-
-/** Which seed day lends its warm-up, cool-down, minutes and default goals. */
-const SEED_BY_AREA: Record<AreaKind, string> = {
-  upper: "tmpl_bars",
-  lower: "tmpl_legs",
-  core: "tmpl_abs",
-  full: "tmpl_full",
-};
 
 /** A joint's care move goes into the days that load it. */
 const CARE_JOINTS: Record<AreaKind, readonly JointHistoryEntry["joint"][]> = {
@@ -251,6 +243,7 @@ function toSlots(picks: readonly SlotPick[], dayId: string, lead: Lead, ctx: Ste
     id: `${dayId}_${spec.id}`,
     label: spec.label,
     exerciseId: member.exercise.id,
+    generatedExerciseId: member.exercise.id,
     pattern: member.exercise.pattern,
     dose: doseFor(member.exercise, ctx, position === 0 ? lead : undefined),
     restSeconds: resolveExerciseTiming(member.exercise).defaultRestSeconds,

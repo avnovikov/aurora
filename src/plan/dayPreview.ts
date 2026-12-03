@@ -4,7 +4,7 @@ import { resolveExerciseTiming } from "../domain/timing";
 import type { ExerciseMemory, SkillTier } from "../domain/types";
 import { displayExerciseName } from "../library/displayName";
 import type { PlannedWorkItem } from "../rules/planSession";
-import { planTemplateSession } from "./planTemplateSession";
+import { planTemplateQueue, planTemplateSession } from "./planTemplateSession";
 
 /** Everything the planner reads besides the day itself and this morning's check-in. */
 export interface AthleteState {
@@ -72,10 +72,12 @@ export function previewDay(
   template: SessionTemplate,
   state: AthleteState,
   history: readonly HistoryEntry[] = state.history,
-  queue?: readonly SessionTemplate[],
 ): PreviewItem[] {
-  const planned = planTemplateSession({ template, athlete: state, history, queue });
-  return planned.work.map((item) => ({
+  return planTemplateSession({ template, athlete: state, history }).work.map(toPreviewItem);
+}
+
+function toPreviewItem(item: PlannedWorkItem): PreviewItem {
+  return {
     slotId: item.slotId,
     label: displayExerciseName(item.label),
     exerciseId: item.exerciseId,
@@ -84,7 +86,7 @@ export function previewDay(
     note: changeNote(item),
     summary: item.summary,
     cautions: item.cautions,
-  }));
+  };
 }
 
 /**
@@ -94,19 +96,5 @@ export function previewDay(
  * the moves they will really get.
  */
 export function previewQueue(templates: readonly SessionTemplate[], state: AthleteState): PreviewItem[][] {
-  let history: readonly HistoryEntry[] = state.history;
-  return templates.map((template, index) => {
-    const items = previewDay(template, state, history, templates);
-    const assumedDone: HistoryEntry = {
-      id: `preview-${index}`,
-      completedAt: "",
-      templateId: template.id,
-      templateName: template.name,
-      evaluation: "on_target",
-      setCount: 0,
-      exerciseIds: items.map((item) => item.exerciseId),
-    };
-    history = [assumedDone, ...history];
-    return items;
-  });
+  return planTemplateQueue(templates, state).map((session) => session.work.map(toPreviewItem));
 }
