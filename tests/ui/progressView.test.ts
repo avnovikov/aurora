@@ -25,4 +25,25 @@ describe("progressView norms and tier legend (#271)", () => {
       expect(legend?.textContent).toContain(SKILL_TIER_BLURBS[tier]);
     }
   });
+
+  it("places the tier legend after the main Progress sections (#355)", () => {
+    const root = document.getElementById("root")!;
+    renderProgressView(root);
+    const main = root.querySelector("main.progress-shell")!;
+    const children = [...main.children];
+    const legendIdx = children.findIndex((el) => el.matches("[data-tier-legend]"));
+    const normsIdx = children.findIndex((el) => el.matches("[data-progress-norms]"));
+    const profileIdx = children.findIndex((el) =>
+      el.matches(".progress-card") && el.textContent?.includes("Level profile"),
+    );
+    const readyIdx = children.findIndex((el) =>
+      el.matches(".progress-card") && el.textContent?.includes("Current readiness"),
+    );
+    expect(legendIdx).toBeGreaterThan(-1);
+    expect(normsIdx).toBeGreaterThan(-1);
+    expect(profileIdx).toBeGreaterThan(-1);
+    expect(readyIdx).toBeGreaterThan(-1);
+    expect(normsIdx).toBeLessThan(profileIdx);
+    expect(legendIdx).toBeGreaterThan(readyIdx);
+  });
 });
