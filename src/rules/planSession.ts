@@ -20,6 +20,8 @@ import type {
   RuleId,
 } from "../domain/types";
 import { chooseSuitableExercise, type SuitableChoice } from "../safety/suitableExercise";
+import { tierIndex } from "../domain/skillTier";
+import { familyOf, usableMembers } from "../plan/ladderSteps";
 import { emptyMemory } from "../session/history";
 import {
   findSlotAlternate,
@@ -84,6 +86,10 @@ export interface PlanSessionOptions {
   excluded?: readonly string[];
   /** Overrides the level derived from the athlete's tier in the target family. */
   warmupLevel?: WarmupLevel;
+  blockVariety?: {
+    avoid: ReadonlySet<string>;
+    goalFamily?: string;
+  };
 }
 
 /** Inputs shared by every slot in one planned session. */
@@ -94,6 +100,7 @@ interface SlotContext {
   jointHistory: readonly JointHistoryEntry[];
   equipment?: readonly EquipmentId[];
   excluded: readonly string[];
+  blockVariety?: PlanSessionOptions["blockVariety"];
 }
 
 function warmupStationsFor(program: StarterProgram, level: WarmupLevel): WarmupStation[] {
@@ -219,10 +226,52 @@ function planWorkWithVariety(
     if (usedToday.has(item.exerciseId) && !allowsSameDayRepeat(slot)) {
       item = swapAwayDuplicate(slot, item, context, usedToday, previous);
     }
+    item = rotateBlockRepeat(slot, item, context, usedToday);
 
     usedToday.add(item.exerciseId);
     return item;
   });
+}
+
+/** Only rotate within the slot's ladder and never into a harder resolved move. */
+function rotateBlockRepeat(
+  slot: SeedSlot,
+  item: PlannedWorkItem,
+  context: SlotContext,
+  usedToday: ReadonlySet<string>,
+): PlannedWorkItem {
+  const variety = context.blockVariety;
+  if (!variety?.avoid.has(item.exerciseId) || allowsSameDayRepeat(slot)) {
+    return item;
+  }
+  const family = familyOf(slot.exerciseId);
+  if (!family || family === variety.goalFamily) {
+    return item;
+  }
+  const difficulty = (id: string): number => tierIndex(EXERCISE_GRAPH[id]?.difficulty ?? "beginner");
+  const tier = difficulty(item.exerciseId);
+  const sameBand = (id: string): boolean => {
+    const gap = tier - difficulty(id);
+    return gap === 0 || gap === 1;
+  };
+  const isFresh = (id: string): boolean => !variety.avoid.has(id) && !usedToday.has(id);
+  const candidates = usableMembers(family, context)
+    .filter(({ exercise }) => sameBand(exercise.id) && isFresh(exercise.id))
+    .sort((a, b) => difficulty(b.exercise.id) - difficulty(a.exercise.id));
+  const fits = (id: string): boolean =>
+    isFresh(id) && sameBand(id) && familyOf(id) === family &&
+    !EXERCISE_GRAPH[id]?.joints.some((joint) => context.readiness.painJoints.includes(joint));
+  for (const { exercise } of candidates) {
+    const alternate = planWorkItem(slot, exercise.id, context);
+    if (fits(alternate.exerciseId)) {
+      return {
+        ...alternate,
+        reason: `Block variety · ${alternate.reason}`,
+        ruleIds: [...alternate.ruleIds, "block_variety"],
+      };
+    }
+  }
+  return item;
 }
 
 /** Replace a colliding move with another valid one; keeps the original if none fit. */
@@ -304,6 +353,7 @@ export function planSession(
       jointHistory: options.jointHistory ?? [],
       equipment: options.equipment,
       excluded: options.excluded ?? [],
+      blockVariety: options.blockVariety,
     },
     previous?.exerciseIds ?? null,
   );

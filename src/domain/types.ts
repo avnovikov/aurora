@@ -243,7 +243,9 @@ export type RuleId =
   | "stall_regress"
   | "hold"
   /** Later slot would have repeated a move already used today; swapped. */
-  | "same_day_duplicate";
+  | "same_day_duplicate"
+  /** C-day move would have repeated a sibling's resolved exercise; rotated. */
+  | "block_variety";
 
 export interface ResolveResult {
   exerciseId: string;

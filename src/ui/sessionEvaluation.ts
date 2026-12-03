@@ -5,6 +5,7 @@ import type {
   SessionEvaluation,
 } from "../domain/program";
 import type { ExerciseMemory } from "../domain/types";
+import { findTemplate } from "../plan/templates";
 import type { PlannedSession } from "../rules/planSession";
 import { applySetLogToMemory } from "../session/history";
 import type { SetLogEntry, WorkoutLog } from "../session/setLog";
@@ -35,11 +36,13 @@ export function commitSessionEvaluation({
   pulse,
 }: CommitSessionEvaluationInput): CommitSessionEvaluationResult {
   const exerciseIds = planned.work.map((item) => item.exerciseId);
+  const block = findTemplate(planned.programId)?.block;
   return {
     history: {
       completedAt: new Date().toISOString(),
       templateId: planned.programId,
       templateName: planned.sessionLabel,
+      ...(block ? { block: { id: block.id, letter: block.letter } } : {}),
       evaluation,
       setCount: log.entries.length,
       exerciseIds,
