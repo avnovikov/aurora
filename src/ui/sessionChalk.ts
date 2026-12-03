@@ -604,16 +604,16 @@ function workHtml(item: PlannedWorkItem, state: ViewState, adjust: WorkAdjustUi 
   const move = displayExerciseName(item.exerciseName);
   const isTimedHold = workUnit(item) === "s";
   const secondsShowing = state.holdLeft > 0 ? state.holdLeft : reps;
-  const doseFigure = isTimedHold
-    ? workHoldDoseHtml(secondsShowing)
-    : workDoseHtml(reps, workUnit(item));
   const pbUnit: PersonalBestUnit = isTimedHold ? "s" : "reps";
   const pbHtml = personalBestWorkHtml(
     loadMemories()[item.exerciseId]?.bestReps,
     pbUnit,
   );
+  const doseFigure = isTimedHold
+    ? workHoldDoseHtml(secondsShowing, pbHtml)
+    : workDoseHtml(reps, workUnit(item));
   const dose = `${doseFigure}
-      ${pbHtml}
+      ${isTimedHold ? "" : pbHtml}
       ${doseNoteHtml(item, state.setIndex, reps)}
       ${weightControlsHtml(loadKg, state.addWeightKg)}`;
   const hint = isTimedHold
@@ -643,12 +643,13 @@ function workHtml(item: PlannedWorkItem, state: ViewState, adjust: WorkAdjustUi 
 }
 
 /** Timed work hold: ticking seconds + cue line (no ± while the clock runs). */
-function workHoldDoseHtml(secondsLeft: number): string {
+function workHoldDoseHtml(secondsLeft: number, afterDoseHtml = ""): string {
   return `
       <p class="session-dose">${doseFigureHtml(
         `<span class="reps" data-work-hold-left>${secondsLeft}</span>`,
         SECONDS_UNIT_HTML,
       )}</p>
+      ${afterDoseHtml}
       <p class="rest-cue" data-hold-cue aria-live="polite"></p>`;
 }
 
