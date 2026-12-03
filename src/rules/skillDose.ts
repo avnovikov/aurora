@@ -33,6 +33,11 @@ export function effectiveSkillTier(
   return tier;
 }
 
+export type ApplySkillDoseOptions = {
+  /** Advance only: never dose below proven bestReps on the target move (#342). */
+  provenBestFloor?: boolean;
+};
+
 /**
  * Scale template dose toward the athlete’s tier standard, at no less than the
  * tier's RIR and never above its rep or hold cap (`doseCaps`).
@@ -41,6 +46,7 @@ export function applySkillDose(
   dose: Dose,
   exercise: Exercise,
   memory: ExerciseMemory,
+  options?: ApplySkillDoseOptions,
 ): { dose: Dose; tier: SkillTier; applied: boolean } {
   const standards = standardsFor(exercise);
   if (!standards) {
@@ -52,11 +58,12 @@ export function applySkillDose(
   }
   const tier = effectiveSkillTier(memory, exercise);
   const targetRir = rirForTier(dose.targetRir, tier);
-  // Tier band first; proven last-set / PB is a floor so advance/preview cannot
-  // drop below what the athlete already hit (Nordic 3 staying at 1, #342).
   const fromTier = workingRepsForTier(standards, tier, targetRir);
-  const fromBest = memory.bestReps ?? 0;
-  let working = capDose(Math.max(fromTier, fromBest), exercise, tier);
+  let working = fromTier;
+  if (options?.provenBestFloor && memory.bestReps !== undefined) {
+    working = Math.max(fromTier, memory.bestReps);
+  }
+  working = capDose(working, exercise, tier);
   if (exercise.prescription) {
     working = clampToPrescription(working, exercise.prescription);
   }
