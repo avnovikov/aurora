@@ -3,6 +3,7 @@ import { doodleMarkup } from "../doodles/doodleMarkup";
 import { resolveExerciseTiming } from "../domain/timing";
 import type { EffortKind } from "../domain/types";
 import { displayExerciseName } from "../library/displayName";
+import { personalBestWorkHtml, type PersonalBestUnit } from "../library/personalBest";
 import { escapeHtml } from "../library/present";
 import {
   isNativePulseAvailable,
@@ -10,6 +11,7 @@ import {
   PULSE_STRAP_CONNECTED,
 } from "../pulse/hrMonitor";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
+import { loadMemories } from "../session/history";
 import { formatClock, sessionClockSnapshot } from "../session/sessionClock";
 import { prescribedForNextSet } from "../session/setLog";
 import { cooldownOfferLabel } from "../rules/sessionDuration";
@@ -601,7 +603,13 @@ function workHtml(item: PlannedWorkItem, state: ViewState, adjust: WorkAdjustUi 
   const doseFigure = isTimedHold
     ? workHoldDoseHtml(secondsShowing)
     : workDoseHtml(reps, workUnit(item));
+  const pbUnit: PersonalBestUnit = isTimedHold ? "s" : "reps";
+  const pbHtml = personalBestWorkHtml(
+    loadMemories()[item.exerciseId]?.bestReps,
+    pbUnit,
+  );
   const dose = `${doseFigure}
+      ${pbHtml}
       ${doseNoteHtml(item, state.setIndex, reps)}
       ${weightControlsHtml(loadKg, state.addWeightKg)}`;
   const hint = isTimedHold
