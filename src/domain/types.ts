@@ -211,6 +211,11 @@ export interface ResolveInput {
   weakLinks: WeakLink[];
   lastFailRegion?: FailRegion;
   graph: Record<string, Exercise>;
+  /**
+   * Full memory map so advance can dose the harder move from its own evidence
+   * (PB / tier), not an empty starter (#342).
+   */
+  memories?: Readonly<Record<string, ExerciseMemory>>;
   /** Manual deload week: light-day dose, no progression advance. */
   deloadActive?: boolean;
   /**

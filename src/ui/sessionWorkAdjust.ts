@@ -65,6 +65,7 @@ export function replaceWorkMove(
     pinned: true,
     weakLinks: [],
     graph: EXERCISE_GRAPH,
+    memories: input.athlete.memories,
     deloadActive: input.planned.deload,
     equipment: input.athlete.equipment,
     excluded: input.athlete.excluded,

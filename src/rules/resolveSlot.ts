@@ -7,6 +7,7 @@ import type {
   RuleId,
   WeakLink,
 } from "../domain/types";
+import { hasTrainingSignal } from "../progress/chainMap";
 import { emptyMemory } from "../progress/levelEvidence";
 import { isUsableByAthlete } from "../safety/suitableExercise";
 import { applyLightDayDose, isLightDay } from "./lightDay";
@@ -105,14 +106,16 @@ function tryAdvance(
   if (!canSelect(harder, input)) {
     return null;
   }
-  const starter = applySkillDose(
-    { ...dose, reps: Math.min(dose.reps, 3) },
-    harder,
-    emptyMemory(harder.id),
-  );
+  const harderMemory = input.memories?.[harder.id] ?? emptyMemory(harder.id);
+  // First exposure: soft min(3) seed. Otherwise keep the day dose and apply
+  // the harder move's own tier / proven best (#342).
+  const seed = hasTrainingSignal(harderMemory)
+    ? dose
+    : { ...dose, reps: Math.min(dose.reps, 3) };
+  const dosed = applySkillDose(seed, harder, harderMemory, { provenBestFloor: true });
   return result(
     harder.id,
-    starter.dose,
+    dosed.dose,
     [...ruleIds, "advance"],
     `Advanced to ${harder.name} (skill / standard met)`,
   );

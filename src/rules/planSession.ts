@@ -150,6 +150,7 @@ function planWorkItem(
     pinned: slot.pinned,
     weakLinks: [],
     graph: EXERCISE_GRAPH,
+    memories: context.memories,
     deloadActive: context.deloadActive,
     equipment: context.equipment,
     excluded: context.excluded,

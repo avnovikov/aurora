@@ -156,6 +156,7 @@ export function hasTrainingSignal(memory: ExerciseMemory | undefined): boolean {
   }
   return (
     memory.bestReps !== undefined ||
+    memory.loggedTier !== undefined ||
     memory.declaredTier !== undefined ||
     memory.sessionsAtStandard > 0 ||
     memory.sessionsBelowFloor > 0
