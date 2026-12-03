@@ -11,7 +11,7 @@ Branch from **`origin/dev`**; PR targets **`dev`**. Issue **#243**.
 - **Approach A:** Extend `holdCueSchedule` (opt-in countdown + hold_done) and add a work-hold runner patterned on `startStationHold`. Stations stay halfway-only.
 - **Auto-complete at 0:** call existing `completeSet(..., "completed")` with `skipSetLoggedVoice` so `hold_done` is not followed by `set_logged`.
 - **Early finish** (Log / Failed / Skip / swipe): clear the timer; no forced `hold_done`; normal set-logged / silent paths apply.
-- **Rest before a hold:** unchanged (`timedNext` still skips 5–1 into the hold). Countdown lives **on the hold**.
+- **Rest before a hold:** keep rest 5→1 (`timedNext` off; see #340). Hold seconds still tick **on the hold**.
 - **Halfway + countdown overlap:** when countdown is on, schedule halfway only if mid-point is **> 5** (hold ≥ 11s). Shorter holds get countdown (+ done) without a cramped halfway.
 - **Voice bank:** reuse existing `halfway` + count lines; add new `hold_done` variants (Stop there / Enough, lad / That’ll do / Done).
 
@@ -39,7 +39,7 @@ Branch from **`origin/dev`**; PR targets **`dev`**. Issue **#243**.
 ## Out of scope
 
 - Cool-down / warmup station `hold_done` (separate follow-up from 2026-11-19 spec)
-- Changing rest-before-hold cue policy
+- ~~Changing rest-before-hold cue policy~~ → superseded by #340 (keep 5→1)
 - Rep-set behaviour
 
 ## Acceptance criteria

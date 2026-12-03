@@ -28,6 +28,7 @@ import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
 import { prescribedForNextSet } from "../session/setLog";
 import { displayExerciseName } from "../library/displayName";
 import { startRestTimer, type RestTimerHandle } from "./sessionRest";
+import { workRestTimedNext } from "./workRestPolicy";
 import {
   advanceCooldown,
   cooldownSteps,
@@ -537,7 +538,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
           paint();
         },
         true,
-        isHoldWorkItem(currentWork(options.planned, state)),
+        workRestTimedNext(),
       );
       return;
     }
@@ -550,7 +551,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     onPaint: paint,
     onStartRest: (withVoice, onDone) => {
       syncKettlebellCoachContext(currentWork(options.planned, state));
-      startRest(onDone, withVoice, isHoldWorkItem(currentWork(options.planned, state)));
+      startRest(onDone, withVoice, workRestTimedNext());
     },
     onFinishExercise: finishExercise,
     onSkipRest: skipRest,
