@@ -16,7 +16,8 @@ review:
   incremental: true
 
 prSummary:
-  mode: comment # disabled | description | comment
+  # No automatic "## PR Summary" issue comments (#348). Reviews/checks still run.
+  mode: disabled # disabled | description | comment
   riskScore: true
 
 autofix:
