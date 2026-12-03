@@ -78,16 +78,20 @@ export function addJointCareDay(input: { queue: PlanQueue; context: StepContext;
   return { days: [day], queue };
 }
 
-/** Letters of this block that are still sitting on the queue. */
-function presentBlockLetters(queue: PlanQueue, blockId: string): BlockLetter[] {
-  const letters: BlockLetter[] = [];
+/** Stored block days still sitting on the queue for `blockId`. */
+function daysOnQueueForBlock(queue: PlanQueue, blockId: string): SessionTemplate[] {
+  const days: SessionTemplate[] = [];
   for (const id of queue.items) {
     const day = findTemplate(id) ?? getPlanDay(id);
     if (day?.block?.id === blockId) {
-      letters.push(day.block.letter);
+      days.push(day);
     }
   }
-  return letters;
+  return days;
+}
+
+function presentBlockLetters(queue: PlanQueue, blockId: string): BlockLetter[] {
+  return daysOnQueueForBlock(queue, blockId).map((day) => day.block!.letter);
 }
 
 /**
@@ -98,17 +102,14 @@ export function collectBlockPlannedExerciseIds(
   finished: SessionTemplate,
   queue: PlanQueue,
 ): Set<string> {
-  const blockId = finished.block?.id;
   const ids = new Set<string>(plannedExerciseIds(finished));
+  const blockId = finished.block?.id;
   if (!blockId) {
     return ids;
   }
-  for (const id of queue.items) {
-    const day = findTemplate(id) ?? getPlanDay(id);
-    if (day?.block?.id === blockId) {
-      for (const exerciseId of plannedExerciseIds(day)) {
-        ids.add(exerciseId);
-      }
+  for (const day of daysOnQueueForBlock(queue, blockId)) {
+    for (const exerciseId of plannedExerciseIds(day)) {
+      ids.add(exerciseId);
     }
   }
   return ids;
