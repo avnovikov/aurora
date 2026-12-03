@@ -4,6 +4,7 @@ import { loadMemories, saveMemories } from "../session/history";
 import {
   generateBlock,
   generateMissingBlockDays,
+  plannedExerciseIds,
   type BlockInput,
   type BlockLetter,
   type ContinuationInput,
@@ -77,22 +78,47 @@ export function addJointCareDay(input: { queue: PlanQueue; context: StepContext;
   return { days: [day], queue };
 }
 
-/** Letters of this block that are still sitting on the queue. */
-function presentBlockLetters(queue: PlanQueue, blockId: string): BlockLetter[] {
-  const letters: BlockLetter[] = [];
+/** Stored block days still sitting on the queue for `blockId`. */
+function daysOnQueueForBlock(queue: PlanQueue, blockId: string): SessionTemplate[] {
+  const days: SessionTemplate[] = [];
   for (const id of queue.items) {
     const day = findTemplate(id) ?? getPlanDay(id);
     if (day?.block?.id === blockId) {
-      letters.push(day.block.letter);
+      days.push(day);
     }
   }
-  return letters;
+  return days;
+}
+
+function presentBlockLetters(queue: PlanQueue, blockId: string): BlockLetter[] {
+  return daysOnQueueForBlock(queue, blockId).map((day) => day.block!.letter);
+}
+
+/**
+ * What this block already planned: the closed day's slots plus every sibling
+ * still on the queue. Logged workouts alone are not enough (#344).
+ */
+export function collectBlockPlannedExerciseIds(
+  finished: SessionTemplate,
+  queue: PlanQueue,
+): Set<string> {
+  const ids = new Set<string>(plannedExerciseIds(finished));
+  const blockId = finished.block?.id;
+  if (!blockId) {
+    return ids;
+  }
+  for (const day of daysOnQueueForBlock(queue, blockId)) {
+    for (const exerciseId of plannedExerciseIds(day)) {
+      ids.add(exerciseId);
+    }
+  }
+  return ids;
 }
 
 /**
  * After a generated block day finishes: append any missing A/B/C days for that
- * block so the queue always keeps all three letters (#287). No-op when the
- * finished day is not a block day or nothing missing can be built.
+ * block so the queue always keeps all three letters (#287). New days softly
+ * avoid exercises already planned on the finished day and siblings (#344).
  */
 export function replenishBlockOnQueue(input: ContinuationInput & { queue: PlanQueue }): PlanQueue {
   const blockId = input.finished.block?.id;
@@ -102,6 +128,9 @@ export function replenishBlockOnQueue(input: ContinuationInput & { queue: PlanQu
   const missing = generateMissingBlockDays({
     ...input,
     presentLetters: presentBlockLetters(input.queue, blockId),
+    blockPlannedExerciseIds:
+      input.blockPlannedExerciseIds ??
+      collectBlockPlannedExerciseIds(input.finished, input.queue),
   });
   if (missing.length === 0) {
     return input.queue;
