@@ -9,7 +9,7 @@ Make longer rests feel coached: a short funny mid-rest line, **Get ready** earli
 - End-cluster always uses the new timing when there is room (not gated on 30s).
 - Mid-rest banter only when rest **> 30** seconds.
 - Mid-rest **banter is voice-only**. End-cluster (`get_ready` / count / `go`) may still paint into `[data-rest-cue]` as today. Hero seconds stay the main visual.
-- Next work is a **timed hold** (`timedNext`): get ready (if rest ≥ 10), **no** 5→1 count, go at 0. Banter still fires when rest > 30.
+- `timedNext` still means: get ready (if rest ≥ 10), **no** 5→1 count, go at 0 (banter when rest > 30). **Work rest before holds leaves `timedNext` off** so 5→1 still plays (#340); hold seconds tick on the work screen.
 - Piper + Northern English male for new WAVs (same pack as existing coach lines).
 
 ## Behaviour
