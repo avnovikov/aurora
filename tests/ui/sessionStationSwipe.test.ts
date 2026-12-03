@@ -209,7 +209,7 @@ describe("a pulse reading", () => {
     const { root, chip, classes } = pulseRoot();
     const state = { bpm: 72, pulse: { ...INITIAL_PULSE, connected: true } } as ViewState;
     paintPulseReading(root, state);
-    expect(chip.textContent).toBe("Pulse 72");
+    expect(chip.textContent).toBe("72");
     expect(classes.has("pulse-lost")).toBe(false);
   });
 });

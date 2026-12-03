@@ -51,3 +51,16 @@ export function personalBestProgressHtml(
   const suffix = unit === "s" ? "s" : " reps";
   return `<p class="personal-best-inline">PB · ${escapeHtml(value)}${suffix}</p>`;
 }
+
+/** Quiet under-dose line on the work screen. Empty when no best. */
+export function personalBestWorkHtml(
+  bestReps: number | undefined,
+  unit: PersonalBestUnit,
+): string {
+  if (bestReps === undefined) {
+    return "";
+  }
+  const value = formatPersonalBestValue(bestReps);
+  const suffix = unit === "s" ? "s" : " reps";
+  return `<p class="session-pb" data-session-pb>PB ${escapeHtml(value)}${escapeHtml(suffix)}</p>`;
+}

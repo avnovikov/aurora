@@ -54,7 +54,7 @@ export function attachSessionPulse(
 
 /** The chip text for the current reading: shared by the bar markup and the in-place update. */
 export function pulseChipText(state: ViewState): string {
-  return state.bpm === null ? IDLE_CHIP : `Pulse ${state.bpm}`;
+  return state.bpm === null ? IDLE_CHIP : String(state.bpm);
 }
 
 function profileHeartRateBounds(): HeartRateBounds {
