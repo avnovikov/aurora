@@ -3,6 +3,9 @@
 
 title = "aurora"
 
+[extend]
+useDefault = true
+
 [allowlist]
 description = "Local-first storage key constants — not secrets"
 paths = [
