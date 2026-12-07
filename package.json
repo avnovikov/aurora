@@ -32,7 +32,7 @@
     "codeql:scan": "bash scripts/codeql-local.sh scan"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.6.3",
+    "@capacitor/android": "^9.0.0",
     "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
