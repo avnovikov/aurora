@@ -77,7 +77,7 @@ Rulesets require a PR (no direct pushes; no delete / force-push) on `main`, `mvp
 
 | Target | Required checks before merge |
 |--------|------------------------------|
-| **`dev`** | `test-and-smell`, `ui`, `Cursor Bugbot` |
+| **`dev`** | `test-and-smell`, `ui` (Bugbot reviews human-authored PRs; not a merge gate — individual Bugbot plans skip Dependabot/bot PRs) |
 | **`main`**, **`mvp`**, **`release/**`** | `test-and-smell`, `ui`, `SAST + Dependencies + Secrets` |
 
 Full security (CodeQL, npm audit high+, Trivy HIGH+, Gitleaks) is a merge gate only on release lines and `main`. It still runs on push to `dev` (informational) and on a weekly schedule. Dependabot and secret scanning stay enabled at the repo level.

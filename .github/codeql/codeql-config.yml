@@ -15,7 +15,8 @@ packs:
 
 # Skip dependency trees and Gradle outputs (see #206). For interpreted JS/TS
 # this drops extraction; for Java, Autobuild/manual still follows the compile
-# classpath — remaining Capacitor alerts are dismissed as won't-fix.
+# classpath — remaining Capacitor alerts are dismissed as won't-fix
+# (e.g. code-scanning #335 WebViewLocalServer NumberFormatException, #365).
 paths-ignore:
   - node_modules
   - "**/node_modules"

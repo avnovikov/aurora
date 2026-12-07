@@ -1,0 +1,16 @@
+# Gitleaks config for Aurora (#365).
+# Storage key string constants look like "API keys" to the generic-api-key rule.
+
+title = "aurora"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local-first storage key constants — not secrets"
+paths = [
+  '''(^|/)src/storage/storageKeys\.ts$''',
+]
+regexes = [
+  '''aurora\.poc\.[A-Za-z0-9.]+\.v\d+''',
+]

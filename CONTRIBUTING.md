@@ -31,9 +31,9 @@ Before merge, the change must pass the project’s automated and local checks:
 | Clean-code / smell | `npm run smell` (ESLint + SonarJS; `--max-warnings 0`) |
 | Build | `npm run build` |
 | Security / CodeQL | `.github/workflows/security.yml` (CodeQL and related scans on the PR) |
-| Cursor Bugbot | Automatic PR review (required on `dev`); rules in `.cursor/BUGBOT.md`, settings in `.cursor/config/bugbot.yaml`. Autofix is on (`existingBranch`); PR Summary comments are off. Comment `cursor review` to re-run. Does **not** replace `npm run smell`. |
+| Cursor Bugbot | Automatic PR review on human-authored PRs; rules in `.cursor/BUGBOT.md`, settings in `.cursor/config/bugbot.yaml`. Autofix is on (`existingBranch`); PR Summary comments are off. Comment `cursor review` to re-run. Does **not** replace `npm run smell`. |
 
-A failing smell, security, or required Bugbot check blocks merge the same way a failing test does. Bugbot findings default to a neutral conclusion unless fail-on-unresolved is enabled in Cursor — the check still must *run* before merge to `dev`.
+A failing smell, security, blocks merge the same way a failing test does. Bugbot findings default to a neutral conclusion unless fail-on-unresolved is enabled in Cursor — the check still must *run* before merge to `dev`.
 
 ## Privacy and scope
 
