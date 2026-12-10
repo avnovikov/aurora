@@ -216,7 +216,9 @@ function applyUnpinnedResolution(
   modifiers: DoseModifiers,
   ruleIds: RuleId[],
 ): ResolveResult {
-  const skilled = applySkillDose(modifiers.dose, input.exercise, input.memory);
+  const skilled = applySkillDose(modifiers.dose, input.exercise, input.memory, {
+    provenBestFloor: true,
+  });
   const nextDose = skilled.dose;
   if (skilled.applied) {
     ruleIds.push("skill_dose");
