@@ -10,6 +10,7 @@ import {
   clearPlanLevelRaiseNotice,
   maybeRaisePlanLevelForQueue,
 } from "../plan/planLevelRaise";
+import { applyRaiseOnlyRedoseFromStores } from "../plan/redoseQueuedDays";
 import {
   appendQueueItem,
   completeToday,
@@ -317,6 +318,7 @@ function wirePanels({ root, ui }: PlanController): void {
 export function renderPlanView(root: HTMLElement): void {
   const ui: Ui = { openDays: new Set([0]), swap: null, openExercises: new Set(), addOpen: false, levelOpen: false };
   maybeRaisePlanLevelForQueue(loadPlanQueue());
+  applyRaiseOnlyRedoseFromStores();
   const controller: PlanController = {
     root,
     ui,
@@ -373,4 +375,6 @@ export function advancePlanAfterSession(): void {
     });
   }
   savePlanQueue(nextQueue);
+  // Raise-only re-dose remaining (+ newly replenished) days from latest PBs (#367).
+  applyRaiseOnlyRedoseFromStores();
 }
