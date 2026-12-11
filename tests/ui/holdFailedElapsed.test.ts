@@ -68,6 +68,7 @@ function handlers(): SessionControlHandlers {
     onWorkSwapPick: vi.fn(),
     onWorkUndo: vi.fn(),
     onWorkSetEnding: vi.fn(),
+    onHoldStop: vi.fn(),
     onSlowSetArmed: vi.fn(),
     onFinishAll: vi.fn(),
     onStartCooldown: vi.fn(),
@@ -78,11 +79,12 @@ function handlers(): SessionControlHandlers {
   };
 }
 
-describe("hold Failed logs elapsed seconds (#335)", () => {
-  it("stores elapsed hold time as completedReps on muscular_failure", () => {
+describe("hold Failed logs log seconds (#335 / #369)", () => {
+  it("stores log seconds (after Stop paste) as completedReps on muscular_failure", () => {
     const planned = planWithHold();
     const startedAtMs = Date.now() - 20_500;
     const state = workState(planned, startedAtMs);
+    state.workState = { ...state.workState!, nextRepsOverride: 20 };
     completeSet(planned, state, "muscular_failure", handlers());
     const entry = state.log.entries[0]!;
     expect(entry.stopReason).toBe("muscular_failure");

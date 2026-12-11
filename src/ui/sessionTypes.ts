@@ -33,8 +33,12 @@ export interface ViewState {
   log: WorkoutLog;
   workState: ActiveWorkState | null;
   restLeft: number;
-  /** Seconds left on the current warm-up / cool-down hold (0 when not holding). */
+  /** Seconds left on the current warm-up / cool-down / work hold (0 when overtime or idle). */
   holdLeft: number;
+  /** Work-hold hero seconds (remaining, then total elapsed after 0 / Stop). */
+  holdLiveSeconds: number;
+  /** Work hold: true after Stop freezes the live clock. */
+  holdClockStopped: boolean;
   /** Seconds left in a mid-hold "change side" pause. */
   sideSwitchLeft: number;
   pulse: PulseWatchState;

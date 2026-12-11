@@ -59,6 +59,8 @@ function state(partial: Partial<ViewState>): ViewState {
     workState: null,
     restLeft: 0,
     holdLeft: 0,
+    holdLiveSeconds: 0,
+    holdClockStopped: false,
     sideSwitchLeft: 0,
     pulse: { ...INITIAL_PULSE },
     bpm: null,

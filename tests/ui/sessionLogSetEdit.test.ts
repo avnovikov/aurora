@@ -56,6 +56,7 @@ function handlers(): SessionControlHandlers {
     onWorkSwapPick: vi.fn(),
     onWorkUndo: vi.fn(),
     onWorkSetEnding: vi.fn(),
+    onHoldStop: vi.fn(),
     onSlowSetArmed: vi.fn(),
     onFinishAll: vi.fn(),
     onStartCooldown: vi.fn(),
