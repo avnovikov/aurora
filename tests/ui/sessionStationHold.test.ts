@@ -31,6 +31,8 @@ function blankState(): ViewState {
     cooldownIndex: 0,
     restLeft: 0,
     holdLeft: 0,
+    holdLiveSeconds: 0,
+    holdClockStopped: false,
     sideSwitchLeft: 0,
     workState: null,
     log: { entries: [] },

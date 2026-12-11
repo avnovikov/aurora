@@ -67,6 +67,8 @@ export interface SessionControlHandlers {
    * exercise if the athlete finished before it fired.
    */
   onWorkSetEnding: (exerciseId: string) => void;
+  /** Work hold: freeze the live clock and paste elapsed into the log stepper. */
+  onHoldStop: () => void;
   /** A rep set ran past two minutes — nudge mid-way through the next set. */
   onSlowSetArmed: (exerciseId: string) => void;
   onFinishAll: () => void;
@@ -90,9 +92,9 @@ export function wireSessionControls(
 ): void {
   const clicks: Record<string, () => void> = {
     "[data-log-set]": () => completeSet(planned, state, "completed", handlers),
-    "[data-fail-set]": () =>
-      completeSet(planned, state, "muscular_failure", handlers),
+    "[data-fail-set]": () => failSet(planned, state, handlers),
     "[data-skip]": () => completeSet(planned, state, "skipped", handlers),
+    "[data-hold-stop]": () => handlers.onHoldStop(),
     "[data-reps-minus]": () => adjustNextReps(state, -1, handlers),
     "[data-reps-plus]": () => adjustNextReps(state, 1, handlers),
     "[data-add-weight]": () => adjustAddedLoad(planned, state, state.addWeightKg, handlers),
@@ -268,6 +270,22 @@ export interface CompleteSetOptions {
   skipSetLoggedVoice?: boolean;
 }
 
+/**
+ * Couldn't finish: on a hold, Stop+paste elapsed into the log first when the
+ * clock is still running, then log muscular_failure at the log seconds.
+ */
+export function failSet(
+  planned: PlannedSession,
+  state: ViewState,
+  handlers: SessionControlHandlers,
+): void {
+  const item = currentWork(planned, state);
+  if (item && isHoldEffort(item.exerciseId) && !state.holdClockStopped) {
+    handlers.onHoldStop();
+  }
+  completeSet(planned, state, "muscular_failure", handlers);
+}
+
 /** Exported for unit tests; session wiring calls this from Log set / Failed / Skip and the forward swipe. */
 export function completeSet(
   planned: PlannedSession,
@@ -281,17 +299,10 @@ export function completeSet(
   if (!item || !work) {
     return;
   }
-  const prescribed = prescribedForNextSet(work);
+  const logValue = prescribedForNextSet(work);
   handlers.onWorkSetEnding(item.exerciseId);
   const durationSeconds = loggedSetDurationSeconds(work.setStartedAtMs, stopReason);
-  const exercise = EXERCISE_GRAPH[item.exerciseId];
-  if (!exercise) {
-    throw new Error(`Unknown work exercise: ${item.exerciseId}`);
-  }
-  const completed = completedRepsForStop(stopReason, prescribed, {
-    effort: resolveExerciseTiming(exercise).effort,
-    elapsedSeconds: durationSeconds,
-  });
+  const completed = completedRepsForStop(stopReason, logValue);
   const averageBpm = averageBpmForLoggedSet(
     stopReason,
     work.setStartedAtMs,
@@ -303,7 +314,7 @@ export function completeSet(
       slotId: item.slotId,
       exerciseId: item.exerciseId,
       setIndex: state.setIndex,
-      prescribedReps: prescribed,
+      prescribedReps: work.prescribedReps,
       completedReps: completed,
       addedLoadKg: work.addedLoadKg,
       stopReason,
@@ -313,6 +324,8 @@ export function completeSet(
   );
   persistSetMemory(item.exerciseId, completed, durationSeconds, handlers);
   announceSetLoggedIfCompleted(stopReason, options.skipSetLoggedVoice === true);
+  state.holdClockStopped = false;
+  state.holdLiveSeconds = 0;
   if (isLastSetOrSkipped(state.setIndex, item.dose.sets, stopReason)) {
     handlers.onFinishExercise(
       restBeforeNextExercise(stopReason, state.workIndex, planned.work.length, item.restSeconds),
@@ -320,33 +333,21 @@ export function completeSet(
     return;
   }
   state.setIndex += 1;
-  state.workState = workStateAfterLoggedSet(work, state.setIndex, prescribed);
+  state.workState = workStateAfterLoggedSet(work, state.setIndex, logValue);
   beginRest(state, handlers, item.restSeconds);
 }
 
-/**
- * How many reps/seconds to store for this stop. Hold + Failed uses elapsed
- * seconds (#335); rep-set Failed still records the prescription.
- */
-function completedRepsForStop(
-  stopReason: SetStopReason,
-  prescribed: number,
-  options: {
-    effort: "reps" | "hold";
-    elapsedSeconds: number | undefined;
-  },
-): number {
+/** How many reps/seconds to store. Skip → 0; otherwise the on-screen log value. */
+function completedRepsForStop(stopReason: SetStopReason, logValue: number): number {
   if (stopReason === "skipped") {
     return 0;
   }
-  if (
-    stopReason === "muscular_failure" &&
-    options.effort === "hold" &&
-    options.elapsedSeconds !== undefined
-  ) {
-    return options.elapsedSeconds;
-  }
-  return prescribed;
+  return logValue;
+}
+
+function isHoldEffort(exerciseId: string): boolean {
+  const exercise = EXERCISE_GRAPH[exerciseId];
+  return exercise !== undefined && resolveExerciseTiming(exercise).effort === "hold";
 }
 
 function averageBpmForLoggedSet(

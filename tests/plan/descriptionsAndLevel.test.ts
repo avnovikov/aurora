@@ -222,6 +222,8 @@ describe("session screen: doodle, description, what to pay attention to", () => 
       workState: null,
       restLeft: 0,
       holdLeft: 0,
+    holdLiveSeconds: 0,
+    holdClockStopped: false,
       sideSwitchLeft: 0,
       pulse: { connected: false, lastValidAtMs: null, lastShoutAtMs: null },
       bpm: null,

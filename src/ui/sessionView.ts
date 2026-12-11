@@ -18,14 +18,12 @@ import { swapChoices, undoExclude, type ExcludeUndo } from "../plan/dayEdits";
 import { rewriteWarmupStepsAfterExclude } from "../rules/resolveWarmupStations";
 import { shellHtml, type WorkAdjustUi } from "./sessionChalk";
 import {
-  completeSet,
   wireSessionControls,
   type SessionControlHandlers,
 } from "./sessionControls";
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import { resolveExerciseTiming } from "../domain/timing";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
-import { prescribedForNextSet } from "../session/setLog";
 import { displayExerciseName } from "../library/displayName";
 import { startRestTimer, type RestTimerHandle } from "./sessionRest";
 import { workRestTimedNext } from "./workRestPolicy";
@@ -340,14 +338,20 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     persist();
   };
 
-  /** Seed holdLeft before HTML so the first paint shows the full clock. */
+  /** Seed hold hero before HTML so the first paint shows the full clock. */
   const prepareHoldWorkForPaint = (workItem: PlannedWorkItem | null): boolean => {
     if (state.phase !== "work" || !isHoldWorkItem(workItem) || !state.workState) {
       return false;
     }
     state.workState = ensureSetClockStarted(state.workState);
     if (!workHoldHandle) {
-      state.holdLeft = prescribedForNextSet(state.workState);
+      const seconds = state.workState.prescribedReps;
+      state.holdLeft = seconds;
+      state.holdLiveSeconds = seconds;
+      state.holdClockStopped = false;
+    } else {
+      state.holdLiveSeconds = workHoldHandle.displaySeconds();
+      state.holdClockStopped = workHoldHandle.isStopped();
     }
     return true;
   };
@@ -587,6 +591,10 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     },
     onWorkSetEnding: (exerciseId) => {
       slowSetCue.cancelFor(exerciseId);
+      clearWorkHoldTimer();
+    },
+    onHoldStop: () => {
+      stopWorkHoldAndPasteLog();
     },
     onSlowSetArmed: (exerciseId) => {
       slowSetCue.arm(exerciseId);
@@ -634,15 +642,23 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     if (state.phase !== "work" || !isHoldWorkItem(item)) {
       return;
     }
-    const holdSeconds = prescribedForNextSet(state.workState);
-    workHoldHandle = startWorkHold(root, state, holdSeconds, {
-      onComplete: () => {
-        clearWorkHoldTimer();
-        completeSet(options.planned, state, "completed", handlers, {
-          skipSetLoggedVoice: true,
-        });
-      },
-    });
+    const holdSeconds = state.workState.prescribedReps;
+    workHoldHandle = startWorkHold(root, state, holdSeconds);
+  };
+
+  const stopWorkHoldAndPasteLog = (): void => {
+    if (!workHoldHandle || !state.workState || workHoldHandle.isStopped()) {
+      return;
+    }
+    const elapsed = workHoldHandle.stop();
+    state.workState = {
+      ...state.workState,
+      nextRepsOverride: elapsed,
+    };
+    state.holdClockStopped = true;
+    state.holdLiveSeconds = elapsed;
+    state.holdLeft = 0;
+    handlers.onPaint();
   };
 
   /** Coral from silence age, then shout once past the longer voice threshold. */

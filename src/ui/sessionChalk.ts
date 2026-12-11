@@ -76,15 +76,31 @@ const TOOLBAR_EASIER_REASON_ID = "work-no-easier";
 const STICKY_EASIER_REASON_ID = "work-bar-no-easier";
 
 /** Log set and its alternatives: pinned in the bottom bar so they are always in thumb reach. */
-function workActionsHtml(adjust: WorkAdjustUi | null, move: string): string {
+function workActionsHtml(
+  adjust: WorkAdjustUi | null,
+  move: string,
+  options: { holdStop: boolean; holdStopped: boolean } = {
+    holdStop: false,
+    holdStopped: false,
+  },
+): string {
   const easier = easierAdjustHtml(adjust?.easierAvailable ?? false, move, STICKY_EASIER_REASON_ID);
   return `
         <div class="work-actions">
+          ${holdStopButtonHtml(options)}
           <button type="button" class="cta" data-log-set>Log set</button>
           ${easier}
           <button type="button" class="btn-quiet" data-fail-set>Couldn't finish</button>
           <button type="button" class="btn-quiet" data-skip>Skip set</button>
         </div>`;
+}
+
+function holdStopButtonHtml(options: { holdStop: boolean; holdStopped: boolean }): string {
+  if (!options.holdStop) {
+    return "";
+  }
+  const disabled = options.holdStopped ? " disabled" : "";
+  return `<button type="button" class="btn-quiet" data-hold-stop${disabled}>Stop</button>`;
 }
 
 /** Success copy the pulse chip already conveys — keep the status line quiet. */
@@ -269,9 +285,13 @@ function stageSurfaceHtml(
     return offWork(`<section class="session-read"><p class="tagline">No work items.</p></section>`);
   }
   const move = displayExerciseName(item.exerciseName);
+  const timedHold = workUnit(item) === "s";
   return {
     body: workHtml(item, state, adjust),
-    barActions: workActionsHtml(adjust, move),
+    barActions: workActionsHtml(adjust, move, {
+      holdStop: timedHold,
+      holdStopped: timedHold && state.holdClockStopped,
+    }),
     workToolbar: true,
   };
 }
@@ -603,21 +623,9 @@ function workHtml(item: PlannedWorkItem, state: ViewState, adjust: WorkAdjustUi 
   const loadKg = state.workState?.addedLoadKg ?? 0;
   const move = displayExerciseName(item.exerciseName);
   const isTimedHold = workUnit(item) === "s";
-  const secondsShowing = state.holdLeft > 0 ? state.holdLeft : reps;
-  const pbUnit: PersonalBestUnit = isTimedHold ? "s" : "reps";
-  const pbHtml = personalBestWorkHtml(
-    loadMemories()[item.exerciseId]?.bestReps,
-    pbUnit,
-  );
-  const doseFigure = isTimedHold
-    ? workHoldDoseHtml(secondsShowing, pbHtml)
-    : workDoseHtml(reps, workUnit(item));
-  const dose = `${doseFigure}
-      ${isTimedHold ? "" : pbHtml}
-      ${doseNoteHtml(item, state.setIndex, reps)}
-      ${weightControlsHtml(loadKg, state.addWeightKg)}`;
+  const dose = workDoseBlockHtml(item, state, reps, loadKg, isTimedHold);
   const hint = isTimedHold
-    ? "Timer runs the hold — Log or swipe if you finish early"
+    ? "Timer runs the hold — Stop to paste time, then Log or Couldn't finish"
     : "Log each set below, or swipe left to log it and rest";
   return `
     <div class="work-stage swipe-stage" data-swipe-stage="work">
@@ -642,14 +650,55 @@ function workHtml(item: PlannedWorkItem, state: ViewState, adjust: WorkAdjustUi 
   `;
 }
 
-/** Timed work hold: ticking seconds + cue line (no ± while the clock runs). */
-function workHoldDoseHtml(secondsLeft: number, afterDoseHtml = ""): string {
+function workHoldHeroSeconds(state: ViewState, logSeconds: number): number {
+  if (state.holdLiveSeconds > 0) {
+    return state.holdLiveSeconds;
+  }
+  if (state.holdLeft > 0) {
+    return state.holdLeft;
+  }
+  return logSeconds;
+}
+
+function workDoseBlockHtml(
+  item: PlannedWorkItem,
+  state: ViewState,
+  reps: number,
+  loadKg: number,
+  isTimedHold: boolean,
+): string {
+  const pbUnit: PersonalBestUnit = isTimedHold ? "s" : "reps";
+  const pbHtml = personalBestWorkHtml(
+    loadMemories()[item.exerciseId]?.bestReps,
+    pbUnit,
+  );
+  const doseFigure = isTimedHold
+    ? workHoldDoseHtml(workHoldHeroSeconds(state, reps), reps, pbHtml)
+    : workDoseHtml(reps, workUnit(item));
+  return `${doseFigure}
+      ${isTimedHold ? "" : pbHtml}
+      ${doseNoteHtml(item, state.setIndex, reps)}
+      ${weightControlsHtml(loadKg, state.addWeightKg)}`;
+}
+
+/** Timed work hold: live hero + quiet log stepper + cue line. */
+function workHoldDoseHtml(
+  liveSeconds: number,
+  logSeconds: number,
+  afterDoseHtml = "",
+): string {
+  const logRow = repsStepperHtml(
+    "hold-log-row",
+    `<span class="rest-reps-value">Log <span class="reps-edit">${logSeconds}</span> <span class="rest-reps-unit">s</span></span>`,
+    { unit: "s", label: "Log seconds" },
+  );
   return `
       <p class="session-dose">${doseFigureHtml(
-        `<span class="reps" data-work-hold-left>${secondsLeft}</span>`,
+        `<span class="reps" data-work-hold-left>${liveSeconds}</span>`,
         SECONDS_UNIT_HTML,
       )}</p>
       ${afterDoseHtml}
+      ${logRow}
       <p class="rest-cue" data-hold-cue aria-live="polite"></p>`;
 }
 
