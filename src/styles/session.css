@@ -619,6 +619,10 @@ html:has(.shell.session) {
   border-color: var(--foreground);
   min-height: 52px;
 }
+/* Station Pause ↔ Unpause: footprint fits the longer label. */
+.session-bar .work-actions .cta.station-pause-cta {
+  min-width: 7.5rem;
+}
 .session-bar .work-actions .btn-quiet {
   flex: 0 0 auto;
   min-height: 44px;

@@ -223,8 +223,20 @@ interface Surface {
   workToolbar: boolean;
 }
 
-function offWork(body: string): Surface {
-  return { body, barActions: "", workToolbar: false };
+function offWork(body: string, barActions = ""): Surface {
+  return { body, barActions, workToolbar: false };
+}
+
+/** Bottom primary Pause ↔ Unpause on a running warm-up / cool-down station. */
+function stationPauseBarHtml(state: ViewState): string {
+  if (state.phase !== "warmup" && state.phase !== "cooldown") {
+    return "";
+  }
+  const label = state.stationPaused ? "Unpause" : "Pause";
+  return `
+        <div class="work-actions">
+          <button type="button" class="cta station-pause-cta" data-station-pause>${label}</button>
+        </div>`;
 }
 
 function surfaceHtml(
@@ -269,10 +281,10 @@ function stageSurfaceHtml(
   adjust: WorkAdjustUi | null,
 ): Surface {
   if (isWarmupSurface(planned, state)) {
-    return offWork(warmupHtml(planned, state));
+    return offWork(warmupHtml(planned, state), stationPauseBarHtml(state));
   }
   if (isCooldownSurface(planned, state)) {
-    return offWork(cooldownHtml(planned, state));
+    return offWork(cooldownHtml(planned, state), stationPauseBarHtml(state));
   }
   if (state.phase === "done") {
     return offWork(doneHtml(planned, state));

@@ -79,6 +79,7 @@ export function handlers(over: Partial<SessionControlHandlers> = {}): SessionCon
     onWorkUndo: vi.fn(),
     onWorkSetEnding: vi.fn(),
     onHoldStop: vi.fn(),
+    onStationPauseToggle: vi.fn(),
     onSlowSetArmed: vi.fn(),
     onFinishAll: vi.fn(),
     onStartCooldown: vi.fn(),
