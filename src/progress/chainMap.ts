@@ -149,20 +149,10 @@ function positionRelativeTo(index: number, currentIndex: number): ChainNodePosit
   return index < currentIndex ? "easier" : "harder";
 }
 
-/** True when memory holds any logged or declared signal for the exercise. */
-export function hasTrainingSignal(memory: ExerciseMemory | undefined): boolean {
-  if (!memory) {
-    return false;
-  }
-  return (
-    hasLoggedTrainingSignal(memory) || memory.declaredTier !== undefined
-  );
-}
-
 /**
- * True when the athlete has logged work on this move. Declared Library level
- * alone does not count — otherwise What to clear next jumps to an untrained
- * harder rung (#374).
+ * Logged session evidence only (reps, logged tier, session counters).
+ * Declared Library tier alone does not count — otherwise the current rung
+ * jumps to an untrained harder step (#374).
  */
 export function hasLoggedTrainingSignal(
   memory: ExerciseMemory | undefined,
@@ -178,6 +168,13 @@ export function hasLoggedTrainingSignal(
   );
 }
 
+/** True when memory holds any logged or declared signal for the exercise. */
+export function hasTrainingSignal(memory: ExerciseMemory | undefined): boolean {
+  return (
+    hasLoggedTrainingSignal(memory) || memory?.declaredTier !== undefined
+  );
+}
+
 /**
  * Where the athlete sits on the chain: the first plan-slot exercise found on it
  * (plan order), or any harder node they have already logged, whichever is
@@ -188,18 +185,29 @@ export function pickCurrentId(
   planExerciseIds: readonly string[],
   memories: Record<string, ExerciseMemory>,
 ): string {
-  const startId = planExerciseIds.find((id) => chainIds.includes(id));
-  let currentIndex = Math.max(0, startId ? chainIds.indexOf(startId) : 0);
-  chainIds.forEach((id, index) => {
-    if (index > currentIndex && hasLoggedTrainingSignal(memories[id])) {
+  let currentIndex = planStartIndexOnChain(chainIds, planExerciseIds);
+  for (let index = currentIndex + 1; index < chainIds.length; index += 1) {
+    const id = chainIds[index];
+    if (id && hasLoggedTrainingSignal(memories[id])) {
       currentIndex = index;
     }
-  });
+  }
   const currentId = chainIds[currentIndex];
   if (!currentId) {
     throw new Error("Cannot pick a current exercise on an empty chain");
   }
   return currentId;
+}
+
+function planStartIndexOnChain(
+  chainIds: readonly string[],
+  planExerciseIds: readonly string[],
+): number {
+  const startId = planExerciseIds.find((id) => chainIds.includes(id));
+  if (!startId) {
+    return 0;
+  }
+  return chainIds.indexOf(startId);
 }
 
 /**

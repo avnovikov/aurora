@@ -132,25 +132,10 @@ describe("pickCurrentId", () => {
   });
 });
 
-describe("hasTrainingSignal", () => {
-  it("is false for missing and untouched memory", () => {
-    expect(hasTrainingSignal(undefined)).toBe(false);
-    expect(hasTrainingSignal(memory())).toBe(false);
-  });
-
-  it("is true once reps or sessions are recorded", () => {
-    expect(hasTrainingSignal(memory({ bestReps: 5 }))).toBe(true);
-    expect(hasTrainingSignal(memory({ sessionsBelowFloor: 1 }))).toBe(true);
-  });
-
-  it("is true for declared tier alone (Library self-assessment)", () => {
-    expect(hasTrainingSignal(memory({ declaredTier: "novice" }))).toBe(true);
-  });
-});
-
 describe("hasLoggedTrainingSignal", () => {
-  it("ignores declared-only memory", () => {
+  it("ignores missing, empty, and declared-only memory", () => {
     expect(hasLoggedTrainingSignal(undefined)).toBe(false);
+    expect(hasLoggedTrainingSignal(memory())).toBe(false);
     expect(hasLoggedTrainingSignal(memory({ declaredTier: "novice" }))).toBe(
       false,
     );
@@ -164,6 +149,22 @@ describe("hasLoggedTrainingSignal", () => {
     expect(hasLoggedTrainingSignal(memory({ sessionsAtStandard: 1 }))).toBe(
       true,
     );
+    expect(hasLoggedTrainingSignal(memory({ sessionsBelowFloor: 1 }))).toBe(
+      true,
+    );
+  });
+});
+
+describe("hasTrainingSignal", () => {
+  it("is false for missing and untouched memory", () => {
+    expect(hasTrainingSignal(undefined)).toBe(false);
+    expect(hasTrainingSignal(memory())).toBe(false);
+  });
+
+  it("is true for logged work or declared tier", () => {
+    expect(hasTrainingSignal(memory({ bestReps: 5 }))).toBe(true);
+    expect(hasTrainingSignal(memory({ sessionsBelowFloor: 1 }))).toBe(true);
+    expect(hasTrainingSignal(memory({ declaredTier: "novice" }))).toBe(true);
   });
 });
 

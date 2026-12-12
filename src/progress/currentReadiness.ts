@@ -160,21 +160,8 @@ function resolveTargetRung(
     };
   }
 
-  const trained = chainIds.some((id) => hasLoggedTrainingSignal(memories[id]));
-  if (!trained) {
-    const athleteTier =
-      memories[targetId]?.skillTier ?? memories[targetId]?.declaredTier;
-    const startId = pickLevelAppropriateStep(
-      targetId,
-      graph as Record<string, SeedExercise>,
-      athleteTier,
-      chainIds[0]!,
-    );
-    return {
-      exerciseId: startId,
-      exercise: graph[startId] ?? graph[targetId]!,
-      memory: memories[startId],
-    };
+  if (!chainHasLoggedWork(chainIds, memories)) {
+    return placeByDeclaredLevel(targetId, chainIds, graph, memories);
   }
 
   const currentId = pickCurrentId(chainIds, planExerciseIds, memories);
@@ -182,6 +169,34 @@ function resolveTargetRung(
     exerciseId: currentId,
     exercise: graph[currentId]!,
     memory: memories[currentId],
+  };
+}
+
+function chainHasLoggedWork(
+  chainIds: readonly string[],
+  memories: Record<string, ExerciseMemory>,
+): boolean {
+  return chainIds.some((id) => hasLoggedTrainingSignal(memories[id]));
+}
+
+function placeByDeclaredLevel(
+  targetId: string,
+  chainIds: readonly string[],
+  graph: Record<string, Exercise>,
+  memories: Record<string, ExerciseMemory>,
+): ResolvedRung {
+  const athleteTier =
+    memories[targetId]?.skillTier ?? memories[targetId]?.declaredTier;
+  const startId = pickLevelAppropriateStep(
+    targetId,
+    graph as Record<string, SeedExercise>,
+    athleteTier,
+    chainIds[0]!,
+  );
+  return {
+    exerciseId: startId,
+    exercise: graph[startId] ?? graph[targetId]!,
+    memory: memories[startId],
   };
 }
 
