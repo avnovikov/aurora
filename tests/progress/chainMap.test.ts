@@ -5,6 +5,7 @@ import {
   buildChainIds,
   buildChainMap,
   buildChainNodes,
+  hasLoggedTrainingSignal,
   hasTrainingSignal,
   inferChainStatus,
   KEY_CHAIN_ANCHOR_IDS,
@@ -111,6 +112,47 @@ describe("pickCurrentId", () => {
       "pistol_squat",
     );
   });
+
+  it("does not jump to a harder node that only has a declared tier (#374)", () => {
+    const memories = {
+      bulgarian_split: memory({
+        exerciseId: "bulgarian_split",
+        bestReps: 12,
+        loggedTier: "intermediate",
+      }),
+      pistol_squat: memory({
+        exerciseId: "pistol_squat",
+        declaredTier: "novice",
+        declaredAt: "2026-11-17T16:21:34.599Z",
+      }),
+    };
+    expect(pickCurrentId(chainIds, ["bodyweight_squat"], memories)).toBe(
+      "bulgarian_split",
+    );
+  });
+});
+
+describe("hasLoggedTrainingSignal", () => {
+  it("ignores missing, empty, and declared-only memory", () => {
+    expect(hasLoggedTrainingSignal(undefined)).toBe(false);
+    expect(hasLoggedTrainingSignal(memory())).toBe(false);
+    expect(hasLoggedTrainingSignal(memory({ declaredTier: "novice" }))).toBe(
+      false,
+    );
+  });
+
+  it("is true once a set or session counter is recorded", () => {
+    expect(hasLoggedTrainingSignal(memory({ bestReps: 5 }))).toBe(true);
+    expect(hasLoggedTrainingSignal(memory({ loggedTier: "beginner" }))).toBe(
+      true,
+    );
+    expect(hasLoggedTrainingSignal(memory({ sessionsAtStandard: 1 }))).toBe(
+      true,
+    );
+    expect(hasLoggedTrainingSignal(memory({ sessionsBelowFloor: 1 }))).toBe(
+      true,
+    );
+  });
 });
 
 describe("hasTrainingSignal", () => {
@@ -119,9 +161,10 @@ describe("hasTrainingSignal", () => {
     expect(hasTrainingSignal(memory())).toBe(false);
   });
 
-  it("is true once reps or sessions are recorded", () => {
+  it("is true for logged work or declared tier", () => {
     expect(hasTrainingSignal(memory({ bestReps: 5 }))).toBe(true);
     expect(hasTrainingSignal(memory({ sessionsBelowFloor: 1 }))).toBe(true);
+    expect(hasTrainingSignal(memory({ declaredTier: "novice" }))).toBe(true);
   });
 });
 
