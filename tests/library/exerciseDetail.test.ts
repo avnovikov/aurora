@@ -98,7 +98,7 @@ describe("exercise detail layout (mock 2205)", () => {
 
   it("keeps the plan status line under the plan hint", () => {
     const html = detailHtml(bridge, { planStatus: "Added to Tuesday." });
-    const [hint, status] = order(html, ["Generate builds a whole day", "data-plan-status"]);
+    const [hint, status] = order(html, ["Generate adds a three-day skill block", "data-plan-status"]);
     expect(hint).toBeLessThan(status);
   });
 

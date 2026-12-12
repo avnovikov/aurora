@@ -299,7 +299,7 @@ function planActionsHtml(exercise: SeedExercise, planStatus: string | null): str
         <button type="button" class="cta" data-generate-plan>Generate plan</button>
         <button type="button" data-add-to-plan>Add to the plan</button>
       </div>
-      <p class="hint">Generate builds a whole day toward this skill. Add inserts your current-level step into an existing day until you outgrow it.</p>
+      <p class="hint">Generate adds a three-day skill block (A / B / C) toward this move. Add inserts your current-level step into an existing day until you outgrow it.</p>
       ${planStatusHtml(planStatus)}
     </section>
   `;

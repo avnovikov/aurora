@@ -33,6 +33,7 @@ import {
 } from "../session/history";
 import { buildHistoryFeed } from "../progress/historyFeed";
 import { loadProfile } from "../settings/profile";
+import { loadAthleteState } from "./athleteState";
 import type { Navigation } from "./navigation";
 
 export interface LibraryViewOptions {
@@ -113,6 +114,7 @@ export function renderLibraryView(
           templateId,
           exercise,
           memory,
+          context: loadAthleteState(),
         });
         planStatus = result.message;
         pickingPlanForId = null;
@@ -177,6 +179,7 @@ export function renderLibraryView(
           const result = generatePlanTowardExercise({
             exercise,
             queue: loadPlanQueue(),
+            context: loadAthleteState(),
             memory,
           });
           savePlanQueue(result.queue);
