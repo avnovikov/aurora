@@ -31,7 +31,7 @@ import {
   loadMemories,
   saveMemories,
 } from "../session/history";
-import { buildHistoryFeed } from "../progress/historyFeed";
+import { buildExerciseLoggedSessions } from "../progress/exerciseLoggedSessions";
 import { loadProfile } from "../settings/profile";
 import { loadAthleteState } from "./athleteState";
 import type { Navigation } from "./navigation";
@@ -139,18 +139,17 @@ export function renderLibraryView(
     const now = new Date();
     const memories = loadMemories(now);
     const memory = memories[exerciseId] ?? emptyMemory(exerciseId);
-    const logged = buildHistoryFeed({
+    const { sessions: loggedSets } = buildExerciseLoggedSessions({
       history: loadHistory(),
       graph: EXERCISE_GRAPH,
-      filter: { kind: "exercise", exerciseId },
+      exerciseId,
     });
     mountLibraryDetail(root, {
       exercise,
       targetIds,
       catalogueById: CATALOGUE_BY_ID,
       scrollToTop,
-      loggedSets: logged.rows,
-      loggedSetsHaveLegacy: logged.hasLegacyOnly,
+      loggedSets,
       backLabel: nav?.peek()?.label ?? "list",
       actions: {
         onBack: () => {
