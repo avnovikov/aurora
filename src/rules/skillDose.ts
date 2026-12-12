@@ -9,6 +9,7 @@ import type {
   Dose,
   Exercise,
   ExerciseMemory,
+  ExerciseStandards,
   SkillTier,
 } from "../domain/types";
 import { evidenceTier } from "../progress/levelEvidence";
@@ -43,6 +44,33 @@ export type ApplySkillDoseOptions = {
 };
 
 /**
+ * Tier table − RIR, then optional proven-best floor and dose cap.
+ * Easier-step (`skipDoseCap`) skips both floor and cap (#373 / #376 Bugbot).
+ */
+function workingRepsForDose(
+  standards: ExerciseStandards,
+  tier: SkillTier,
+  targetRir: number,
+  exercise: Exercise,
+  memory: ExerciseMemory,
+  options: ApplySkillDoseOptions | undefined,
+): number {
+  const fromTier = workingRepsForTier(standards, tier, targetRir);
+  const useCaps = !options?.skipDoseCap;
+  let working =
+    useCaps && options?.provenBestFloor && memory.bestReps !== undefined
+      ? Math.max(fromTier, memory.bestReps)
+      : fromTier;
+  if (useCaps) {
+    working = capDose(working, exercise, tier);
+  }
+  if (exercise.prescription) {
+    working = clampToPrescription(working, exercise.prescription);
+  }
+  return working;
+}
+
+/**
  * Scale template dose toward the athlete’s tier standard, at no less than the
  * tier's RIR and never above its rep or hold cap (`doseCaps`), unless
  * `skipDoseCap` (easier-than-working-step path, #373).
@@ -59,23 +87,14 @@ export function applySkillDose(
     return { dose: { ...dose }, tier, applied: false };
   }
   const targetRir = rirForTier(dose.targetRir, tier);
-  // Tier band, optional proven-best floor (advance), then tier cap (#342).
-  // Cap still wins when bestReps sit above REP_CAP / HOLD_CAP for the tier.
-  const fromTier = workingRepsForTier(standards, tier, targetRir);
-  let working = fromTier;
-  if (
-    options?.provenBestFloor &&
-    !options?.skipDoseCap &&
-    memory.bestReps !== undefined
-  ) {
-    working = Math.max(fromTier, memory.bestReps);
-  }
-  if (!options?.skipDoseCap) {
-    working = capDose(working, exercise, tier);
-  }
-  if (exercise.prescription) {
-    working = clampToPrescription(working, exercise.prescription);
-  }
+  const working = workingRepsForDose(
+    standards,
+    tier,
+    targetRir,
+    exercise,
+    memory,
+    options,
+  );
   return {
     dose: { ...dose, reps: working, targetRir },
     tier,
