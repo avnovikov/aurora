@@ -94,7 +94,7 @@ export function generatePlanTowardExercise(input: {
     return generateSkillBlockToward(
       input.exercise,
       input.queue,
-      withDoseLevel(input.context, input.memory),
+      input.context,
     );
   }
   return generateSingleDayToward(input);
