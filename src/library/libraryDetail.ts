@@ -29,11 +29,9 @@ import { personalBestHeroHtml, personalBestUnit } from "./personalBest";
 import { isTemplateTarget } from "./targets";
 import { scrollViewportToTop } from "./detailScroll";
 import { backOnly, wireSwipe } from "../ui/sessionSwipe";
-import type { HistoryFeedRow } from "../progress/historyFeed";
-import {
-  historyFeedListHtml,
-  legacyHistoryBannerHtml,
-} from "../progress/historyFeedPresent";
+import type { ExerciseLoggedSession } from "../progress/exerciseLoggedSessions";
+import { exerciseLoggedSessionsListHtml } from "../progress/exerciseLoggedSessionsPresent";
+import { legacyHistoryBannerHtml } from "../progress/historyFeedPresent";
 import "../styles/exercise.css";
 
 const RETEST_WEEKS = Math.floor(RETEST_AFTER_DAYS / 7);
@@ -71,10 +69,8 @@ export interface DetailView {
   inferenceHint?: string | null;
   /** The user excluded this move ("not for me"). */
   excluded?: boolean;
-  /** Logged sets for this exercise (same feed as History). */
-  loggedSets?: readonly HistoryFeedRow[];
-  /** True when any of those rows are legacy session summaries. */
-  loggedSetsHaveLegacy?: boolean;
+  /** Recent sessions for this move (History-style reps by set, capped). */
+  loggedSets?: readonly ExerciseLoggedSession[];
   /** Where Back goes ("History", a move name); default "list" (#219). */
   backLabel?: string;
 }
@@ -180,7 +176,7 @@ export function detailHtml(exercise: SeedExercise, view: DetailView = {}): strin
         ${excludedHtml(resolved.excluded)}
       </div>
       ${sourcesHtml(exercise)}
-      ${loggedSetsSectionHtml(resolved.loggedSets, resolved.loggedSetsHaveLegacy)}
+      ${loggedSetsSectionHtml(resolved.loggedSets)}
     </main>
   `;
 }
@@ -193,8 +189,7 @@ interface ResolvedDetailView {
   planStatus: string | null;
   inferenceHint: string | null;
   excluded: boolean;
-  loggedSets: readonly HistoryFeedRow[];
-  loggedSetsHaveLegacy: boolean;
+  loggedSets: readonly ExerciseLoggedSession[];
 }
 
 function resolveDetailView(view: DetailView): ResolvedDetailView {
@@ -207,20 +202,17 @@ function resolveDetailView(view: DetailView): ResolvedDetailView {
     inferenceHint: view.inferenceHint ?? null,
     excluded: view.excluded ?? false,
     loggedSets: view.loggedSets ?? [],
-    loggedSetsHaveLegacy: view.loggedSetsHaveLegacy ?? false,
   };
 }
 
-function loggedSetsSectionHtml(
-  rows: readonly HistoryFeedRow[],
-  hasLegacy: boolean,
-): string {
+function loggedSetsSectionHtml(sessions: readonly ExerciseLoggedSession[]): string {
+  const hasLegacy = sessions.some((session) => session.legacy);
   return `
     <section class="ex-section ex-logged-sets">
       <p class="eyebrow">Logged sets</p>
-      <h2 class="chain-title">From your sessions</h2>
-      ${legacyHistoryBannerHtml(hasLegacy, rows.length)}
-      ${historyFeedListHtml(rows)}
+      <h2 class="chain-title">Recent sessions</h2>
+      ${legacyHistoryBannerHtml(hasLegacy, sessions.length)}
+      ${exerciseLoggedSessionsListHtml(sessions)}
     </section>
   `;
 }
