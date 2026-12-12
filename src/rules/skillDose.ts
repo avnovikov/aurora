@@ -63,7 +63,11 @@ export function applySkillDose(
   // Cap still wins when bestReps sit above REP_CAP / HOLD_CAP for the tier.
   const fromTier = workingRepsForTier(standards, tier, targetRir);
   let working = fromTier;
-  if (options?.provenBestFloor && memory.bestReps !== undefined) {
+  if (
+    options?.provenBestFloor &&
+    !options?.skipDoseCap &&
+    memory.bestReps !== undefined
+  ) {
     working = Math.max(fromTier, memory.bestReps);
   }
   if (!options?.skipDoseCap) {
