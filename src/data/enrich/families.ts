@@ -86,7 +86,9 @@ export const FAMILIES: readonly Family[] = [
       r(1, "intermediate", ["planche lean"]),
     ],
     fallback: { rank: 2, tier: "advanced" },
-    easierFrom: { family: "push_up", keyword: "standard push" },
+    // No easierFrom into push_ups: that bridge made Planche Lean → Standard /
+    // Wall Push-Up on the easierId chain, so Library Generate / chain picks
+    // collapsed to beginner horizontal push (#379). Stay on the planche ladder.
   },
   {
     id: "front_lever",

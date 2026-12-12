@@ -2,6 +2,8 @@ import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import type { PlanQueue, SessionTemplate } from "../domain/program";
 import type { ExerciseMemory, Pattern, SkillTier } from "../domain/types";
 import { displayExerciseName, displayNameOf } from "../library/displayName";
+import { addBlockToPlan } from "./blockActions";
+import { familyOf, workingStep, type StepContext } from "./ladderSteps";
 import {
   chooseTemplateForExercise,
   defaultPlanDayIndex,
@@ -27,12 +29,17 @@ export interface AddToPlanResult {
 }
 
 export interface GeneratePlanResult {
-  templateId: string;
-  templateName: string;
+  /** Generated day ids (A/B/C skill block when the move sits on a ladder). */
+  dayIds: string[];
   targetExerciseId: string;
-  workingExerciseId: string;
+  /** Lead / working move on day A when known. */
+  workingExerciseId?: string;
   queue: PlanQueue;
   message: string;
+  /** @deprecated Single-template Generate path only. */
+  templateId?: string;
+  /** @deprecated Single-template Generate path only. */
+  templateName?: string;
 }
 
 interface WorkingStep {
@@ -49,9 +56,11 @@ export function addExerciseToPlanDay(input: {
   templateId: string;
   exercise: ExerciseLike;
   memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">;
+  /** When set, prefer the family ladder working step over the easierId chain. */
+  context?: StepContext;
   random?: () => number;
 }): AddToPlanResult {
-  const working = resolveWorkingStep(input.exercise, input.memory);
+  const working = resolveWorkingStep(input.exercise, input.memory, input.context);
   const template = requireTemplate(input.templateId);
   const slotId = assignWorkingToBestSlot(
     template,
@@ -69,16 +78,62 @@ export function addExerciseToPlanDay(input: {
 }
 
 /**
- * Build a whole session toward the skill: set target, place level step in the
- * best slot, and park the day as tomorrow on the queue.
+ * Build a plan toward the skill: when the move sits on a Library ladder,
+ * enqueue a full A/B/C skill block (#379). Otherwise fall back to editing one
+ * seed template (legacy path for unladdered moves).
  */
 export function generatePlanTowardExercise(input: {
   exercise: ExerciseLike;
   queue: PlanQueue;
+  /** Athlete filters + plan level for block dosing and ladder picks. */
+  context: StepContext;
   memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">;
   random?: () => number;
 }): GeneratePlanResult {
-  const working = resolveWorkingStep(input.exercise, input.memory);
+  if (familyOf(input.exercise.id, input.context)) {
+    return generateSkillBlockToward(
+      input.exercise,
+      input.queue,
+      withDoseLevel(input.context, input.memory),
+    );
+  }
+  return generateSingleDayToward(input);
+}
+
+/** A/B/C skill block via the same path as Plan → Add days. */
+function generateSkillBlockToward(
+  exercise: ExerciseLike,
+  queue: PlanQueue,
+  context: StepContext,
+): GeneratePlanResult {
+  // Same placement as Plan → Add days: after today when the queue has one.
+  const { days, queue: nextQueue } = addBlockToPlan({
+    kind: "skill",
+    target: exercise.id,
+    context,
+    queue,
+    index: Math.min(1, queue.items.length),
+  });
+  const targetName = displayNameOf(exercise.id, EXERCISE_GRAPH);
+  const dayNames = days.map((day) => day.name).join(", ");
+  return {
+    dayIds: days.map((day) => day.id),
+    targetExerciseId: exercise.id,
+    workingExerciseId: days[0]?.slots[0]?.exerciseId,
+    queue: nextQueue,
+    message: `Added ${days.length} days toward ${targetName} (${dayNames}).`,
+  };
+}
+
+/** Legacy: mutate one seed template and queue it for tomorrow. */
+function generateSingleDayToward(input: {
+  exercise: ExerciseLike;
+  queue: PlanQueue;
+  context: StepContext;
+  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">;
+  random?: () => number;
+}): GeneratePlanResult {
+  const working = resolveWorkingStep(input.exercise, input.memory, input.context);
   const template = chooseTemplateForExercise(
     listResolvedTemplates(),
     input.exercise,
@@ -91,6 +146,7 @@ export function generatePlanTowardExercise(input: {
   const targetName = displayNameOf(input.exercise.id, EXERCISE_GRAPH);
 
   return {
+    dayIds: [template.id],
     templateId: template.id,
     templateName: template.name,
     targetExerciseId: input.exercise.id,
@@ -100,11 +156,17 @@ export function generatePlanTowardExercise(input: {
   };
 }
 
+/** Prefer family working step; else easierId/harderId chain (#379). */
 function resolveWorkingStep(
   exercise: ExerciseLike,
-  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">,
+  memory: Pick<ExerciseMemory, "skillTier" | "declaredTier"> | undefined,
+  context: StepContext | undefined,
 ): WorkingStep {
   assertHasPath(exercise);
+  const fromFamily = familyWorkingStep(exercise.id, memory, context);
+  if (fromFamily) {
+    return fromFamily;
+  }
   const id = pickLevelAppropriateStep(
     exercise.id,
     EXERCISE_GRAPH,
@@ -116,6 +178,40 @@ function resolveWorkingStep(
     throw new Error(`Unknown working exercise: ${id}`);
   }
   return { id, name: step.name, pattern: step.pattern };
+}
+
+function familyWorkingStep(
+  exerciseId: string,
+  memory: Pick<ExerciseMemory, "skillTier" | "declaredTier"> | undefined,
+  context: StepContext | undefined,
+): WorkingStep | undefined {
+  if (!context) {
+    return undefined;
+  }
+  const familyId = familyOf(exerciseId, context);
+  if (!familyId) {
+    return undefined;
+  }
+  const member = workingStep(familyId, withDoseLevel(context, memory));
+  if (!member) {
+    return undefined;
+  }
+  return {
+    id: member.exercise.id,
+    name: member.exercise.name,
+    pattern: member.exercise.pattern,
+  };
+}
+
+function withDoseLevel(
+  context: StepContext,
+  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">,
+): StepContext {
+  if (context.level) {
+    return context;
+  }
+  const fromMemory = athleteTierOf(memory);
+  return fromMemory ? { ...context, level: fromMemory } : context;
 }
 
 function assignWorkingToBestSlot(
@@ -135,7 +231,7 @@ function athleteTierOf(
 }
 
 function assertHasPath(exercise: ExerciseLike): void {
-  if (!hasProgressionPath(exercise)) {
+  if (!hasProgressionPath(exercise) && !familyOf(exercise.id)) {
     throw new Error(`Exercise ${exercise.id} has no progression path`);
   }
 }
