@@ -155,9 +155,24 @@ export function hasTrainingSignal(memory: ExerciseMemory | undefined): boolean {
     return false;
   }
   return (
+    hasLoggedTrainingSignal(memory) || memory.declaredTier !== undefined
+  );
+}
+
+/**
+ * True when the athlete has logged work on this move. Declared Library level
+ * alone does not count — otherwise What to clear next jumps to an untrained
+ * harder rung (#374).
+ */
+export function hasLoggedTrainingSignal(
+  memory: ExerciseMemory | undefined,
+): boolean {
+  if (!memory) {
+    return false;
+  }
+  return (
     memory.bestReps !== undefined ||
     memory.loggedTier !== undefined ||
-    memory.declaredTier !== undefined ||
     memory.sessionsAtStandard > 0 ||
     memory.sessionsBelowFloor > 0
   );
@@ -165,8 +180,8 @@ export function hasTrainingSignal(memory: ExerciseMemory | undefined): boolean {
 
 /**
  * Where the athlete sits on the chain: the first plan-slot exercise found on it
- * (plan order), or any harder node they have already trained, whichever is
- * further along. Falls back to the root.
+ * (plan order), or any harder node they have already logged, whichever is
+ * further along. Falls back to the root. Declared-only nodes do not advance.
  */
 export function pickCurrentId(
   chainIds: readonly string[],
@@ -176,7 +191,7 @@ export function pickCurrentId(
   const startId = planExerciseIds.find((id) => chainIds.includes(id));
   let currentIndex = Math.max(0, startId ? chainIds.indexOf(startId) : 0);
   chainIds.forEach((id, index) => {
-    if (index > currentIndex && hasTrainingSignal(memories[id])) {
+    if (index > currentIndex && hasLoggedTrainingSignal(memories[id])) {
       currentIndex = index;
     }
   });

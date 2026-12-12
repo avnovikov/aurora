@@ -6,6 +6,7 @@ import { displayExerciseName, displayNameOf } from "../library/displayName";
 import { pickLevelAppropriateStep } from "../plan/pathPlacement";
 import {
   buildChainIds,
+  hasLoggedTrainingSignal,
   hasTrainingSignal,
   pickCurrentId,
   type ChainGraph,
@@ -159,7 +160,7 @@ function resolveTargetRung(
     };
   }
 
-  const trained = chainIds.some((id) => hasTrainingSignal(memories[id]));
+  const trained = chainIds.some((id) => hasLoggedTrainingSignal(memories[id]));
   if (!trained) {
     const athleteTier =
       memories[targetId]?.skillTier ?? memories[targetId]?.declaredTier;

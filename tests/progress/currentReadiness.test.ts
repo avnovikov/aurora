@@ -58,4 +58,53 @@ describe("buildCurrentReadiness", () => {
     expect(model.rows.some((r) => r.kind === "explicit")).toBe(true);
     expect(model.rows[0]?.dosePercent).toBe(50);
   });
+
+  it("keeps the current rung on a logged move, not a declared-only harder step (#374)", () => {
+    const graph = {
+      hkr: {
+        ...exercise("hkr", "core_compression"),
+        harderId: "floor_wiper",
+        standards: { novice: 3, beginner: 8, intermediate: 12, advanced: 15, elite: 20 },
+      },
+      floor_wiper: {
+        ...exercise("floor_wiper", "core_compression"),
+        easierId: "hkr",
+        harderId: "hanging_wiper",
+        standards: { novice: 2, beginner: 6, intermediate: 10, advanced: 12, elite: 16 },
+      },
+      hanging_wiper: {
+        ...exercise("hanging_wiper", "core_compression"),
+        easierId: "floor_wiper",
+        name: "Windshield Wiper",
+      },
+    };
+    const templates = [
+      {
+        id: "abs",
+        name: "Abs",
+        focus: "core",
+        targetExerciseIds: ["hkr"],
+        slots: [{ id: "s1", exerciseId: "hkr" }],
+      },
+    ] as unknown as SessionTemplate[];
+    const memories: Record<string, ExerciseMemory> = {
+      hkr: { ...emptyMemory("hkr"), bestReps: 12, loggedTier: "intermediate" },
+      floor_wiper: {
+        ...emptyMemory("floor_wiper"),
+        bestReps: 15,
+        loggedTier: "advanced",
+      },
+      hanging_wiper: {
+        ...emptyMemory("hanging_wiper"),
+        declaredTier: "novice",
+        declaredAt: "2026-11-17T16:21:34.599Z",
+      },
+    };
+    const model = buildCurrentReadiness({ templates, graph, memories });
+    const row = model.rows.find((r) => r.goalId === "hkr");
+    expect(row?.currentExerciseId).toBe("floor_wiper");
+    expect(row?.bestReps).toBe(15);
+    expect(row?.doseBar).toBe(16);
+    expect(row?.criterion).not.toMatch(/Not started/);
+  });
 });
