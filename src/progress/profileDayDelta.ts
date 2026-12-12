@@ -1,5 +1,6 @@
 import type { HistoryEntry } from "../domain/program";
-import type { ExerciseMemory, Pattern } from "../domain/types";
+import { inferTierFromBest } from "../domain/skillTier";
+import type { Exercise, ExerciseMemory, Pattern } from "../domain/types";
 import { emptyMemory } from "../session/history";
 import { buildLevelProfile, type PatternProfileRow } from "./levelProfile";
 import type { CollectProfileVotesInput } from "./profileVotes";
@@ -75,6 +76,7 @@ export interface MemoriesAsOfDayInput {
   history: readonly HistoryEntry[];
   dayKey: string;
   dayKeyOf?: DayKeyFn;
+  graph?: Readonly<Record<string, Exercise>>;
 }
 
 interface DayBests {
@@ -92,6 +94,7 @@ export function memoriesAsOfDay(
   const dayKeyOf = input.dayKeyOf ?? localDayKey;
   return memoriesFromDayBests(
     collectBestsThroughDay(input.history, input.dayKey, dayKeyOf),
+    input.graph,
   );
 }
 
@@ -131,18 +134,24 @@ function recordSetIfOnOrBefore(
   }
 }
 
-function memoriesFromDayBests(bests: DayBests): Record<string, ExerciseMemory> {
+function memoriesFromDayBests(
+  bests: DayBests,
+  graph?: Readonly<Record<string, Exercise>>,
+): Record<string, ExerciseMemory> {
   const memories: Record<string, ExerciseMemory> = {};
   for (const [exerciseId, reps] of bests.bestReps) {
     const at = bests.lastAt.get(exerciseId);
     if (!at) {
       throw new Error(`bestReps without lastSessionAt for ${exerciseId}`);
     }
+    const standards = graph?.[exerciseId]?.standards;
+    const loggedTier = standards ? inferTierFromBest(reps, standards) : undefined;
     memories[exerciseId] = {
       ...emptyMemory(exerciseId),
       bestReps: reps,
       lastSessionAt: at,
       sessionsAtStandard: 1,
+      ...(loggedTier !== undefined ? { loggedTier } : {}),
     };
   }
   return memories;
@@ -200,6 +209,7 @@ function nonZeroDayDelta(
       history: input.history,
       dayKey: priorDay,
       dayKeyOf: day.dayKeyOf,
+      graph: input.graph,
     }),
     now: day.endOfDay(priorDay),
     index: input.index,
