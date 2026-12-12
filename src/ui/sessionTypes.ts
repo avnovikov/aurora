@@ -41,6 +41,8 @@ export interface ViewState {
   holdClockStopped: boolean;
   /** Seconds left in a mid-hold "change side" pause. */
   sideSwitchLeft: number;
+  /** Warm-up / cool-down station: athlete paused the countdown. */
+  stationPaused: boolean;
   pulse: PulseWatchState;
   bpm: number | null;
   pulseStatus: string | null;

@@ -16,6 +16,11 @@ export interface WarmupTimerHandle {
   clear: () => void;
   /** End the station now (the forward swipe): as if its clock ran out. */
   finish: () => void;
+  /** Freeze hold and side-switch ticks until resume. */
+  pause: () => void;
+  /** Continue from the same remaining time. */
+  resume: () => void;
+  isPaused: () => boolean;
 }
 
 export interface WarmupRunnerCallbacks {
@@ -30,6 +35,7 @@ export interface WarmupRunnerCallbacks {
 export function seedStationHold(state: ViewState, step: WarmupStep | undefined): void {
   state.holdLeft = step?.holdSeconds ?? 0;
   state.sideSwitchLeft = 0;
+  state.stationPaused = false;
 }
 
 function showSideSwitch(root: HTMLElement, secondsLeft: number | null): void {
@@ -49,6 +55,7 @@ function showSideSwitch(root: HTMLElement, secondsLeft: number | null): void {
  * take the gap as a short rest and come back to `stationPhase` to advance.
  * A per-side station stops the clock halfway for a short "Change side" pause;
  * any other long enough hold gets one spoken halfway cue instead.
+ * Athlete Pause freezes ticks (including side-switch) until Unpause.
  */
 export function startStationHold(
   root: HTMLElement,
@@ -64,14 +71,17 @@ export function startStationHold(
   let left = step.holdSeconds;
   const switchAt = sideSwitchAt(step);
   let switchLeft = 0;
+  let paused = false;
   const kettlebellContext = isKettlebellExercise(step);
   setKettlebellCoachContext(kettlebellContext);
   const schedule = stationHoldCues(step, kettlebellContext);
   const spoken = new Set<number>();
+  state.stationPaused = false;
   syncHoldProgress(state, left, switchLeft);
   paintHoldCountdown(root, "[data-warmup-left]", left);
 
   const finishHold = (): void => {
+    state.stationPaused = false;
     syncHoldProgress(state, 0, 0);
     const gap = step.gapSecondsAfter;
     if (gap > 0) {
@@ -121,6 +131,9 @@ export function startStationHold(
   };
 
   const timerId = window.setInterval(() => {
+    if (paused) {
+      return;
+    }
     if (switchLeft > 0) {
       tickSwitch();
       return;
@@ -133,9 +146,27 @@ export function startStationHold(
   return {
     clear: () => {
       window.clearInterval(timerId);
+      state.stationPaused = false;
       syncHoldProgress(state, 0, 0);
     },
     finish,
+    pause: () => {
+      if (finished || paused) {
+        return;
+      }
+      paused = true;
+      state.stationPaused = true;
+      callbacks.onPaint();
+    },
+    resume: () => {
+      if (finished || !paused) {
+        return;
+      }
+      paused = false;
+      state.stationPaused = false;
+      callbacks.onPaint();
+    },
+    isPaused: () => paused,
   };
 }
 

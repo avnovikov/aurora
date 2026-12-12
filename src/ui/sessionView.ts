@@ -596,6 +596,16 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     onHoldStop: () => {
       stopWorkHoldAndPasteLog();
     },
+    onStationPauseToggle: () => {
+      if (!warmupHandle) {
+        return;
+      }
+      if (warmupHandle.isPaused()) {
+        warmupHandle.resume();
+      } else {
+        warmupHandle.pause();
+      }
+    },
     onSlowSetArmed: (exerciseId) => {
       slowSetCue.arm(exerciseId);
     },
