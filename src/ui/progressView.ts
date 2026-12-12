@@ -14,11 +14,12 @@ import {
   type PatternProfileRow,
 } from "../progress/levelProfile";
 import { isPattern, patternLabel } from "../progress/patternLabels";
+import { withProfileDayDeltas } from "../progress/profileDayDelta";
 import {
   buildWeakLinkBoard,
   type WeakLinkCard,
 } from "../progress/weakLinkBoard";
-import { loadMemories } from "../session/history";
+import { loadHistory, loadMemories } from "../session/history";
 import type { AppTab } from "./shell";
 
 export interface ProgressViewOptions {
@@ -31,10 +32,14 @@ export function renderProgressView(
   options: ProgressViewOptions = {},
 ): void {
   const memories = loadMemories();
+  const history = loadHistory();
   const graph = EXERCISE_GRAPH;
   const templates = listResolvedTemplates();
   const planLevel = loadPlanLevel();
-  const profile = buildLevelProfile({ graph, memories });
+  const profileRows = withProfileDayDeltas(
+    buildLevelProfile({ graph, memories }).rows,
+    { graph, memories, history },
+  );
   const weak = buildWeakLinkBoard({ graph, memories, planLevel });
   const readiness = buildCurrentReadiness({ templates, graph, memories });
 
@@ -43,7 +48,7 @@ export function renderProgressView(
       <p class="eyebrow">Progress</p>
       <h1>Where you stand</h1>
       ${normsNoteHtml()}
-      ${profileSection(profile.rows)}
+      ${profileSection(profileRows)}
       ${weakSection(weak.cards, planLevel)}
       ${readinessSection(readiness.rows)}
       ${tierLegendHtml()}
@@ -162,7 +167,7 @@ function profileSection(rows: readonly PatternProfileRow[]): string {
 }
 
 function profileRowHtml(row: PatternProfileRow): string {
-  const label = `${patternLabel(row.pattern)} · ${row.tierLabel} ${row.withinPercent}%`;
+  const label = `${patternLabel(row.pattern)} · ${formatProfilePercent(row)}`;
   const ids = escapeHtml(row.exerciseIds.join(","));
   return `
     <button type="button" class="profile-row" data-history-kind="pattern" data-history-pattern="${escapeHtml(row.pattern)}" data-history-ids="${ids}">
@@ -170,6 +175,19 @@ function profileRowHtml(row: PatternProfileRow): string {
       ${continuumBarHtml(row.continuumPercent, true)}
     </button>
   `;
+}
+
+/** `Beginner 58(+2)%` when delta is set; otherwise `Beginner 58%`. */
+export function formatProfilePercent(
+  row: Pick<PatternProfileRow, "tierLabel" | "withinPercent" | "deltaPercent">,
+): string {
+  const base = `${row.tierLabel} ${row.withinPercent}`;
+  const delta = row.deltaPercent;
+  if (delta === undefined || delta === 0) {
+    return `${base}%`;
+  }
+  const signed = delta > 0 ? `+${delta}` : String(delta);
+  return `${base}(${signed})%`;
 }
 
 function weakSection(

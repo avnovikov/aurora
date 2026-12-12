@@ -14,6 +14,8 @@ export interface PatternProfileRow {
   /** 0–100 for CSS width of the continuum bar. */
   continuumPercent: number;
   exerciseIds: string[];
+  /** Day-over-day within-% change for this pattern (#377). */
+  deltaPercent?: number;
 }
 
 export interface LevelProfileModel {
