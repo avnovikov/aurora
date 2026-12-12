@@ -17,6 +17,7 @@ function sessionOptions(template: SessionTemplate, athlete: AthleteState, histor
     jointHistory: athlete.jointHistory,
     equipment: athlete.equipment,
     excluded: athlete.excluded,
+    planLevel: athlete.level,
   };
 }
 

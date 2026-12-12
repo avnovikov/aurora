@@ -1,13 +1,23 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import type { SeedExercise } from "../data/seed";
-import type { SessionTemplate, TemplateSlot } from "../domain/program";
+import type {
+  EquipmentId,
+  JointHistoryEntry,
+  SessionTemplate,
+  TemplateSlot,
+} from "../domain/program";
 import type { Dose, ExerciseMemory, SkillTier } from "../domain/types";
-import { applySkillDose } from "../rules/skillDose";
+import {
+  applySkillDoseForContext,
+  stepContextFromResolve,
+} from "../rules/easierStepDose";
 import { loadMemories } from "../session/history";
+import { loadExcluded } from "./exclusions";
 import { memoryAtLevel } from "./levelDeclare";
 import { listPlanDays, savePlanDays } from "./planDays";
 import { loadPlanLevel, planLevelTier } from "./planLevel";
 import { loadPlanQueue } from "./queue";
+import { loadProfile } from "../settings/profile";
 
 export interface RedoseChange {
   dayId: string;
@@ -17,7 +27,14 @@ export interface RedoseChange {
   afterReps: number;
 }
 
-export interface RedoseQueuedDaysInput {
+/** Athlete filters so working-step matches plan/generate (#373). */
+export interface RedoseAthleteFilters {
+  equipment?: readonly EquipmentId[];
+  excluded?: readonly string[];
+  jointHistory?: readonly JointHistoryEntry[];
+}
+
+export interface RedoseQueuedDaysInput extends RedoseAthleteFilters {
   queueItems: readonly string[];
   /** Generated days that can be persisted (id → day). */
   daysById: Readonly<Record<string, SessionTemplate>>;
@@ -36,11 +53,17 @@ export interface RedoseQueuedDaysResult {
 
 /**
  * Raise-only re-dose of non-pinned work slots on queued generated days (#367).
- * Uses `applySkillDose` with proven-best floor; never lowers planned reps.
+ * Uses skill dose (with easier-step when below working step, #373) and a
+ * proven-best floor; never lowers planned reps.
  */
 export function redoseQueuedDays(input: RedoseQueuedDaysInput): RedoseQueuedDaysResult {
   const graph = input.graph ?? EXERCISE_GRAPH;
   const now = input.now ?? new Date();
+  const filters: RedoseAthleteFilters = {
+    equipment: input.equipment,
+    excluded: input.excluded,
+    jointHistory: input.jointHistory,
+  };
   const changes: RedoseChange[] = [];
   const updated: SessionTemplate[] = [];
 
@@ -52,7 +75,14 @@ export function redoseQueuedDays(input: RedoseQueuedDaysInput): RedoseQueuedDays
     const day = structuredClone(original);
     let dayChanged = false;
     for (const slot of day.slots) {
-      const raised = raiseSlotDose(slot, input.memories, graph, input.planLevel, now);
+      const raised = raiseSlotDose({
+        slot,
+        memories: input.memories,
+        graph,
+        planLevel: input.planLevel,
+        now,
+        filters,
+      });
       if (!raised) {
         continue;
       }
@@ -81,12 +111,16 @@ export function applyRaiseOnlyRedoseFromStores(now: Date = new Date()): RedoseCh
   const queue = loadPlanQueue();
   const memories = loadMemories(now);
   const planLevel = planLevelTier(loadPlanLevel());
+  const profile = loadProfile();
   const daysById = Object.fromEntries(listPlanDays().map((day) => [day.id, day]));
   const result = redoseQueuedDays({
     queueItems: queue.items,
     daysById,
     memories,
     planLevel,
+    equipment: profile.equipment,
+    excluded: loadExcluded(),
+    jointHistory: profile.jointHistory,
     now,
   });
   if (result.days.length > 0) {
@@ -95,13 +129,19 @@ export function applyRaiseOnlyRedoseFromStores(now: Date = new Date()): RedoseCh
   return result.changes;
 }
 
+type RaiseSlotDoseOptions = {
+  slot: TemplateSlot;
+  memories: Readonly<Record<string, ExerciseMemory>>;
+  graph: Readonly<Record<string, SeedExercise>>;
+  planLevel: SkillTier | undefined;
+  now: Date;
+  filters: RedoseAthleteFilters;
+};
+
 function raiseSlotDose(
-  slot: TemplateSlot,
-  memories: Readonly<Record<string, ExerciseMemory>>,
-  graph: Readonly<Record<string, SeedExercise>>,
-  planLevel: SkillTier | undefined,
-  now: Date,
+  options: RaiseSlotDoseOptions,
 ): { beforeReps: number; afterReps: number } | null {
+  const { slot, memories, graph, planLevel, now, filters } = options;
   if (slot.pinned) {
     return null;
   }
@@ -111,7 +151,21 @@ function raiseSlotDose(
   }
   const memory = memoryAtLevel(memories[slot.exerciseId], exercise, planLevel, now);
   const before = slot.dose;
-  const next = applySkillDose(before, exercise, memory, { provenBestFloor: true }).dose;
+  const next = applySkillDoseForContext(
+    before,
+    exercise,
+    memory,
+    stepContextFromResolve({
+      memories,
+      memory,
+      exercise,
+      planLevel,
+      equipment: filters.equipment,
+      excluded: filters.excluded,
+      jointHistory: filters.jointHistory,
+    }),
+    { provenBestFloor: true, now },
+  ).dose;
   if (!isRepRaise(before, next)) {
     return null;
   }

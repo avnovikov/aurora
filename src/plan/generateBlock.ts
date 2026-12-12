@@ -10,7 +10,7 @@ import type {
 } from "../domain/program";
 import { resolveExerciseTiming } from "../domain/timing";
 import { estimateSessionDuration } from "../rules/sessionDuration";
-import { applySkillDose } from "../rules/skillDose";
+import { applySkillDoseForContext } from "../rules/easierStepDose";
 import { areaOf } from "../library/facets";
 import { prehabFor } from "../safety/prehab";
 import { JOINT_LABEL } from "../settings/jointHistory";
@@ -195,7 +195,12 @@ function doseFor(exercise: SeedExercise, ctx: StepContext, lead: Lead | undefine
   const sets = lead ? LEAD_SETS[lead] : OTHER_SETS;
   // With a plan level set, dose as the planner will once that level is declared on the move.
   const memory = memoryAtLevel(ctx.memories[exercise.id], exercise, ctx.level, new Date());
-  return applySkillDose({ sets, reps: 8, targetRir: 2, addedLoadKg: 0 }, exercise, memory).dose;
+  return applySkillDoseForContext(
+    { sets, reps: 8, targetRir: 2, addedLoadKg: 0 },
+    exercise,
+    memory,
+    ctx,
+  ).dose;
 }
 
 /** One light care move for a joint with history, from its prehab list; none if nothing fits. */

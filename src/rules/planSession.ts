@@ -18,6 +18,7 @@ import type {
   Readiness,
   ResolveResult,
   RuleId,
+  SkillTier,
 } from "../domain/types";
 import { chooseSuitableExercise, type SuitableChoice } from "../safety/suitableExercise";
 import { tierIndex } from "../domain/skillTier";
@@ -86,6 +87,8 @@ export interface PlanSessionOptions {
   excluded?: readonly string[];
   /** Overrides the level derived from the athlete's tier in the target family. */
   warmupLevel?: WarmupLevel;
+  /** Plan level when set; feeds easier-step athlete tier (#373). */
+  planLevel?: SkillTier;
   blockVariety?: {
     avoid: ReadonlySet<string>;
     goalFamily?: string;
@@ -100,6 +103,7 @@ interface SlotContext {
   jointHistory: readonly JointHistoryEntry[];
   equipment?: readonly EquipmentId[];
   excluded: readonly string[];
+  planLevel?: PlanSessionOptions["planLevel"];
   blockVariety?: PlanSessionOptions["blockVariety"];
 }
 
@@ -162,6 +166,7 @@ function planWorkItem(
     equipment: context.equipment,
     excluded: context.excluded,
     jointHistory: context.jointHistory,
+    planLevel: context.planLevel,
   });
   const chosen = EXERCISE_GRAPH[resolved.exerciseId] ?? start;
   const ruleIds: RuleId[] = [...resolved.ruleIds];
@@ -353,6 +358,7 @@ export function planSession(
       jointHistory: options.jointHistory ?? [],
       equipment: options.equipment,
       excluded: options.excluded ?? [],
+      planLevel: options.planLevel,
       blockVariety: options.blockVariety,
     },
     previous?.exerciseIds ?? null,

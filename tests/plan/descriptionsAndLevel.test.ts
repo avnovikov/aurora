@@ -125,7 +125,20 @@ describe("plan level", () => {
         const days = generateBlock({ kind, context: ctx({ level }), newId: () => "d" });
         const memories = declareLevelForDays({}, days, level);
         for (const day of days) {
-          const planned = planSession({ painJoints: [], sleepQuality: "good" }, templateToStarter(day), memories, { focus: day.focus });
+          // Same plan level + gear filters as generateBlock so easier-step
+          // working-step matches (#373); otherwise usableMembers diverge.
+          const planned = planSession(
+            { painJoints: [], sleepQuality: "good" },
+            templateToStarter(day),
+            memories,
+            {
+              focus: day.focus,
+              planLevel: level,
+              equipment: ["body", "bar"],
+              excluded: [],
+              jointHistory: [],
+            },
+          );
           const rows = planned.work.map((w) => [w.exerciseId, w.dose.sets, w.dose.reps]);
           // The planner may move an advanced athlete up a rung (its own rule); the stored dose must match wherever it keeps the move.
           day.slots.forEach((slot, i) => {

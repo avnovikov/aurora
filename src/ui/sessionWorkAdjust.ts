@@ -10,8 +10,11 @@ import {
 import type { AthleteState } from "../plan/dayPreview";
 import { resolveTemplate } from "../plan/templates";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
+import {
+  applySkillDoseForContext,
+  stepContextFromAthlete,
+} from "../rules/easierStepDose";
 import { resolveSlot } from "../rules/resolveSlot";
-import { applySkillDose } from "../rules/skillDose";
 import { emptyMemory } from "../session/history";
 
 export interface WorkAdjustInput {
@@ -55,8 +58,14 @@ export function replaceWorkMove(
   input: WorkAdjustInput,
 ): PlannedWorkItem {
   const exercise = requireExercise(exerciseId);
-  const memory = input.athlete.memories[exerciseId] ?? emptyMemory(exerciseId);
-  const skilled = applySkillDose({ ...item.dose }, exercise, memory);
+  const athlete = input.athlete;
+  const memory = athlete.memories[exerciseId] ?? emptyMemory(exerciseId);
+  const skilled = applySkillDoseForContext(
+    { ...item.dose },
+    exercise,
+    memory,
+    stepContextFromAthlete(athlete, memory, exercise),
+  );
   const resolved = resolveSlot({
     exercise,
     memory,
@@ -65,11 +74,12 @@ export function replaceWorkMove(
     pinned: true,
     weakLinks: [],
     graph: EXERCISE_GRAPH,
-    memories: input.athlete.memories,
+    memories: athlete.memories,
     deloadActive: input.planned.deload,
-    equipment: input.athlete.equipment,
-    excluded: input.athlete.excluded,
-    jointHistory: input.athlete.jointHistory,
+    equipment: athlete.equipment,
+    excluded: athlete.excluded,
+    jointHistory: athlete.jointHistory,
+    planLevel: athlete.level,
   });
   const chosen = requireExercise(resolved.exerciseId);
   return {
