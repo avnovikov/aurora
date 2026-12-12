@@ -75,7 +75,14 @@ export function redoseQueuedDays(input: RedoseQueuedDaysInput): RedoseQueuedDays
     const day = structuredClone(original);
     let dayChanged = false;
     for (const slot of day.slots) {
-      const raised = raiseSlotDose(slot, input.memories, graph, input.planLevel, now, filters);
+      const raised = raiseSlotDose({
+        slot,
+        memories: input.memories,
+        graph,
+        planLevel: input.planLevel,
+        now,
+        filters,
+      });
       if (!raised) {
         continue;
       }
@@ -122,14 +129,19 @@ export function applyRaiseOnlyRedoseFromStores(now: Date = new Date()): RedoseCh
   return result.changes;
 }
 
+type RaiseSlotDoseOptions = {
+  slot: TemplateSlot;
+  memories: Readonly<Record<string, ExerciseMemory>>;
+  graph: Readonly<Record<string, SeedExercise>>;
+  planLevel: SkillTier | undefined;
+  now: Date;
+  filters: RedoseAthleteFilters;
+};
+
 function raiseSlotDose(
-  slot: TemplateSlot,
-  memories: Readonly<Record<string, ExerciseMemory>>,
-  graph: Readonly<Record<string, SeedExercise>>,
-  planLevel: SkillTier | undefined,
-  now: Date,
-  filters: RedoseAthleteFilters,
+  options: RaiseSlotDoseOptions,
 ): { beforeReps: number; afterReps: number } | null {
+  const { slot, memories, graph, planLevel, now, filters } = options;
   if (slot.pinned) {
     return null;
   }

@@ -2,7 +2,6 @@ import { sessionAgeWeight } from "../body/aggregate";
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import {
   inferTierFromBest,
-  maxTier,
   standardsFor,
   stepDown,
 } from "../domain/skillTier";
@@ -10,12 +9,18 @@ import type { Dose, Exercise, ExerciseMemory, SkillTier } from "../domain/types"
 import {
   familyOf,
   workingStep,
+  type LadderMember,
   type StepContext,
 } from "../plan/ladderSteps";
-import { ageInDays, testedTier } from "../progress/levelEvidence";
+import { ageInDays, maxOf, testedTier } from "../progress/levelEvidence";
 import { libraryFamilyLadderIndex } from "../progress/familyLadderIndex";
 import { PROFILE_VOTE_MIN_WEIGHT } from "../progress/profileVotes";
 import { applySkillDose, effectiveSkillTier, type ApplySkillDoseOptions } from "./skillDose";
+
+/** Body Overall freshness weight for a session timestamp. */
+function bodySessionWeight(lastSessionAt: string, now: Date): number {
+  return sessionAgeWeight(ageInDays(lastSessionAt, now));
+}
 
 /**
  * PB aged for dosing only (#373): Body Overall curve. No lastSessionAt → unused.
@@ -27,7 +32,7 @@ export function decayedBestReps(
   if (memory.bestReps === undefined || !memory.lastSessionAt) {
     return undefined;
   }
-  const weight = sessionAgeWeight(ageInDays(memory.lastSessionAt, now));
+  const weight = bodySessionWeight(memory.lastSessionAt, now);
   return Math.max(0, Math.floor(memory.bestReps * weight));
 }
 
@@ -39,28 +44,14 @@ export function isBodyFresh(
   if (!memory.lastSessionAt) {
     return false;
   }
-  return sessionAgeWeight(ageInDays(memory.lastSessionAt, now)) >= PROFILE_VOTE_MIN_WEIGHT;
-}
-
-/** Prefer the higher defined tier; either side may be unset. */
-function raiseOptionalTier(
-  current: SkillTier | undefined,
-  next: SkillTier | undefined,
-): SkillTier | undefined {
-  if (current === undefined) {
-    return next;
-  }
-  if (next === undefined) {
-    return current;
-  }
-  return maxTier(current, next);
+  return bodySessionWeight(memory.lastSessionAt, now) >= PROFILE_VOTE_MIN_WEIGHT;
 }
 
 /**
- * Evidence on one move for easier-step athlete tier: Body-fresh tested tiers
- * plus tier inferred from decayed bestReps.
+ * Athlete-tier evidence from one move under Body freshness: tested tiers when
+ * Body-fresh, plus tier inferred from decayed bestReps.
  */
-export function fresherMoveEvidenceTier(
+export function bodyFreshEvidenceTier(
   memory: ExerciseMemory,
   exercise: Exercise,
   now: Date = new Date(),
@@ -71,7 +62,7 @@ export function fresherMoveEvidenceTier(
   if (!standards || decayed === undefined) {
     return tested;
   }
-  return raiseOptionalTier(tested, inferTierFromBest(decayed, standards));
+  return maxOf([tested, inferTierFromBest(decayed, standards)]);
 }
 
 export type EasierStepDosePlan = {
@@ -80,15 +71,11 @@ export type EasierStepDosePlan = {
   athleteTier: SkillTier;
 };
 
-/**
- * When `exerciseId` is strictly easier than the ladder working step, the B-day
- * / easier-step dose plan. Otherwise null (caller keeps default skill dose).
- */
-export function easierStepDosePlan(
+/** Working tip when `exerciseId` sits strictly below it on the family ladder. */
+function workingStepAbove(
   exerciseId: string,
   ctx: StepContext,
-  now: Date = new Date(),
-): EasierStepDosePlan | null {
+): LadderMember | null {
   const familyId = familyOf(exerciseId, ctx);
   if (!familyId) {
     return null;
@@ -102,26 +89,49 @@ export function easierStepDosePlan(
   if (!working || current.rank >= working.rank) {
     return null;
   }
+  return working;
+}
 
-  let athlete: SkillTier | undefined = ctx.level;
-
+/**
+ * Athlete tier for an easier-than-working move: plan level, Body-fresh tip
+ * evidence, and Body-fresh evidence on the easier move itself.
+ */
+function athleteTierForEasierStep(
+  exerciseId: string,
+  working: LadderMember,
+  ctx: StepContext,
+  now: Date,
+): SkillTier | undefined {
   const workingMemory = ctx.memories[working.exercise.id];
-  if (workingMemory && isBodyFresh(workingMemory, now)) {
-    athlete = raiseOptionalTier(
-      athlete,
-      effectiveSkillTier(workingMemory, working.exercise, now),
-    );
-  }
+  const tipTier =
+    workingMemory && isBodyFresh(workingMemory, now)
+      ? effectiveSkillTier(workingMemory, working.exercise, now)
+      : undefined;
 
   const moveMemory = ctx.memories[exerciseId];
   const moveExercise = EXERCISE_GRAPH[exerciseId];
-  if (moveMemory && moveExercise) {
-    athlete = raiseOptionalTier(
-      athlete,
-      fresherMoveEvidenceTier(moveMemory, moveExercise, now),
-    );
-  }
+  const moveTier =
+    moveMemory && moveExercise
+      ? bodyFreshEvidenceTier(moveMemory, moveExercise, now)
+      : undefined;
 
+  return maxOf([ctx.level, tipTier, moveTier]);
+}
+
+/**
+ * When `exerciseId` is strictly easier than the ladder working step, the B-day
+ * / easier-step dose plan. Otherwise null (caller keeps default skill dose).
+ */
+export function easierStepDosePlan(
+  exerciseId: string,
+  ctx: StepContext,
+  now: Date = new Date(),
+): EasierStepDosePlan | null {
+  const working = workingStepAbove(exerciseId, ctx);
+  if (!working) {
+    return null;
+  }
+  const athlete = athleteTierForEasierStep(exerciseId, working, ctx, now);
   if (athlete === undefined) {
     return null;
   }
@@ -131,8 +141,8 @@ export function easierStepDosePlan(
   };
 }
 
-/** StepContext fields resolveSlot / planSession can supply from ResolveInput. */
-export function stepContextFromResolve(input: {
+/** Fields resolveSlot / planSession can supply when building a StepContext. */
+export type StepContextFromResolveInput = {
   memories?: Readonly<Record<string, ExerciseMemory>>;
   memory: ExerciseMemory;
   exercise: Exercise;
@@ -142,7 +152,9 @@ export function stepContextFromResolve(input: {
   excluded?: readonly string[];
   history?: StepContext["history"];
   index?: StepContext["index"];
-}): StepContext {
+};
+
+export function stepContextFromResolve(input: StepContextFromResolveInput): StepContext {
   return {
     memories: {
       ...(input.memories ?? {}),
@@ -155,6 +167,36 @@ export function stepContextFromResolve(input: {
     level: input.planLevel,
     index: input.index,
   };
+}
+
+/**
+ * Athlete fields that map onto StepContext (e.g. AthleteState without deload).
+ */
+export type StepContextAthleteSource = {
+  memories: Readonly<Record<string, ExerciseMemory>>;
+  level?: SkillTier;
+  equipment?: StepContext["equipment"];
+  excluded?: readonly string[];
+  jointHistory?: StepContext["jointHistory"];
+  history?: StepContext["history"];
+};
+
+/** Build StepContext from athlete filters plus the move currently being dosed. */
+export function stepContextFromAthlete(
+  athlete: StepContextAthleteSource,
+  memory: ExerciseMemory,
+  exercise: Exercise,
+): StepContext {
+  return stepContextFromResolve({
+    memories: athlete.memories,
+    memory,
+    exercise,
+    planLevel: athlete.level,
+    equipment: athlete.equipment,
+    excluded: athlete.excluded,
+    jointHistory: athlete.jointHistory,
+    history: athlete.history,
+  });
 }
 
 /**

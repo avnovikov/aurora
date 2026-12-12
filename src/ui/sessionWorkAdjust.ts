@@ -12,7 +12,7 @@ import { resolveTemplate } from "../plan/templates";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
 import {
   applySkillDoseForContext,
-  stepContextFromResolve,
+  stepContextFromAthlete,
 } from "../rules/easierStepDose";
 import { resolveSlot } from "../rules/resolveSlot";
 import { emptyMemory } from "../session/history";
@@ -58,22 +58,13 @@ export function replaceWorkMove(
   input: WorkAdjustInput,
 ): PlannedWorkItem {
   const exercise = requireExercise(exerciseId);
-  const memory = input.athlete.memories[exerciseId] ?? emptyMemory(exerciseId);
   const athlete = input.athlete;
+  const memory = athlete.memories[exerciseId] ?? emptyMemory(exerciseId);
   const skilled = applySkillDoseForContext(
     { ...item.dose },
     exercise,
     memory,
-    stepContextFromResolve({
-      memories: athlete.memories,
-      memory,
-      exercise,
-      planLevel: athlete.level,
-      equipment: athlete.equipment,
-      excluded: athlete.excluded,
-      jointHistory: athlete.jointHistory,
-      history: athlete.history,
-    }),
+    stepContextFromAthlete(athlete, memory, exercise),
   );
   const resolved = resolveSlot({
     exercise,
