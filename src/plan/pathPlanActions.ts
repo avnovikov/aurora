@@ -42,10 +42,22 @@ export interface GeneratePlanResult {
   templateName?: string;
 }
 
+/** Library memory fields that can dose a single-slot working step. */
+type AthleteTierMemory = Pick<ExerciseMemory, "skillTier" | "declaredTier">;
+
 interface WorkingStep {
   id: string;
   name: string;
   pattern: Pattern;
+}
+
+interface GenerateTowardInput {
+  exercise: ExerciseLike;
+  queue: PlanQueue;
+  /** Athlete filters + plan level for block dosing and ladder picks. */
+  context: StepContext;
+  memory?: AthleteTierMemory;
+  random?: () => number;
 }
 
 /**
@@ -55,12 +67,12 @@ interface WorkingStep {
 export function addExerciseToPlanDay(input: {
   templateId: string;
   exercise: ExerciseLike;
-  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">;
+  memory?: AthleteTierMemory;
   /** When set, prefer the family ladder working step over the easierId chain. */
   context?: StepContext;
   random?: () => number;
 }): AddToPlanResult {
-  const working = resolveWorkingStep(input.exercise, input.memory, input.context);
+  const working = resolveWorkingStep(input);
   const template = requireTemplate(input.templateId);
   const slotId = assignWorkingToBestSlot(
     template,
@@ -82,30 +94,17 @@ export function addExerciseToPlanDay(input: {
  * enqueue a full A/B/C skill block (#379). Otherwise fall back to editing one
  * seed template (legacy path for unladdered moves).
  */
-export function generatePlanTowardExercise(input: {
-  exercise: ExerciseLike;
-  queue: PlanQueue;
-  /** Athlete filters + plan level for block dosing and ladder picks. */
-  context: StepContext;
-  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">;
-  random?: () => number;
-}): GeneratePlanResult {
+export function generatePlanTowardExercise(input: GenerateTowardInput): GeneratePlanResult {
   if (familyOf(input.exercise.id, input.context)) {
-    return generateSkillBlockToward(
-      input.exercise,
-      input.queue,
-      input.context,
-    );
+    // Pass context unchanged — do not promote Library declared tier to plan-wide level.
+    return generateSkillBlockToward(input);
   }
   return generateSingleDayToward(input);
 }
 
 /** A/B/C skill block via the same path as Plan → Add days. */
-function generateSkillBlockToward(
-  exercise: ExerciseLike,
-  queue: PlanQueue,
-  context: StepContext,
-): GeneratePlanResult {
+function generateSkillBlockToward(input: GenerateTowardInput): GeneratePlanResult {
+  const { exercise, queue, context } = input;
   // Same placement as Plan → Add days: after today when the queue has one.
   const { days, queue: nextQueue } = addBlockToPlan({
     kind: "skill",
@@ -126,14 +125,8 @@ function generateSkillBlockToward(
 }
 
 /** Legacy: mutate one seed template and queue it for tomorrow. */
-function generateSingleDayToward(input: {
-  exercise: ExerciseLike;
-  queue: PlanQueue;
-  context: StepContext;
-  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">;
-  random?: () => number;
-}): GeneratePlanResult {
-  const working = resolveWorkingStep(input.exercise, input.memory, input.context);
+function generateSingleDayToward(input: GenerateTowardInput): GeneratePlanResult {
+  const working = resolveWorkingStep(input);
   const template = chooseTemplateForExercise(
     listResolvedTemplates(),
     input.exercise,
@@ -157,16 +150,27 @@ function generateSingleDayToward(input: {
 }
 
 /** Prefer family working step; else easierId/harderId chain (#379). */
-function resolveWorkingStep(
-  exercise: ExerciseLike,
-  memory: Pick<ExerciseMemory, "skillTier" | "declaredTier"> | undefined,
-  context: StepContext | undefined,
-): WorkingStep {
-  assertHasPath(exercise);
-  const fromFamily = familyWorkingStep(exercise.id, memory, context);
+function resolveWorkingStep(input: {
+  exercise: ExerciseLike;
+  memory?: AthleteTierMemory;
+  context?: StepContext;
+}): WorkingStep {
+  assertHasPath(input.exercise);
+  const fromFamily = familyWorkingStep(
+    input.exercise.id,
+    input.context,
+    input.memory,
+  );
   if (fromFamily) {
     return fromFamily;
   }
+  return chainWorkingStep(input.exercise, input.memory);
+}
+
+function chainWorkingStep(
+  exercise: ExerciseLike,
+  memory: AthleteTierMemory | undefined,
+): WorkingStep {
   const id = pickLevelAppropriateStep(
     exercise.id,
     EXERCISE_GRAPH,
@@ -177,13 +181,18 @@ function resolveWorkingStep(
   if (!step) {
     throw new Error(`Unknown working exercise: ${id}`);
   }
-  return { id, name: step.name, pattern: step.pattern };
+  return toWorkingStep(step);
 }
 
+/**
+ * Single-slot Add-to-plan: may dose from Library declared tier when Plan Level
+ * is auto (`withDoseLevel`). Skill-block Generate must not use this for the
+ * plan-wide context passed to `addBlockToPlan`.
+ */
 function familyWorkingStep(
   exerciseId: string,
-  memory: Pick<ExerciseMemory, "skillTier" | "declaredTier"> | undefined,
   context: StepContext | undefined,
+  memory: AthleteTierMemory | undefined,
 ): WorkingStep | undefined {
   if (!context) {
     return undefined;
@@ -193,25 +202,26 @@ function familyWorkingStep(
     return undefined;
   }
   const member = workingStep(familyId, withDoseLevel(context, memory));
-  if (!member) {
-    return undefined;
-  }
-  return {
-    id: member.exercise.id,
-    name: member.exercise.name,
-    pattern: member.exercise.pattern,
-  };
+  return member ? toWorkingStep(member.exercise) : undefined;
 }
 
 function withDoseLevel(
   context: StepContext,
-  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">,
+  memory?: AthleteTierMemory,
 ): StepContext {
   if (context.level) {
     return context;
   }
   const fromMemory = athleteTierOf(memory);
   return fromMemory ? { ...context, level: fromMemory } : context;
+}
+
+function toWorkingStep(exercise: {
+  id: string;
+  name: string;
+  pattern: Pattern;
+}): WorkingStep {
+  return { id: exercise.id, name: exercise.name, pattern: exercise.pattern };
 }
 
 function assignWorkingToBestSlot(
@@ -224,9 +234,7 @@ function assignWorkingToBestSlot(
   return slotId;
 }
 
-function athleteTierOf(
-  memory?: Pick<ExerciseMemory, "skillTier" | "declaredTier">,
-): SkillTier | undefined {
+function athleteTierOf(memory?: AthleteTierMemory): SkillTier | undefined {
   return memory?.skillTier ?? memory?.declaredTier;
 }
 
