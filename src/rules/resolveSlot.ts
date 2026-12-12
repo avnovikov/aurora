@@ -12,6 +12,10 @@ import { emptyMemory } from "../progress/levelEvidence";
 import { isUsableByAthlete } from "../safety/suitableExercise";
 import { applyLightDayDose, isLightDay } from "./lightDay";
 import {
+  applySkillDoseForContext,
+  stepContextFromResolve,
+} from "./easierStepDose";
+import {
   applySkillDose,
   shouldAdvanceProgression,
 } from "./skillDose";
@@ -216,7 +220,12 @@ function applyUnpinnedResolution(
   modifiers: DoseModifiers,
   ruleIds: RuleId[],
 ): ResolveResult {
-  const skilled = applySkillDose(modifiers.dose, input.exercise, input.memory);
+  const skilled = applySkillDoseForContext(
+    modifiers.dose,
+    input.exercise,
+    input.memory,
+    stepContextFromResolve(input),
+  );
   const nextDose = skilled.dose;
   if (skilled.applied) {
     ruleIds.push("skill_dose");

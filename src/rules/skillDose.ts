@@ -36,11 +36,16 @@ export function effectiveSkillTier(
 export type ApplySkillDoseOptions = {
   /** Advance only: never dose below proven bestReps on the target move (#342). */
   provenBestFloor?: boolean;
+  /** Use this tier instead of `effectiveSkillTier` (#373 easier-step). */
+  forceTier?: SkillTier;
+  /** Skip REP_CAP / hold dose caps (#373 easier-step path). */
+  skipDoseCap?: boolean;
 };
 
 /**
  * Scale template dose toward the athlete’s tier standard, at no less than the
- * tier's RIR and never above its rep or hold cap (`doseCaps`).
+ * tier's RIR and never above its rep or hold cap (`doseCaps`), unless
+ * `skipDoseCap` (easier-than-working-step path, #373).
  */
 export function applySkillDose(
   dose: Dose,
@@ -48,15 +53,11 @@ export function applySkillDose(
   memory: ExerciseMemory,
   options?: ApplySkillDoseOptions,
 ): { dose: Dose; tier: SkillTier; applied: boolean } {
+  const tier = options?.forceTier ?? effectiveSkillTier(memory, exercise);
   const standards = standardsFor(exercise);
   if (!standards) {
-    return {
-      dose: { ...dose },
-      tier: effectiveSkillTier(memory, exercise),
-      applied: false,
-    };
+    return { dose: { ...dose }, tier, applied: false };
   }
-  const tier = effectiveSkillTier(memory, exercise);
   const targetRir = rirForTier(dose.targetRir, tier);
   // Tier band, optional proven-best floor (advance), then tier cap (#342).
   // Cap still wins when bestReps sit above REP_CAP / HOLD_CAP for the tier.
@@ -65,7 +66,9 @@ export function applySkillDose(
   if (options?.provenBestFloor && memory.bestReps !== undefined) {
     working = Math.max(fromTier, memory.bestReps);
   }
-  working = capDose(working, exercise, tier);
+  if (!options?.skipDoseCap) {
+    working = capDose(working, exercise, tier);
+  }
   if (exercise.prescription) {
     working = clampToPrescription(working, exercise.prescription);
   }
@@ -79,10 +82,7 @@ export function applySkillDose(
 /** Sessions at the standard before a move is ready for its harder step. */
 export const SESSIONS_AT_STANDARD_TO_ADVANCE = 2;
 
-/**
- * Fast path onto the harder progression when performance already proves readiness.
- */
-
+/** Fast path onto the harder progression when performance already proves readiness. */
 export function shouldAdvanceProgression(
   exercise: Exercise,
   memory: ExerciseMemory,

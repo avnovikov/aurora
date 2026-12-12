@@ -227,6 +227,11 @@ export interface ResolveInput {
   excluded?: readonly string[];
   /** Past joint injuries; avoid-moves are blocked from advance targets. */
   jointHistory?: readonly JointHistoryEntry[];
+  /**
+   * Plan level when the athlete set one (#373 easier-step athlete tier).
+   * Unset means dose from results / move evidence only.
+   */
+  planLevel?: SkillTier;
 }
 
 export type RuleId =

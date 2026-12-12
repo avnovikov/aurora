@@ -62,6 +62,35 @@ describe("replaceWorkMove", () => {
     expect(next.exerciseName.toLowerCase()).toContain("squat");
     expect(next.dose.sets).toBeGreaterThan(0);
   });
+
+  it("doses an easier ladder move without REP_CAP when tip is elite (#373)", () => {
+    const planned = planLegs();
+    const item = { ...planned.work[0]!, dose: { ...planned.work[0]!.dose, targetRir: 2 } };
+    const now = new Date();
+    const tipAt = new Date(now.getTime() - 86_400_000).toISOString();
+    const next = replaceWorkMove(item, "ntc_glute_bridge_march", {
+      planned,
+      workIndex: 0,
+      athlete: athlete({
+        level: "intermediate",
+        memories: {
+          hf_87: {
+            exerciseId: "hf_87",
+            sessionsAtStandard: 0,
+            sessionsBelowFloor: 0,
+            lastAddedLoadKg: 0,
+            weakLinkSessionsRemaining: 0,
+            bestReps: 50,
+            loggedTier: "elite",
+            lastSessionAt: tipAt,
+          },
+        },
+      }),
+    });
+    expect(next.exerciseId).toBe("ntc_glute_bridge_march");
+    // advanced table 55 − RIR 2, uncapped (above REP_CAP.advanced = 20)
+    expect(next.dose.reps).toBe(53);
+  });
 });
 
 describe("applyEasierWork", () => {
