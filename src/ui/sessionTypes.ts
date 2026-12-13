@@ -29,6 +29,8 @@ export interface ViewState {
   warmupIndex: number;
   workIndex: number;
   cooldownIndex: number;
+  /** In-memory: done → cool-down Get ready rest (not persisted). */
+  cooldownLeadIn: boolean;
   setIndex: number;
   log: WorkoutLog;
   workState: ActiveWorkState | null;

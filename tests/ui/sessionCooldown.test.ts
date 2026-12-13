@@ -4,11 +4,16 @@ import type { Readiness } from "../../src/domain/types";
 import { planSession, type PlannedSession } from "../../src/rules/planSession";
 import { loadSession, saveSession } from "../../src/session/storage";
 import { chalkNowLabel, isCooldownSurface } from "../../src/ui/sessionChalkStrip";
+import { displayExerciseName } from "../../src/library/displayName";
+import { shellHtml } from "../../src/ui/sessionChalk";
 import {
   advanceCooldown,
+  COOLDOWN_LEAD_IN_SECONDS,
   cooldownSteps,
+  enterCooldownLeadIn,
   enterDone,
   initialState,
+  isGetReadyRest,
   persistPhase,
   startCooldown,
 } from "../../src/ui/sessionState";
@@ -54,6 +59,36 @@ describe("cool-down phase", () => {
     expect(enterDone(planned, state)).toBe("finish");
   });
 
+  it("leads in with a 10s Get ready rest before the first stretch", () => {
+    const planned = plan("tmpl_abs");
+    const state = afterLastWork(planned);
+    enterDone(planned, state);
+
+    expect(enterCooldownLeadIn(planned, state)).toBe(COOLDOWN_LEAD_IN_SECONDS);
+    expect(state).toMatchObject({
+      phase: "rest",
+      restLeft: COOLDOWN_LEAD_IN_SECONDS,
+      cooldownLeadIn: true,
+    });
+    expect(isGetReadyRest(state)).toBe(true);
+    expect(isCooldownSurface(planned, state)).toBe(true);
+    expect(persistPhase(planned, state)).toBe("cooldown");
+
+    const firstStretch = displayExerciseName(cooldownSteps(planned)[0]!.name);
+    const html = shellHtml(planned, state);
+    expect(html).toMatch(/<h1 class="eyebrow session-phase">Get ready<\/h1>/);
+    expect(html).toContain(firstStretch);
+
+    startCooldown(planned, state);
+    expect(state).toMatchObject({
+      phase: "cooldown",
+      cooldownIndex: 0,
+      cooldownLeadIn: false,
+    });
+    expect(isGetReadyRest(state)).toBe(false);
+    expect(chalkNowLabel(planned, state)).toContain("Cool-down");
+  });
+
   it("starts the cool-down, runs each stretch, then finishes", () => {
     const planned = plan("tmpl_abs");
     const state = afterLastWork(planned);
@@ -66,6 +101,8 @@ describe("cool-down phase", () => {
 
     // Gap between stretches is a rest that still belongs to the cool-down.
     state.phase = "rest";
+    expect(state.cooldownLeadIn).toBe(false);
+    expect(isGetReadyRest(state)).toBe(false);
     expect(isCooldownSurface(planned, state)).toBe(true);
     expect(persistPhase(planned, state)).toBe("cooldown");
 
@@ -77,14 +114,16 @@ describe("cool-down phase", () => {
     expect(advanceCooldown(planned, state)).toBe("finish");
   });
 
-  it("can only start from the done screen", () => {
+  it("can only start from the done screen or lead-in rest", () => {
     const planned = plan("tmpl_legs");
     const state = afterLastWork(planned);
     expect(() => startCooldown(planned, state)).toThrow();
+    expect(() => enterCooldownLeadIn(planned, state)).toThrow();
     const mobility = plan("tmpl_mobility");
     const mobilityState = afterLastWork(mobility);
     mobilityState.phase = "done";
     expect(() => startCooldown(mobility, mobilityState)).toThrow();
+    expect(() => enterCooldownLeadIn(mobility, mobilityState)).toThrow();
   });
 
   it("persists the done and cooldown phases", () => {

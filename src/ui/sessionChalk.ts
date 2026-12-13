@@ -29,7 +29,12 @@ import {
   isCooldownSurface,
   isWarmupSurface,
 } from "./sessionChalkStrip";
-import { cooldownSteps, currentWork, isGetReadyRest } from "./sessionState";
+import {
+  cooldownSteps,
+  currentWork,
+  isCooldownLeadInRest,
+  isGetReadyRest,
+} from "./sessionState";
 import { formatSetLabel, warmupStationSetLabel } from "./sessionStationSet";
 import type { ViewState } from "./sessionTypes";
 import { doseNoteHtml } from "./sessionDoseNote";
@@ -282,6 +287,10 @@ function stageSurfaceHtml(
 ): Surface {
   if (isWarmupSurface(planned, state)) {
     return offWork(warmupHtml(planned, state), stationPauseBarHtml(state));
+  }
+  // Cool-down Get ready must beat the cool-down surface (gap HTML would skip stretch 0).
+  if (isCooldownLeadInRest(state)) {
+    return offWork(restHtml(planned, state));
   }
   if (isCooldownSurface(planned, state)) {
     return offWork(cooldownHtml(planned, state), stationPauseBarHtml(state));
@@ -715,21 +724,45 @@ function workHoldDoseHtml(
 }
 
 function restHtml(planned: PlannedSession, state: ViewState): string {
-  const item = currentWork(planned, state);
   const getReady = isGetReadyRest(state);
-  const phase = getReady ? "Get ready" : "Rest";
-  const getReadyNote = getReady
-    ? `<p class="tagline">Easy rest after the ramp: walk, breathe, stay warm.</p>`
-    : "";
-  const move = item ? displayExerciseName(item.exerciseName) : "Next set";
+  const next = restNextPreview(planned, state);
+  // Warm-up → work note only; cool-down lead-in keeps the eyebrow alone.
+  const getReadyNote =
+    getReady && !state.cooldownLeadIn
+      ? `<p class="tagline">Easy rest after the ramp: walk, breathe, stay warm.</p>`
+      : "";
   return `
     <div class="rest-stage swipe-stage" data-swipe-stage="rest">
-      ${restHeroHtml(phase, state, {
-        move,
-        set: item ? formatSetLabel(state.setIndex, item.dose.sets) : undefined,
-        doodle: item ? doodleMarkup(item.doodlePath, move, { tight: true }) : "",
+      ${restHeroHtml(getReady ? "Get ready" : "Rest", state, {
+        move: next.move,
+        set: next.set,
+        doodle: next.doodle,
         extra: getReadyNote,
       })}
     </div>
   `;
+}
+
+/** Next move caption for a rest hero: work set, cool-down lead-in stretch, or fallback. */
+function restNextPreview(
+  planned: PlannedSession,
+  state: ViewState,
+): { move: string; doodle: string; set?: string } {
+  const item = currentWork(planned, state);
+  if (item) {
+    const move = displayExerciseName(item.exerciseName);
+    return {
+      move,
+      set: formatSetLabel(state.setIndex, item.dose.sets),
+      doodle: doodleMarkup(item.doodlePath, move, { tight: true }),
+    };
+  }
+  if (state.cooldownLeadIn) {
+    const step = cooldownSteps(planned)[0];
+    if (step) {
+      const move = displayExerciseName(step.name);
+      return { move, doodle: doodleMarkup(step.doodlePath, move, { tight: true }) };
+    }
+  }
+  return { move: "Next set", doodle: "" };
 }

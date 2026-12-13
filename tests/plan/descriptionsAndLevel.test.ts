@@ -230,6 +230,7 @@ describe("session screen: doodle, description, what to pay attention to", () => 
       warmupIndex: planned.warmup.length,
       workIndex: 1,
       cooldownIndex: 0,
+      cooldownLeadIn: false,
       setIndex: 1,
       log: { entries: [] },
       workState: null,
