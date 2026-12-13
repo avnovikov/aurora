@@ -4,6 +4,7 @@ import type { Exercise, ExerciseMemory } from "../../src/domain/types";
 import { buildLevelProfile } from "../../src/progress/levelProfile";
 import {
   endOfUtcDay,
+  latestTrainingDayKey,
   memoriesAsOfDay,
   previousTrainingDayKey,
   profileDayDeltas,
@@ -144,6 +145,26 @@ describe("previousTrainingDayKey", () => {
   });
 });
 
+describe("latestTrainingDayKey", () => {
+  it("returns the most recent day with any logged set on or before today", () => {
+    const history = [
+      session("today", "2026-12-12T10:00:00Z", [
+        set("squat", 10, "2026-12-12T10:00:00Z"),
+      ]),
+      session("prior", `${DAY_PRIOR}T10:00:00Z`, [
+        set("squat", 8, `${DAY_PRIOR}T10:00:00Z`),
+      ]),
+    ];
+    expect(
+      latestTrainingDayKey({
+        history,
+        onOrBeforeDayKey: utcDayKey(NOW),
+        dayKeyOf: utcDayKey,
+      }),
+    ).toBe("2026-12-12");
+  });
+});
+
 describe("memoriesAsOfDay", () => {
   it("caps bestReps to max completed reps through end of that day", () => {
     const history = [
@@ -166,9 +187,10 @@ describe("memoriesAsOfDay", () => {
 });
 
 describe("profileDayDeltas", () => {
-  it("reports withinPercent delta vs the prior training day for the pattern", () => {
+  it("reports continuumPercent delta vs the prior training day for the pattern", () => {
     // beginner floor 3, intermediate 8 → span 5
-    // prior best 5 → (5-3)/5 = 40%; now best 6 → 60%; delta +20
+    // prior best 5 → within 40%, continuum (1+0.4)/4 = 35%
+    // now best 6 → within 60%, continuum (1+0.6)/4 = 40%; continuum delta +5
     const { graph, history, memories, currentRows, dayOpts } = squatDayPair(5, 6);
     const deltas = profileDayDeltas({
       graph,
@@ -179,10 +201,10 @@ describe("profileDayDeltas", () => {
       currentRows,
       ...dayOpts,
     });
-    expect(deltas.squat).toBe(20);
+    expect(deltas.squat).toBe(5);
   });
 
-  it("omits delta when percent is unchanged", () => {
+  it("omits delta when continuum percent is unchanged", () => {
     const { graph, history, memories, currentRows, dayOpts } = squatDayPair(5, 5);
     const deltas = profileDayDeltas({
       graph,
@@ -196,7 +218,85 @@ describe("profileDayDeltas", () => {
     expect(deltas.squat).toBeUndefined();
   });
 
-  it("attaches deltaPercent on level profile rows", () => {
+  it("omits delta for patterns not trained on the latest training day", () => {
+    const graph = {
+      squat: exercise("squat", "squat"),
+      push: exercise("push", "horizontal_push"),
+    };
+    const history = [
+      session("today", "2026-12-12T10:00:00Z", [
+        set("squat", 6, "2026-12-12T10:00:00Z"),
+      ]),
+      session("old-push", "2026-10-04T10:00:00Z", [
+        set("push", 12, "2026-10-04T10:00:00Z"),
+      ]),
+      session("prior-squat", `${DAY_PRIOR}T10:00:00Z`, [
+        set("squat", 5, `${DAY_PRIOR}T10:00:00Z`),
+      ]),
+    ];
+    const memories = {
+      squat: trained("squat", 6, "2026-12-12T10:00:00Z"),
+      // Stale high push still votes; decay alone must not invent a day delta.
+      push: trained("push", 12, "2026-10-04T10:00:00Z"),
+    };
+    const currentRows = buildLevelProfile({
+      graph,
+      memories,
+      now: NOW,
+      index: emptyIndex,
+    }).rows;
+    const deltas = profileDayDeltas({
+      graph,
+      memories,
+      history,
+      now: NOW,
+      index: emptyIndex,
+      currentRows,
+      dayKeyOf: utcDayKey,
+      endOfDay: endOfUtcDay,
+    });
+    expect(deltas.squat).toBe(5);
+    expect(deltas.horizontal_push).toBeUndefined();
+  });
+
+  it("uses continuum so a tier drop reads negative", () => {
+    // advanced floor 12, elite 20 → prior best 12 = Advanced 0%, continuum 75%
+    // now best 8 = Intermediate 0% (floor 8), continuum 50%; delta -25
+    const graph = { push: exercise("push", "vertical_push") };
+    const history = [
+      session("today", "2026-12-12T10:00:00Z", [
+        set("push", 8, "2026-12-12T10:00:00Z"),
+      ]),
+      session("prior", `${DAY_PRIOR}T10:00:00Z`, [
+        set("push", 12, `${DAY_PRIOR}T10:00:00Z`),
+      ]),
+    ];
+    const memories = {
+      push: trained("push", 8, "2026-12-12T10:00:00Z"),
+    };
+    const currentRows = buildLevelProfile({
+      graph,
+      memories,
+      now: NOW,
+      index: emptyIndex,
+    }).rows;
+    const deltas = profileDayDeltas({
+      graph,
+      memories,
+      history,
+      now: NOW,
+      index: emptyIndex,
+      currentRows,
+      dayKeyOf: utcDayKey,
+      endOfDay: endOfUtcDay,
+    });
+    expect(currentRows.find((r) => r.pattern === "vertical_push")?.tierLabel).toBe(
+      "Intermediate",
+    );
+    expect(deltas.vertical_push).toBeLessThan(0);
+  });
+
+  it("attaches continuum deltaPercent on level profile rows", () => {
     const { graph, history, memories, currentRows, dayOpts } = squatDayPair(5, 6);
     const rows = withProfileDayDeltas(currentRows, {
       graph,
@@ -208,7 +308,8 @@ describe("profileDayDeltas", () => {
     });
     const row = rows.find((r) => r.pattern === "squat");
     expect(row?.withinPercent).toBe(60);
-    expect(row?.deltaPercent).toBe(20);
+    expect(row?.continuumPercent).toBe(40);
+    expect(row?.deltaPercent).toBe(5);
   });
 });
 

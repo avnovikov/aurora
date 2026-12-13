@@ -323,10 +323,13 @@ function planWarmup(
   program: StarterProgram,
   memories: Record<string, ExerciseMemory>,
   options: PlanSessionOptions,
+  workExerciseIds: readonly string[],
 ): { warmup: WarmupStep[]; warmupLevel: WarmupLevel } {
   const warmupLevel = pickWarmupLevel(program, memories, options.warmupLevel);
-  const excluded = options.excluded ?? [];
-  const stations = resolveWarmupStations(warmupStationsFor(program, warmupLevel), excluded);
+  const stations = resolveWarmupStations(warmupStationsFor(program, warmupLevel), {
+    excluded: options.excluded ?? [],
+    avoidExerciseIds: workExerciseIds,
+  });
   if (stations.length === 0) {
     throw new Error(`Warm-up for ${program.id} resolved empty after exclusions`);
   }
@@ -363,7 +366,12 @@ export function planSession(
     },
     previous?.exerciseIds ?? null,
   );
-  const { warmup, warmupLevel } = planWarmup(program, memories, options);
+  const { warmup, warmupLevel } = planWarmup(
+    program,
+    memories,
+    options,
+    work.map((item) => item.exerciseId),
+  );
   const cooldown = buildCooldownView(cooldownStationsFor(program));
   return {
     programId: program.id,

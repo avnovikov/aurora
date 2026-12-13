@@ -20,9 +20,7 @@ function blankState(): ViewState {
     holdLeft: 0,
     holdLiveSeconds: 0,
     holdClockStopped: false,
-    stationPaused: false,
-    holdLiveSeconds: 0,
-    holdClockStopped: false,
+    holdPaused: false,
     stationPaused: false,
     sideSwitchLeft: 0,
     workState: null,
@@ -109,5 +107,44 @@ describe("startWorkHold", () => {
     handle.clear();
     vi.advanceTimersByTime(12_000);
     expect(speakExactLine).not.toHaveBeenCalled();
+  });
+
+  it("pause freezes the countdown; restart resets to the full hold", () => {
+    const { root, left } = fakeRoot();
+    const state = blankState();
+    const handle = startWorkHold(root, state, 20);
+    vi.advanceTimersByTime(5000);
+    expect(left.textContent).toBe("15");
+    expect(state.holdLeft).toBe(15);
+
+    handle.pause();
+    expect(handle.isPaused()).toBe(true);
+    expect(state.holdPaused).toBe(true);
+    vi.advanceTimersByTime(5000);
+    expect(left.textContent).toBe("15");
+    expect(speakExactLine).not.toHaveBeenCalled();
+
+    handle.restart();
+    expect(handle.isPaused()).toBe(false);
+    expect(state.holdPaused).toBe(false);
+    expect(left.textContent).toBe("20");
+    expect(state.holdLeft).toBe(20);
+    expect(handle.elapsedSeconds()).toBe(0);
+
+    vi.advanceTimersByTime(3000);
+    expect(left.textContent).toBe("17");
+  });
+
+  it("pause and restart do nothing after stop", () => {
+    const { root, left } = fakeRoot();
+    const state = blankState();
+    const handle = startWorkHold(root, state, 30);
+    vi.advanceTimersByTime(10_000);
+    handle.stop();
+    handle.pause();
+    expect(handle.isPaused()).toBe(false);
+    handle.restart();
+    expect(left.textContent).toBe("10");
+    expect(handle.isStopped()).toBe(true);
   });
 });

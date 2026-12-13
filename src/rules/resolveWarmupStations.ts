@@ -14,34 +14,46 @@ import {
   type WarmupStep,
 } from "./warmupPlan";
 
+/** Extra filters when resolving a warm-up template into concrete stations. */
+export interface ResolveWarmupOptions {
+  /** Permanent "Not for me" exclusions. */
+  excluded?: readonly string[];
+  /** Today's work-slot moves: substitute rather than repeat in the warm-up (#385). */
+  avoidExerciseIds?: readonly string[];
+  catalogue?: readonly WarmupStation[];
+}
+
 /**
- * Replace excluded warm-up stations with similar ones (same RAMP phase first,
- * then the work exclusion ladder). Drop a station when nothing fits; keep the
- * warm-up non-empty when the catalogue still has a usable Raise.
+ * Replace excluded / work-overlapping warm-up stations with similar ones (same
+ * RAMP phase first, then the work exclusion ladder). Drop a station when
+ * nothing fits; keep the warm-up non-empty when the catalogue still has a
+ * usable Raise.
  */
 export function resolveWarmupStations(
   stations: readonly WarmupStation[],
-  excluded: readonly string[],
-  catalogue: readonly WarmupStation[] = WARMUP_STATIONS,
+  options: ResolveWarmupOptions = {},
 ): WarmupStation[] {
   if (stations.length === 0) {
     return [];
   }
-  if (excluded.length === 0) {
+  const excluded = options.excluded ?? [];
+  const avoidExerciseIds = options.avoidExerciseIds ?? [];
+  const catalogue = options.catalogue ?? WARMUP_STATIONS;
+  const skipIds = new Set([...excluded, ...avoidExerciseIds]);
+  if (skipIds.size === 0) {
     return [...stations];
   }
 
-  const excludedIds = new Set(excluded);
   const resolved: WarmupStation[] = [];
   for (let index = 0; index < stations.length; index += 1) {
     const slot = stations[index]!;
-    if (!excludedIds.has(slot.exerciseId)) {
+    if (!skipIds.has(slot.exerciseId)) {
       resolved.push(slot);
       continue;
     }
     const replacement = substituteFor(
       slot,
-      blockedExerciseIds(stations, index, resolved, excludedIds),
+      blockedExerciseIds(stations, index, resolved, skipIds),
       excluded,
       catalogue,
     );
@@ -50,7 +62,7 @@ export function resolveWarmupStations(
     }
   }
 
-  return ensureNonEmpty(resolved, excludedIds, catalogue);
+  return ensureNonEmpty(resolved, skipIds, catalogue);
 }
 
 /**
@@ -129,9 +141,9 @@ function blockedExerciseIds(
   stations: readonly WarmupStation[],
   index: number,
   resolved: readonly WarmupStation[],
-  excludedIds: ReadonlySet<string>,
+  skipIds: ReadonlySet<string>,
 ): ReadonlySet<string> {
-  const blocked = new Set(excludedIds);
+  const blocked = new Set(skipIds);
   for (const station of resolved) {
     blocked.add(station.exerciseId);
   }
@@ -232,18 +244,18 @@ function stationFromExercise(exercise: SeedExercise, slot: WarmupStation): Warmu
 
 function ensureNonEmpty(
   resolved: WarmupStation[],
-  excludedIds: ReadonlySet<string>,
+  skipIds: ReadonlySet<string>,
   catalogue: readonly WarmupStation[],
 ): WarmupStation[] {
   if (resolved.length > 0) {
     return resolved;
   }
   const raise = catalogue.find(
-    (station) => station.phase === "raise" && !excludedIds.has(station.exerciseId),
+    (station) => station.phase === "raise" && !skipIds.has(station.exerciseId),
   );
   if (raise) {
     return [raise];
   }
-  const any = catalogue.find((station) => !excludedIds.has(station.exerciseId));
+  const any = catalogue.find((station) => !skipIds.has(station.exerciseId));
   return any ? [any] : [];
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SESSION_TEMPLATES, templateToStarter } from "../../src/data/seed";
 import type { ExerciseMemory } from "../../src/domain/types";
 import { planSession } from "../../src/rules/planSession";
+import { warmupStepExerciseId } from "../../src/rules/warmupPlan";
 
 const readiness = { painJoints: [], sleepQuality: "fair" } as const;
 
@@ -23,22 +24,38 @@ describe("planSession warm-up level", () => {
     ...new Set(session.warmup.map((step) => step.stationId)),
   ];
 
+  /** Warm-up must not repeat today's work; template stations that are free stay. */
+  function expectWarmupRespectsWork(
+    session: ReturnType<typeof planSession>,
+    templateIds: readonly string[],
+  ): void {
+    const workIds = new Set(session.work.map((item) => item.exerciseId));
+    expect(
+      session.warmup.every((step) => !workIds.has(warmupStepExerciseId(step))),
+    ).toBe(true);
+    const keptFromTemplate = templateIds.filter((id) => !workIds.has(id));
+    expect(ids(session).filter((id) => keptFromTemplate.includes(id))).toEqual(
+      keptFromTemplate,
+    );
+  }
+
   it("plans the beginner warm-up when the target family tier is unknown", () => {
     const session = planSession(readiness, legs, {});
     expect(session.warmupLevel).toBe("beginner");
-    expect(ids(session)).toEqual(legs.warmupByLevel.beginner);
+    // Legs work includes bodyweight_squat, which the beginner list also uses (#385).
+    expectWarmupRespectsWork(session, legs.warmupByLevel.beginner);
   });
 
   it("picks the level from the athlete's tier in the target family", () => {
     const memories = { bulgarian_split: memory("bulgarian_split", { declaredTier: "elite" }) };
     const session = planSession(readiness, legs, memories);
     expect(session.warmupLevel).toBe("advanced");
-    expect(ids(session)).toEqual(legs.warmupByLevel.advanced);
+    expectWarmupRespectsWork(session, legs.warmupByLevel.advanced);
   });
 
   it("lets the caller override the level", () => {
     const session = planSession(readiness, legs, {}, { warmupLevel: "intermediate" });
-    expect(ids(session)).toEqual(legs.warmupByLevel.intermediate);
+    expectWarmupRespectsWork(session, legs.warmupByLevel.intermediate);
   });
 
   it("swaps excluded Raise stations for a similar Raise", () => {

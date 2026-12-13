@@ -64,6 +64,7 @@ function bareState(): ViewState {
     holdLeft: 0,
     holdLiveSeconds: 0,
     holdClockStopped: false,
+    holdPaused: false,
     stationPaused: false,
     sideSwitchLeft: 0,
     pulse: { ...INITIAL_PULSE },

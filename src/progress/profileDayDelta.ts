@@ -54,14 +54,60 @@ export function previousTrainingDayKey(
 ): string | undefined {
   const dayKeyOf = input.dayKeyOf ?? localDayKey;
   const wanted = new Set(input.exerciseIds);
+  return maxLoggedDayKey(input.history, dayKeyOf, (set, key) => {
+    return wanted.has(set.exerciseId) && key < input.beforeDayKey;
+  });
+}
+
+export interface LatestTrainingDayInput {
+  history: readonly HistoryEntry[];
+  /** Inclusive upper bound (usually today's day key). */
+  onOrBeforeDayKey: string;
+  dayKeyOf?: DayKeyFn;
+}
+
+/**
+ * Most recent calendar day on or before `onOrBeforeDayKey` with any logged set.
+ */
+export function latestTrainingDayKey(
+  input: LatestTrainingDayInput,
+): string | undefined {
+  const dayKeyOf = input.dayKeyOf ?? localDayKey;
+  return maxLoggedDayKey(input.history, dayKeyOf, (_set, key) => {
+    return key <= input.onOrBeforeDayKey;
+  });
+}
+
+/** True when History has a set on `dayKey` for an exercise of this pattern. */
+export function patternTrainedOnDay(input: {
+  history: readonly HistoryEntry[];
+  pattern: Pattern;
+  dayKey: string;
+  graph: Readonly<Record<string, Exercise>>;
+  dayKeyOf?: DayKeyFn;
+}): boolean {
+  assertDayKey(input.dayKey);
+  const dayKeyOf = input.dayKeyOf ?? localDayKey;
+  return someHistorySet(input.history, (set) => {
+    if (dayKeyOf(new Date(set.loggedAt)) !== input.dayKey) {
+      return false;
+    }
+    return input.graph[set.exerciseId]?.pattern === input.pattern;
+  });
+}
+
+type HistorySet = { exerciseId: string; loggedAt: string; completedReps: number };
+
+function maxLoggedDayKey(
+  history: readonly HistoryEntry[],
+  dayKeyOf: DayKeyFn,
+  include: (set: HistorySet, dayKey: string) => boolean,
+): string | undefined {
   let best: string | undefined;
-  for (const entry of input.history) {
+  for (const entry of history) {
     for (const set of entry.sets ?? []) {
-      if (!wanted.has(set.exerciseId)) {
-        continue;
-      }
       const key = dayKeyOf(new Date(set.loggedAt));
-      if (key >= input.beforeDayKey) {
+      if (!include(set, key)) {
         continue;
       }
       if (!best || key > best) {
@@ -70,6 +116,20 @@ export function previousTrainingDayKey(
     }
   }
   return best;
+}
+
+function someHistorySet(
+  history: readonly HistoryEntry[],
+  match: (set: HistorySet) => boolean,
+): boolean {
+  for (const entry of history) {
+    for (const set of entry.sets ?? []) {
+      if (match(set)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 export interface MemoriesAsOfDayInput {
@@ -164,8 +224,8 @@ export interface ProfileDayDeltasInput
 }
 
 /**
- * Per-pattern withinPercent change since the previous training day.
- * Omits patterns with no prior day or a zero delta.
+ * Per-pattern continuumPercent change since the previous training day (#389).
+ * Only patterns trained on the latest training day; omits zero / missing baselines.
  */
 export function profileDayDeltas(
   input: ProfileDayDeltasInput,
@@ -173,11 +233,19 @@ export function profileDayDeltas(
   const dayKeyOf = input.dayKeyOf ?? localDayKey;
   const endOfDay = input.endOfDay ?? endOfLocalDay;
   const todayKey = dayKeyOf(input.now ?? new Date());
-  const deltas: Partial<Record<Pattern, number>> = {};
+  const latestDay = latestTrainingDayKey({
+    history: input.history,
+    onOrBeforeDayKey: todayKey,
+    dayKeyOf,
+  });
+  if (!latestDay) {
+    return {};
+  }
 
-  const day = { todayKey, dayKeyOf, endOfDay };
+  const deltas: Partial<Record<Pattern, number>> = {};
+  const day = { latestDay, dayKeyOf, endOfDay };
   for (const row of input.currentRows) {
-    const delta = nonZeroDayDelta(row, input, day);
+    const delta = nonZeroContinuumDelta(row, input, day);
     if (delta !== undefined) {
       deltas[row.pattern] = delta;
     }
@@ -185,25 +253,53 @@ export function profileDayDeltas(
   return deltas;
 }
 
-function nonZeroDayDelta(
+function nonZeroContinuumDelta(
   row: PatternProfileRow,
   input: ProfileDayDeltasInput,
   day: {
-    todayKey: string;
+    latestDay: string;
     dayKeyOf: DayKeyFn;
     endOfDay: (dayKey: string) => Date;
   },
 ): number | undefined {
+  if (
+    !patternTrainedOnDay({
+      history: input.history,
+      pattern: row.pattern,
+      dayKey: day.latestDay,
+      graph: input.graph,
+      dayKeyOf: day.dayKeyOf,
+    })
+  ) {
+    return undefined;
+  }
   const priorDay = previousTrainingDayKey({
     history: input.history,
     exerciseIds: row.exerciseIds,
-    beforeDayKey: day.todayKey,
+    beforeDayKey: day.latestDay,
     dayKeyOf: day.dayKeyOf,
   });
   if (!priorDay) {
     return undefined;
   }
-  const prior = buildLevelProfile({
+  const prior = priorPatternRow(row.pattern, priorDay, input, day);
+  if (!prior) {
+    return undefined;
+  }
+  const delta = row.continuumPercent - prior.continuumPercent;
+  return delta === 0 ? undefined : delta;
+}
+
+function priorPatternRow(
+  pattern: Pattern,
+  priorDay: string,
+  input: ProfileDayDeltasInput,
+  day: {
+    dayKeyOf: DayKeyFn;
+    endOfDay: (dayKey: string) => Date;
+  },
+): PatternProfileRow | undefined {
+  return buildLevelProfile({
     graph: input.graph,
     memories: memoriesAsOfDay({
       history: input.history,
@@ -213,12 +309,7 @@ function nonZeroDayDelta(
     }),
     now: day.endOfDay(priorDay),
     index: input.index,
-  }).rows.find((candidate) => candidate.pattern === row.pattern);
-  if (!prior) {
-    return undefined;
-  }
-  const delta = row.withinPercent - prior.withinPercent;
-  return delta === 0 ? undefined : delta;
+  }).rows.find((candidate) => candidate.pattern === pattern);
 }
 
 /** Attach non-zero day deltas onto profile rows. */
