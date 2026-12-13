@@ -14,7 +14,7 @@ import {
   type PatternProfileRow,
 } from "../progress/levelProfile";
 import { isPattern, patternLabel } from "../progress/patternLabels";
-import { withProfileDayDeltas } from "../progress/profileDayDelta";
+import { localDayKey, withProfileDayDeltas } from "../progress/profileDayDelta";
 import {
   buildWeakLinkBoard,
   type WeakLinkCard,
@@ -36,9 +36,10 @@ export function renderProgressView(
   const graph = EXERCISE_GRAPH;
   const templates = listResolvedTemplates();
   const planLevel = loadPlanLevel();
+  const profileInput = { graph, memories, history, dayKeyOf: localDayKey };
   const profileRows = withProfileDayDeltas(
-    buildLevelProfile({ graph, memories }).rows,
-    { graph, memories, history },
+    buildLevelProfile(profileInput).rows,
+    profileInput,
   );
   const weak = buildWeakLinkBoard({ graph, memories, planLevel });
   const readiness = buildCurrentReadiness({ templates, graph, memories });
