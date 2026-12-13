@@ -28,18 +28,17 @@ export interface ResolveWarmupOptions {
  * RAMP phase first, then the work exclusion ladder). Drop a station when
  * nothing fits; keep the warm-up non-empty when the catalogue still has a
  * usable Raise.
- *
- * Second argument may be an excluded-id list (legacy) or {@link ResolveWarmupOptions}.
  */
 export function resolveWarmupStations(
   stations: readonly WarmupStation[],
-  excludedOrOptions: readonly string[] | ResolveWarmupOptions = [],
+  options: ResolveWarmupOptions = {},
 ): WarmupStation[] {
   if (stations.length === 0) {
     return [];
   }
-  const { excluded, avoidExerciseIds, catalogue } =
-    normalizeResolveWarmupOptions(excludedOrOptions);
+  const excluded = options.excluded ?? [];
+  const avoidExerciseIds = options.avoidExerciseIds ?? [];
+  const catalogue = options.catalogue ?? WARMUP_STATIONS;
   const skipIds = new Set([...excluded, ...avoidExerciseIds]);
   if (skipIds.size === 0) {
     return [...stations];
@@ -64,27 +63,6 @@ export function resolveWarmupStations(
   }
 
   return ensureNonEmpty(resolved, skipIds, catalogue);
-}
-
-function normalizeResolveWarmupOptions(
-  excludedOrOptions: readonly string[] | ResolveWarmupOptions,
-): {
-  excluded: readonly string[];
-  avoidExerciseIds: readonly string[];
-  catalogue: readonly WarmupStation[];
-} {
-  if (Array.isArray(excludedOrOptions)) {
-    return {
-      excluded: excludedOrOptions,
-      avoidExerciseIds: [],
-      catalogue: WARMUP_STATIONS,
-    };
-  }
-  return {
-    excluded: excludedOrOptions.excluded ?? [],
-    avoidExerciseIds: excludedOrOptions.avoidExerciseIds ?? [],
-    catalogue: excludedOrOptions.catalogue ?? WARMUP_STATIONS,
-  };
 }
 
 /**
