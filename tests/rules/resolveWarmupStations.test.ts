@@ -36,7 +36,7 @@ function exerciseIds(stations: readonly WarmupStation[]): string[] {
 describe("resolveWarmupStations", () => {
   it("leaves the sequence alone when nothing is excluded", () => {
     const input = [station("pulse_raiser_march"), station("ntc_jumping_jacks"), station("ankle_rocks")];
-    expect(exerciseIds(resolveWarmupStations(input, []))).toEqual([
+    expect(exerciseIds(resolveWarmupStations(input))).toEqual([
       "pulse_raiser_march",
       "ntc_jumping_jacks",
       "ankle_rocks",
@@ -45,7 +45,9 @@ describe("resolveWarmupStations", () => {
 
   it("swaps an excluded Raise for another Raise not already in the list", () => {
     const input = [station("pulse_raiser_march"), station("ankle_rocks")];
-    const resolved = resolveWarmupStations(input, ["pulse_raiser_march"]);
+    const resolved = resolveWarmupStations(input, {
+      excluded: ["pulse_raiser_march"],
+    });
     expect(exerciseIds(resolved)).toEqual(["ntc_jumping_jacks", "ankle_rocks"]);
     expect(resolved[0]!.holdSeconds).toBe(input[0]!.holdSeconds);
     expect(resolved[0]!.phase).toBe("raise");
@@ -53,17 +55,19 @@ describe("resolveWarmupStations", () => {
 
   it("falls back to toy soldiers when the other Raise is already claimed", () => {
     const input = [station("pulse_raiser_march"), station("ankle_rocks")];
-    const resolved = resolveWarmupStations(input, ["pulse_raiser_march", "ntc_jumping_jacks"]);
+    const resolved = resolveWarmupStations(input, {
+      excluded: ["pulse_raiser_march", "ntc_jumping_jacks"],
+    });
     expect(exerciseIds(resolved)).toEqual(["ntc_toy_soldiers", "ankle_rocks"]);
   });
 
   it("does not steal a Raise that still appears later in the template", () => {
     const input = [station("pulse_raiser_march"), station("ntc_jumping_jacks"), station("ankle_rocks")];
-    expect(exerciseIds(resolveWarmupStations(input, ["pulse_raiser_march"]))).toEqual([
-      "ntc_toy_soldiers",
-      "ntc_jumping_jacks",
-      "ankle_rocks",
-    ]);
+    expect(
+      exerciseIds(
+        resolveWarmupStations(input, { excluded: ["pulse_raiser_march"] }),
+      ),
+    ).toEqual(["ntc_toy_soldiers", "ntc_jumping_jacks", "ankle_rocks"]);
   });
 
   it("never leaves an excluded exercise in the list and stays non-empty when a Raise remains", () => {
@@ -73,9 +77,24 @@ describe("resolveWarmupStations", () => {
       station("ankle_rocks"),
     ];
     const excluded = ["pulse_raiser_march", "ntc_jumping_jacks", "ankle_rocks"];
-    const resolved = resolveWarmupStations(input, excluded);
+    const resolved = resolveWarmupStations(input, { excluded });
     expect(resolved.length).toBeGreaterThan(0);
     expect(resolved.every((station) => !excluded.includes(station.exerciseId))).toBe(true);
+  });
+
+  it("substitutes a station already used in today's work slots (#385)", () => {
+    const input = [
+      station("pulse_raiser_march"),
+      station("wger_578", "activate"),
+      station("ntc_prone_ytw", "activate"),
+    ];
+    const resolved = resolveWarmupStations(input, {
+      avoidExerciseIds: ["wger_578"],
+    });
+    const ids = exerciseIds(resolved);
+    expect(ids).not.toContain("wger_578");
+    expect(ids[0]).toBe("pulse_raiser_march");
+    expect(resolved.some((step) => step.phase === "activate")).toBe(true);
   });
 });
 
