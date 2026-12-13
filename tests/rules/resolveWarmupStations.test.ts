@@ -84,11 +84,13 @@ describe("resolveWarmupStations", () => {
       station("wger_578", "activate"),
       station("ntc_prone_ytw", "activate"),
     ];
-    const resolved = resolveWarmupStations(input, [], undefined, ["wger_578"]);
+    const resolved = resolveWarmupStations(input, {
+      avoidExerciseIds: ["wger_578"],
+    });
     const ids = exerciseIds(resolved);
     expect(ids).not.toContain("wger_578");
     expect(ids[0]).toBe("pulse_raiser_march");
-    expect(resolved.some((s) => s.phase === "activate")).toBe(true);
+    expect(resolved.some((step) => step.phase === "activate")).toBe(true);
   });
 });
 

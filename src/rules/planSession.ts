@@ -326,13 +326,10 @@ function planWarmup(
   workExerciseIds: readonly string[],
 ): { warmup: WarmupStep[]; warmupLevel: WarmupLevel } {
   const warmupLevel = pickWarmupLevel(program, memories, options.warmupLevel);
-  const excluded = options.excluded ?? [];
-  const stations = resolveWarmupStations(
-    warmupStationsFor(program, warmupLevel),
-    excluded,
-    undefined,
-    workExerciseIds,
-  );
+  const stations = resolveWarmupStations(warmupStationsFor(program, warmupLevel), {
+    excluded: options.excluded ?? [],
+    avoidExerciseIds: workExerciseIds,
+  });
   if (stations.length === 0) {
     throw new Error(`Warm-up for ${program.id} resolved empty after exclusions`);
   }

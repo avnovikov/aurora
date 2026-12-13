@@ -14,23 +14,32 @@ import {
   type WarmupStep,
 } from "./warmupPlan";
 
+/** Extra filters when resolving a warm-up template into concrete stations. */
+export interface ResolveWarmupOptions {
+  /** Permanent "Not for me" exclusions. */
+  excluded?: readonly string[];
+  /** Today's work-slot moves: substitute rather than repeat in the warm-up (#385). */
+  avoidExerciseIds?: readonly string[];
+  catalogue?: readonly WarmupStation[];
+}
+
 /**
- * Replace excluded warm-up stations with similar ones (same RAMP phase first,
- * then the work exclusion ladder). Drop a station when nothing fits; keep the
- * warm-up non-empty when the catalogue still has a usable Raise.
+ * Replace excluded / work-overlapping warm-up stations with similar ones (same
+ * RAMP phase first, then the work exclusion ladder). Drop a station when
+ * nothing fits; keep the warm-up non-empty when the catalogue still has a
+ * usable Raise.
  *
- * `avoidExerciseIds` are today's work-slot moves: substitute rather than repeat
- * them in the warm-up (#385).
+ * Second argument may be an excluded-id list (legacy) or {@link ResolveWarmupOptions}.
  */
 export function resolveWarmupStations(
   stations: readonly WarmupStation[],
-  excluded: readonly string[],
-  catalogue: readonly WarmupStation[] = WARMUP_STATIONS,
-  avoidExerciseIds: readonly string[] = [],
+  excludedOrOptions: readonly string[] | ResolveWarmupOptions = [],
 ): WarmupStation[] {
   if (stations.length === 0) {
     return [];
   }
+  const { excluded, avoidExerciseIds, catalogue } =
+    normalizeResolveWarmupOptions(excludedOrOptions);
   const skipIds = new Set([...excluded, ...avoidExerciseIds]);
   if (skipIds.size === 0) {
     return [...stations];
@@ -55,6 +64,27 @@ export function resolveWarmupStations(
   }
 
   return ensureNonEmpty(resolved, skipIds, catalogue);
+}
+
+function normalizeResolveWarmupOptions(
+  excludedOrOptions: readonly string[] | ResolveWarmupOptions,
+): {
+  excluded: readonly string[];
+  avoidExerciseIds: readonly string[];
+  catalogue: readonly WarmupStation[];
+} {
+  if (Array.isArray(excludedOrOptions)) {
+    return {
+      excluded: excludedOrOptions,
+      avoidExerciseIds: [],
+      catalogue: WARMUP_STATIONS,
+    };
+  }
+  return {
+    excluded: excludedOrOptions.excluded ?? [],
+    avoidExerciseIds: excludedOrOptions.avoidExerciseIds ?? [],
+    catalogue: excludedOrOptions.catalogue ?? WARMUP_STATIONS,
+  };
 }
 
 /**
@@ -133,9 +163,9 @@ function blockedExerciseIds(
   stations: readonly WarmupStation[],
   index: number,
   resolved: readonly WarmupStation[],
-  excludedIds: ReadonlySet<string>,
+  skipIds: ReadonlySet<string>,
 ): ReadonlySet<string> {
-  const blocked = new Set(excludedIds);
+  const blocked = new Set(skipIds);
   for (const station of resolved) {
     blocked.add(station.exerciseId);
   }
@@ -236,18 +266,18 @@ function stationFromExercise(exercise: SeedExercise, slot: WarmupStation): Warmu
 
 function ensureNonEmpty(
   resolved: WarmupStation[],
-  excludedIds: ReadonlySet<string>,
+  skipIds: ReadonlySet<string>,
   catalogue: readonly WarmupStation[],
 ): WarmupStation[] {
   if (resolved.length > 0) {
     return resolved;
   }
   const raise = catalogue.find(
-    (station) => station.phase === "raise" && !excludedIds.has(station.exerciseId),
+    (station) => station.phase === "raise" && !skipIds.has(station.exerciseId),
   );
   if (raise) {
     return [raise];
   }
-  const any = catalogue.find((station) => !excludedIds.has(station.exerciseId));
+  const any = catalogue.find((station) => !skipIds.has(station.exerciseId));
   return any ? [any] : [];
 }
