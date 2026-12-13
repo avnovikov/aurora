@@ -69,6 +69,8 @@ export interface SessionControlHandlers {
   onWorkSetEnding: (exerciseId: string) => void;
   /** Work hold: freeze the live clock and paste elapsed into the log stepper. */
   onHoldStop: () => void;
+  /** Work hold: Pause ↔ Restart (reset to full hold). */
+  onHoldPauseToggle: () => void;
   /** Warm-up / cool-down: toggle Pause ↔ Unpause on the station timer. */
   onStationPauseToggle: () => void;
   /** A rep set ran past two minutes — nudge mid-way through the next set. */
@@ -97,6 +99,7 @@ export function wireSessionControls(
     "[data-fail-set]": () => failSet(planned, state, handlers),
     "[data-skip]": () => completeSet(planned, state, "skipped", handlers),
     "[data-hold-stop]": () => handlers.onHoldStop(),
+    "[data-hold-pause]": () => handlers.onHoldPauseToggle(),
     "[data-station-pause]": () => handlers.onStationPauseToggle(),
     "[data-reps-minus]": () => adjustNextReps(state, -1, handlers),
     "[data-reps-plus]": () => adjustNextReps(state, 1, handlers),

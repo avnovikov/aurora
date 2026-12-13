@@ -7,16 +7,22 @@ export interface WorkHoldTimerHandle {
   clear: () => void;
   /** Freeze the clock; returns elapsed seconds held (≥ 1). */
   stop: () => number;
+  /** Freeze countdown and cues until restart. */
+  pause: () => void;
+  /** Reset to the full prescribed hold and run again. */
+  restart: () => void;
   /** Hero value: remaining while counting down, total elapsed after 0 / when stopped. */
   displaySeconds: () => number;
-  /** Seconds held since start. */
+  /** Seconds held since start (or since last restart). */
   elapsedSeconds: () => number;
   isStopped: () => boolean;
+  isPaused: () => boolean;
 }
 
 /**
  * Work-hold countdown: halfway / 5–1 / hold_done at 0, then count up.
  * Does not auto-complete the set — athlete Stop / Log / Failed.
+ * Pause freezes; Restart resets to the full hold (#383).
  */
 export function startWorkHold(
   root: HTMLElement,
@@ -36,6 +42,7 @@ export function startWorkHold(
   const spoken = new Set<number>();
   let elapsed = 0;
   let stopped = false;
+  let paused = false;
   let finished = false;
 
   const displaySeconds = (): number =>
@@ -46,6 +53,7 @@ export function startWorkHold(
     const remaining = Math.max(0, holdSeconds - elapsed);
     state.holdLeft = remaining;
     state.holdLiveSeconds = display;
+    state.holdPaused = paused;
     paintHoldCountdown(root, "[data-work-hold-left]", display);
   };
 
@@ -60,7 +68,7 @@ export function startWorkHold(
   };
 
   const timerId = window.setInterval(() => {
-    if (stopped) {
+    if (stopped || paused) {
       return;
     }
     elapsed += 1;
@@ -74,6 +82,8 @@ export function startWorkHold(
   return {
     clear: () => {
       stopClock();
+      paused = false;
+      state.holdPaused = false;
       state.holdLeft = 0;
     },
     stop: () => {
@@ -81,6 +91,8 @@ export function startWorkHold(
         return Math.max(1, elapsed);
       }
       stopped = true;
+      paused = false;
+      state.holdPaused = false;
       stopClock();
       const held = Math.max(1, elapsed);
       elapsed = held;
@@ -89,8 +101,25 @@ export function startWorkHold(
       paintHoldCountdown(root, "[data-work-hold-left]", held);
       return held;
     },
+    pause: () => {
+      if (stopped || finished || paused) {
+        return;
+      }
+      paused = true;
+      state.holdPaused = true;
+    },
+    restart: () => {
+      if (stopped || finished) {
+        return;
+      }
+      elapsed = 0;
+      paused = false;
+      spoken.clear();
+      sync();
+    },
     displaySeconds,
     elapsedSeconds: () => elapsed,
     isStopped: () => stopped,
+    isPaused: () => paused,
   };
 }

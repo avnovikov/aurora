@@ -75,18 +75,26 @@ export function shellHtml(
 const TOOLBAR_EASIER_REASON_ID = "work-no-easier";
 const STICKY_EASIER_REASON_ID = "work-bar-no-easier";
 
+type HoldBarOptions = {
+  holdStop: boolean;
+  holdStopped: boolean;
+  holdPaused: boolean;
+};
+
 /** Log set and its alternatives: pinned in the bottom bar so they are always in thumb reach. */
 function workActionsHtml(
   adjust: WorkAdjustUi | null,
   move: string,
-  options: { holdStop: boolean; holdStopped: boolean } = {
+  options: HoldBarOptions = {
     holdStop: false,
     holdStopped: false,
+    holdPaused: false,
   },
 ): string {
   const easier = easierAdjustHtml(adjust?.easierAvailable ?? false, move, STICKY_EASIER_REASON_ID);
   return `
         <div class="work-actions">
+          ${holdPauseRestartButtonHtml(options)}
           ${holdStopButtonHtml(options)}
           <button type="button" class="cta" data-log-set>Log set</button>
           ${easier}
@@ -95,7 +103,16 @@ function workActionsHtml(
         </div>`;
 }
 
-function holdStopButtonHtml(options: { holdStop: boolean; holdStopped: boolean }): string {
+/** Pause ↔ Restart beside Stop on a live work hold (#383). */
+function holdPauseRestartButtonHtml(options: HoldBarOptions): string {
+  if (!options.holdStop || options.holdStopped) {
+    return "";
+  }
+  const label = options.holdPaused ? "Restart" : "Pause";
+  return `<button type="button" class="btn-quiet" data-hold-pause>${label}</button>`;
+}
+
+function holdStopButtonHtml(options: HoldBarOptions): string {
   if (!options.holdStop) {
     return "";
   }
@@ -303,6 +320,7 @@ function stageSurfaceHtml(
     barActions: workActionsHtml(adjust, move, {
       holdStop: timedHold,
       holdStopped: timedHold && state.holdClockStopped,
+      holdPaused: timedHold && state.holdPaused,
     }),
     workToolbar: true,
   };

@@ -39,6 +39,8 @@ export interface ViewState {
   holdLiveSeconds: number;
   /** Work hold: true after Stop freezes the live clock. */
   holdClockStopped: boolean;
+  /** Work hold: athlete paused the countdown (Restart resets). */
+  holdPaused: boolean;
   /** Seconds left in a mid-hold "change side" pause. */
   sideSwitchLeft: number;
   /** Warm-up / cool-down station: athlete paused the countdown. */
