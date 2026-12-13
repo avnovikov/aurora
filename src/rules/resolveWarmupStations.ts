@@ -18,30 +18,34 @@ import {
  * Replace excluded warm-up stations with similar ones (same RAMP phase first,
  * then the work exclusion ladder). Drop a station when nothing fits; keep the
  * warm-up non-empty when the catalogue still has a usable Raise.
+ *
+ * `avoidExerciseIds` are today's work-slot moves: substitute rather than repeat
+ * them in the warm-up (#385).
  */
 export function resolveWarmupStations(
   stations: readonly WarmupStation[],
   excluded: readonly string[],
   catalogue: readonly WarmupStation[] = WARMUP_STATIONS,
+  avoidExerciseIds: readonly string[] = [],
 ): WarmupStation[] {
   if (stations.length === 0) {
     return [];
   }
-  if (excluded.length === 0) {
+  const skipIds = new Set([...excluded, ...avoidExerciseIds]);
+  if (skipIds.size === 0) {
     return [...stations];
   }
 
-  const excludedIds = new Set(excluded);
   const resolved: WarmupStation[] = [];
   for (let index = 0; index < stations.length; index += 1) {
     const slot = stations[index]!;
-    if (!excludedIds.has(slot.exerciseId)) {
+    if (!skipIds.has(slot.exerciseId)) {
       resolved.push(slot);
       continue;
     }
     const replacement = substituteFor(
       slot,
-      blockedExerciseIds(stations, index, resolved, excludedIds),
+      blockedExerciseIds(stations, index, resolved, skipIds),
       excluded,
       catalogue,
     );
@@ -50,7 +54,7 @@ export function resolveWarmupStations(
     }
   }
 
-  return ensureNonEmpty(resolved, excludedIds, catalogue);
+  return ensureNonEmpty(resolved, skipIds, catalogue);
 }
 
 /**

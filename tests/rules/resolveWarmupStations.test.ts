@@ -77,6 +77,19 @@ describe("resolveWarmupStations", () => {
     expect(resolved.length).toBeGreaterThan(0);
     expect(resolved.every((station) => !excluded.includes(station.exerciseId))).toBe(true);
   });
+
+  it("substitutes a station already used in today's work slots (#385)", () => {
+    const input = [
+      station("pulse_raiser_march"),
+      station("wger_578", "activate"),
+      station("ntc_prone_ytw", "activate"),
+    ];
+    const resolved = resolveWarmupStations(input, [], undefined, ["wger_578"]);
+    const ids = exerciseIds(resolved);
+    expect(ids).not.toContain("wger_578");
+    expect(ids[0]).toBe("pulse_raiser_march");
+    expect(resolved.some((s) => s.phase === "activate")).toBe(true);
+  });
 });
 
 describe("rewriteWarmupStepsAfterExclude", () => {
