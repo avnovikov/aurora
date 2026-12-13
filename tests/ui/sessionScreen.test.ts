@@ -227,6 +227,27 @@ describe("dose as hero", () => {
     expect(html).toContain('class="session-dose-unit" aria-hidden="true">s<');
   });
 
+  it("shows Pause beside Stop on a live work hold, Restart when paused", () => {
+    const planned = planTemplate("tmpl_abs");
+    const index = planned.work.findIndex(isHoldMove);
+    expect(index).toBeGreaterThan(-1);
+    const running = workView(planned, index);
+    const runningHtml = shellHtml(planned, running);
+    expect(runningHtml).toContain("data-hold-pause");
+    expect(runningHtml).toContain(">Pause<");
+    expect(runningHtml).toContain("data-hold-stop");
+    expect(runningHtml.indexOf("data-hold-pause")).toBeLessThan(
+      runningHtml.indexOf("data-hold-stop"),
+    );
+
+    const paused = { ...running, holdPaused: true };
+    expect(shellHtml(planned, paused)).toContain(">Restart<");
+
+    const stopped = { ...running, holdClockStopped: true, holdPaused: false };
+    expect(shellHtml(planned, stopped)).not.toContain("data-hold-pause");
+    expect(shellHtml(planned, stopped)).toContain("data-hold-stop");
+  });
+
   it("keeps the swipe stage, Log set and steppers inside the work hero", () => {
     const planned = planLegs();
     const html = shellHtml(planned, workView(planned));

@@ -67,6 +67,7 @@ function progress(partial: Partial<SessionProgress>): SessionProgress {
     holdLeft: 0,
     holdLiveSeconds: 0,
     holdClockStopped: false,
+    holdPaused: false,
     stationPaused: false,
     sideSwitchLeft: 0,
     ...partial,

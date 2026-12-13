@@ -350,9 +350,11 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       state.holdLeft = seconds;
       state.holdLiveSeconds = seconds;
       state.holdClockStopped = false;
+      state.holdPaused = false;
     } else {
       state.holdLiveSeconds = workHoldHandle.displaySeconds();
       state.holdClockStopped = workHoldHandle.isStopped();
+      state.holdPaused = workHoldHandle.isPaused();
     }
     return true;
   };
@@ -597,6 +599,18 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     onHoldStop: () => {
       stopWorkHoldAndPasteLog();
     },
+    onHoldPauseToggle: () => {
+      if (!workHoldHandle || workHoldHandle.isStopped()) {
+        return;
+      }
+      if (workHoldHandle.isPaused()) {
+        workHoldHandle.restart();
+      } else {
+        workHoldHandle.pause();
+      }
+      state.holdPaused = workHoldHandle.isPaused();
+      paint();
+    },
     onStationPauseToggle: () => {
       if (!warmupHandle) {
         return;
@@ -671,6 +685,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       nextRepsOverride: elapsed,
     };
     state.holdClockStopped = true;
+    state.holdPaused = false;
     state.holdLiveSeconds = elapsed;
     state.holdLeft = 0;
     handlers.onPaint();

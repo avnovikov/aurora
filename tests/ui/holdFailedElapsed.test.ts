@@ -69,6 +69,7 @@ function handlers(): SessionControlHandlers {
     onWorkUndo: vi.fn(),
     onWorkSetEnding: vi.fn(),
     onHoldStop: vi.fn(),
+    onHoldPauseToggle: vi.fn(),
     onStationPauseToggle: vi.fn(),
     onSlowSetArmed: vi.fn(),
     onFinishAll: vi.fn(),
