@@ -14,6 +14,8 @@ export interface PatternProfileRow {
   withinPercent: number;
   /** 0–100 for CSS width of the continuum bar. */
   continuumPercent: number;
+  /** Continuum points vs prior tip training day; set by withProfileDayDeltas. */
+  deltaPercent?: number;
   exerciseIds: string[];
 }
 
