@@ -301,9 +301,21 @@ export function completeSet(
   options: CompleteSetOptions = {},
 ): void {
   const item = currentWork(planned, state);
-  const work = state.workState;
+  let work = state.workState;
   if (!item || !work) {
     return;
+  }
+  if (
+    isHoldEffort(item.exerciseId) &&
+    stopReason === "completed" &&
+    state.holdPaused &&
+    !state.holdClockStopped
+  ) {
+    handlers.onHoldStop();
+    work = state.workState;
+    if (!work) {
+      return;
+    }
   }
   const logValue = prescribedForNextSet(work);
   handlers.onWorkSetEnding(item.exerciseId);
