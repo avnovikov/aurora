@@ -177,7 +177,7 @@ function profileRowHtml(row: PatternProfileRow): string {
   `;
 }
 
-/** `Beginner 58(+2)%` when delta is set; otherwise `Beginner 58%`. */
+/** `Beginner 58(+2)%` when continuum day-delta is set; otherwise `Beginner 58%`. */
 export function formatProfilePercent(
   row: Pick<PatternProfileRow, "tierLabel" | "withinPercent" | "deltaPercent">,
 ): string {

@@ -1,26 +1,26 @@
 # Design: Progress level profile — +/- since last training day
 
-**Status:** approved for implementation (2026-12-12)  
-**Issue:** #377  
+**Status:** amended 2026-12-13 (#389)  
+**Issue:** #377 (shipped), #389 (continuum + latest-day only)  
 **Related:** `2026-11-17-progress-profile-history-design.md`, `2026-11-30-progress-profile-decay-design.md`
 
 ## Intent
 
-On Progress → Level profile (“By pattern”), show how far the within-tier percent moved since the last day the athlete trained that pattern. The row already shows `Pattern · Tier n%`; extend it to `Pattern · Tier n(+d)%` when a prior training day exists and the percent changed.
+On Progress → Level profile (“By pattern”), show how far the pattern moved on the **full ladder continuum** since the previous day that pattern’s tip voters were trained — but **only for patterns actually trained on the latest training day**. Skip pure historical decay / tip-reshuffle deltas for untouched patterns.
 
-Worked example: after a squat session lifts the pattern from 56% to 58% through Beginner, the row reads `Squat · Beginner 58(+2)%`.
+Worked example: after a squat session lifts continuum from 35% to 40%, the row reads `Squat · Beginner 60(+5)%` (label still shows within-tier %; `(±d)` is continuum points).
 
 ## Decisions
 
 | Topic | Choice |
 |-------|--------|
 | Surface | Level profile rows only (`profileRowHtml`) |
-| Label format | `{pattern} · {tierLabel} {withinPercent}({±delta})%` when delta ≠ 0 and a baseline exists; else keep `{pattern} · {tierLabel} {withinPercent}%` |
-| Zero / missing | Omit `(±d)` when there is no prior training day for that pattern, or when `delta === 0` |
-| Baseline day | Previous **calendar day** (device local timezone) that logged at least one set on an exercise that contributes to that pattern’s profile votes; skip empty days |
-| Metric | Same `withinPercent` as today’s Level profile (`buildLevelProfile` / weighted mean at median tier) |
-| How computed | Replay History: rebuild per-exercise `bestReps` as of end of the baseline day, run the same profile pipeline, `delta = now.withinPercent − prior.withinPercent` |
-| Tier change | If the pattern’s tier label changed since the baseline day, still show `(±d)` against the **current** row’s within-% (no “from Beginner” chrome in v1) |
+| Label format | `{pattern} · {tierLabel} {withinPercent}({±delta})%` when delta ≠ 0; else `{pattern} · {tierLabel} {withinPercent}%` |
+| Zero / missing | Omit `(±d)` when no prior day, delta is 0, or the pattern was **not** trained on the latest training day |
+| Latest day gate | Most recent calendar day (on or before today) with any logged set; pattern counts as trained if any History set that day is an exercise of that pattern |
+| Baseline day | Previous calendar day with a logged set on any of the pattern’s **current tip-voter** ids; skip empty days |
+| Metric | **`continuumPercent`** (full novice→elite ladder), not within-tier % — so a tier drop reads negative |
+| How computed | Replay History through end of baseline day → `buildLevelProfile`; `delta = now.continuumPercent − prior.continuumPercent` |
 | Continuum bar | Unchanged — current percent only |
 | Persistence | None — History is the source of truth |
 
