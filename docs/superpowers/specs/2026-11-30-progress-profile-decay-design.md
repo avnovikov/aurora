@@ -1,7 +1,7 @@
 # Design: Progress level profile — ladder tip, cousins, Body decay
 
-**Status:** approved for implementation (2026-11-30)  
-**Issue:** #333
+**Status:** amended 2026-12-13 (#393 — weighted-mean continuum)  
+**Issue:** #333 (tips + decay), #393 (aggregate)
 
 ## Intent
 
@@ -26,7 +26,7 @@ Reuse `sessionAgeWeight` / `OVERALL_*` from `src/body/aggregate.ts` — one λ s
 | Cousins | Never both twins. Prefer the ladder tip. If the tip is absent, the **weighted cousin** of the current (highest trained) rung may stand in |
 | Evidence time | Weight by age of `lastSessionAt` (else no vote / weight 0 if missing) |
 | Tier of a vote | `effectiveSkillTier` (PB + logged / cousin sync); within-tier % from `withinTierProgress` when `bestReps` exist |
-| Aggregate | **Weighted median** of vote tiers (by Body weight); within-% = weighted mean among votes at that median tier |
+| Aggregate | **Body-weighted mean continuum** across all tip votes; tier / within-% derived from that average (#393). Damps one soft tip so it cannot snap the pattern. |
 | Drop floor | Ignore votes with weight &lt; `0.05` (near-zero after long idle) |
 | Patterns without family | Moves not on a ladder still vote (one vote each), after cousin collapse |
 
@@ -36,7 +36,7 @@ Reuse `sessionAgeWeight` / `OVERALL_*` from `src/body/aggregate.ts` — one λ s
 2. **Recency gate:** keep only Body-fresh votes (`lastSessionAt` present and weight ≥ 0.05). Applied *before* tip pick so a stale higher rung does not erase a fresher lower tip.
 3. **Cousin collapse:** for each `weightedId` pair, keep the unweighted when both are fresh; otherwise the weighted stand-in.
 4. **Ladder tip:** group remaining by `familyId`; keep only max `rank`; drop lower ranks in that family. Off-ladder moves still vote.
-5. Pattern row from surviving votes: weighted median tier + weight-aware continuum.
+5. Pattern row from surviving votes: Body-weighted mean continuum; tier / within-% from that average (#393).
 
 ## Modules
 

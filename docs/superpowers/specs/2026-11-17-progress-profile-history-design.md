@@ -63,8 +63,8 @@ Given standards for an exercise and `bestReps`:
 ### Pattern aggregation
 
 - Consider exercises in the pattern that have training signal (`bestReps` or sessions).
-- Pattern **tier** = median (or majority) of per-exercise tiers; document choice in code as **median by tier index**, ties → lower tier.
-- Pattern **within-tier %** = mean of within-tier % among exercises at that pattern tier (ignore exercises at other tiers for the % number; they still affect median tier).
+- Pattern **continuum** = Body-weighted mean of tip-vote continua (#393; superseded flat / median-tier aggregate from earlier drafts).
+- Pattern **tier** / **within-tier %** = derived from that averaged continuum (`tierProgressFromContinuum`).
 - Bar position on the full line:  
   `(tierIndex + withinPct) / (SKILL_TIERS.length - 1)`  
   so Intermediate @ 48% sits mid-Intermediate band.

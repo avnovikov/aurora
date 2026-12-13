@@ -59,6 +59,32 @@ function continuumPosition(tier: SkillTier, withinFraction: number): number {
   return (tierIndex(tier) + withinFraction) / maxIndex;
 }
 
+/**
+ * Inverse of continuumPosition: map a [0, 1] continuum (e.g. Body-weighted
+ * mean of tip votes) back to a skill-tier label and within-tier percent.
+ */
+export function tierProgressFromContinuum(continuum: number): {
+  tier: SkillTier;
+  withinPercent: number;
+} {
+  if (!Number.isFinite(continuum) || continuum < 0 || continuum > 1) {
+    throw new Error(`continuum must be in [0, 1]; got ${continuum}`);
+  }
+
+  const maxIndex = SKILL_TIERS.length - 1;
+  const position = continuum * maxIndex;
+  if (position >= maxIndex) {
+    return { tier: "elite", withinPercent: 100 };
+  }
+
+  const tierIdx = Math.floor(position);
+  const withinFraction = Math.min(position - tierIdx, 0.999);
+  return {
+    tier: SKILL_TIERS[tierIdx]!,
+    withinPercent: Math.round(withinFraction * 100),
+  };
+}
+
 function progressWithin(
   tier: SkillTier,
   withinFraction: number,

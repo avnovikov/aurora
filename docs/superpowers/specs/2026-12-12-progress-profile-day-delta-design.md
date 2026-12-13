@@ -20,6 +20,7 @@ Worked example: after a squat session lifts continuum from 35% to 40%, the row r
 | Latest day gate | Most recent calendar day (on or before today) with any logged set; pattern counts as trained if any History set that day is an exercise of that pattern |
 | Baseline day | Previous calendar day with a logged set on any of the pattern’s **current tip-voter** ids; skip empty days |
 | Metric | **`continuumPercent`** (full novice→elite ladder), not within-tier % — so a tier drop reads negative |
+| Aggregation | Same as Level profile: Body-weighted mean continuum of tip votes (`buildLevelProfile`, #393) |
 | How computed | Replay History through end of baseline day → `buildLevelProfile`; `delta = now.continuumPercent − prior.continuumPercent` |
 | Continuum bar | Unchanged — current percent only |
 | Persistence | None — History is the source of truth |
@@ -31,7 +32,7 @@ Worked example: after a squat session lifts continuum from 35% to 40%, the row r
 3. From `loadHistory()`, find the latest calendar day **strictly before today** that contains a logged set for any of those exercise ids. If none, leave the label without a delta.
 4. Build a synthetic memory map: for each exercise, `bestReps` = max `completedReps` over History sets with `loggedAt` on or before the end of that baseline day (and other fields needed so votes still form — reuse raise-only PB semantics; `lastSessionAt` capped to that day so Body decay matches “as of then”).
 5. Run `buildLevelProfile` on that synthetic map (same `now` as the live pass, or a fixed “end of baseline day” — prefer **end of baseline day as `now`** so age weights match the historical moment).
-6. `delta = current.withinPercent − priorRow.withinPercent` for the same `pattern`. If the pattern had no prior row (no votes then), omit the delta.
+6. `delta = current.continuumPercent − priorRow.continuumPercent` for the same `pattern`. If the pattern had no prior row (no votes then), omit the delta.
 7. Render the label with `(±delta)` only when `delta !== 0`.
 
 ## Modules

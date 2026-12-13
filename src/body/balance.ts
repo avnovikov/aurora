@@ -618,7 +618,7 @@ function catalogueDifficulty(tier: SkillTier): SkillTier {
   return tier === "novice" ? "beginner" : tier;
 }
 
-/** By pattern median tiers. Missing pattern → DEFAULT_MOVE_DIFFICULTY at the gate. */
+/** By pattern tiers from Level profile. Missing pattern → DEFAULT_MOVE_DIFFICULTY at the gate. */
 function patternDifficultyTargets(
   graph: Readonly<Record<string, SeedExercise>>,
   memories: Readonly<Record<string, ExerciseMemory>>,
