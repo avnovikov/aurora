@@ -37,6 +37,7 @@ import {
   needsWorkState,
   persistPhase,
   ensureSetClockStarted,
+  enterCooldownLeadIn,
   startCooldown,
   syncWorkState,
 } from "./sessionState";
@@ -611,8 +612,12 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     },
     onFinishAll: finishAll,
     onStartCooldown: () => {
-      startCooldown(options.planned, state);
-      seedAndRunStationHold("cooldown");
+      enterCooldownLeadIn(options.planned, state);
+      paint();
+      startRest(() => {
+        startCooldown(options.planned, state);
+        seedAndRunStationHold("cooldown");
+      }, true);
     },
     onSkipCooldown: () => {
       clearWorkTimers();

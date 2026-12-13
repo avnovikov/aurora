@@ -54,6 +54,7 @@ function state(partial: Partial<ViewState>): ViewState {
     warmupIndex: 0,
     workIndex: 0,
     cooldownIndex: 0,
+    cooldownLeadIn: false,
     setIndex: 1,
     log: createEmptyLog(),
     workState: null,

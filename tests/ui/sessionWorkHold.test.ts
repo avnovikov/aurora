@@ -15,6 +15,7 @@ function blankState(): ViewState {
     workIndex: 0,
     setIndex: 1,
     cooldownIndex: 0,
+    cooldownLeadIn: false,
     restLeft: 0,
     holdLeft: 0,
     holdLiveSeconds: 0,
