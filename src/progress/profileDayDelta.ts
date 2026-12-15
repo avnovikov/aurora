@@ -307,6 +307,9 @@ function priorPatternRow(
       dayKeyOf: day.dayKeyOf,
       graph: input.graph,
     }),
+    history: input.history,
+    dayKeyOf: day.dayKeyOf,
+    maturityAsOfDayKey: priorDay,
     now: day.endOfDay(priorDay),
     index: input.index,
   }).rows.find((candidate) => candidate.pattern === pattern);

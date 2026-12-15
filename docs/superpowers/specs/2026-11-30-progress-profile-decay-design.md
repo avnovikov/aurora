@@ -1,7 +1,7 @@
 # Design: Progress level profile — ladder tip, cousins, Body decay
 
-**Status:** approved for implementation (2026-11-30)  
-**Issue:** #333
+**Status:** amended 2026-12-13 (#395 tip maturity)  
+**Issue:** #333 (tips + decay), #395 (mature tip preferred)
 
 ## Intent
 
@@ -22,7 +22,7 @@ Reuse `sessionAgeWeight` / `OVERALL_*` from `src/body/aggregate.ts` — one λ s
 
 | Topic | Choice |
 |-------|--------|
-| Ladder | Per family: only the **highest-rank** trained member votes; ignore easier connected rungs |
+| Ladder | Per family: highest-rank **mature** tip (≥3 History training days) when any exist; else highest-rank Body-fresh tip (#395). Ignore easier connected rungs. |
 | Cousins | Never both twins. Prefer the ladder tip. If the tip is absent, the **weighted cousin** of the current (highest trained) rung may stand in |
 | Evidence time | Weight by age of `lastSessionAt` (else no vote / weight 0 if missing) |
 | Tier of a vote | `effectiveSkillTier` (PB + logged / cousin sync); within-tier % from `withinTierProgress` when `bestReps` exist |
@@ -35,7 +35,7 @@ Reuse `sessionAgeWeight` / `OVERALL_*` from `src/body/aggregate.ts` — one λ s
 1. Collect candidates: memories with training signal + standards + `bestReps`.
 2. **Recency gate:** keep only Body-fresh votes (`lastSessionAt` present and weight ≥ 0.05). Applied *before* tip pick so a stale higher rung does not erase a fresher lower tip.
 3. **Cousin collapse:** for each `weightedId` pair, keep the unweighted when both are fresh; otherwise the weighted stand-in.
-4. **Ladder tip:** group remaining by `familyId`; keep only max `rank`; drop lower ranks in that family. Off-ladder moves still vote.
+4. **Ladder tip:** group remaining by `familyId`; keep max `rank` among mature tips (≥3 distinct History days with `completedReps > 0`); if none mature, max `rank` among Body-fresh (#395). Off-ladder moves still vote.
 5. Pattern row from surviving votes: weighted median tier + weight-aware continuum.
 
 ## Modules

@@ -1,4 +1,5 @@
 import { sessionAgeWeight } from "../body/aggregate";
+import type { HistoryEntry } from "../domain/program";
 import type { Exercise, ExerciseMemory, Pattern, SkillTier } from "../domain/types";
 import { effectiveSkillTier } from "../rules/skillDose";
 import { hasTrainingSignal } from "./chainMap";
@@ -11,6 +12,11 @@ import { withinTierProgress } from "./withinTierProgress";
 
 /** Drop Body-faded votes below this weight (#333). */
 export const PROFILE_VOTE_MIN_WEIGHT = 0.05;
+
+/** Distinct History training days before a tip can displace a mature lower tip (#395). */
+export const TIP_MATURITY_MIN_DAYS = 3;
+
+export type DayKeyFn = (instant: Date) => string;
 
 export interface ProfileVote {
   exerciseId: string;
@@ -26,12 +32,18 @@ export interface CollectProfileVotesInput {
   memories: Readonly<Record<string, ExerciseMemory>>;
   now?: Date;
   index?: FamilyLadderIndex;
+  /** When present, tip pick prefers mature ladder tips (#395). */
+  history?: readonly HistoryEntry[];
+  dayKeyOf?: DayKeyFn;
+  /** Count maturity days only on or before this YYYY-MM-DD (day-delta replay). */
+  maturityAsOfDayKey?: string;
 }
 
 /**
  * Pattern-profile votes: Body-fresh candidates → cousin collapse → ladder tip
  * → scored votes (#333). Recency is applied before tip pick so a stale higher
- * rung does not erase a fresher lower tip.
+ * rung does not erase a fresher lower tip. With History, tip pick prefers a
+ * mature tip (≥3 distinct training days) over a brand-new higher rung (#395).
  */
 export function collectProfileVotes(input: CollectProfileVotesInput): ProfileVote[] {
   const now = input.now ?? new Date();
@@ -39,7 +51,12 @@ export function collectProfileVotes(input: CollectProfileVotesInput): ProfileVot
   const fresh = candidateIds(input.graph, input.memories).filter((id) =>
     Boolean(voteWeight(input.memories[id]!, now)),
   );
-  const tipIds = keepLadderTips(collapseCousins(fresh, input.graph), index);
+  const dayCounts = trainingDayCounts(
+    input.history ?? [],
+    input.dayKeyOf ?? utcDayKeyFallback,
+    input.maturityAsOfDayKey,
+  );
+  const tipIds = keepLadderTips(collapseCousins(fresh, input.graph), index, dayCounts);
   return tipIds.map((id) => voteFor(id, input.graph[id]!, input.memories[id]!, now));
 }
 
@@ -76,8 +93,15 @@ function collapseCousins(
   return ids.filter((id) => !dropWeighted.has(id));
 }
 
-/** Per family, keep only the highest-rank id still present. */
-function keepLadderTips(ids: readonly string[], index: FamilyLadderIndex): string[] {
+/**
+ * Per family, keep the highest-rank mature tip when any exist; otherwise the
+ * highest-rank tip among Body-fresh members (#333 / #395).
+ */
+function keepLadderTips(
+  ids: readonly string[],
+  index: FamilyLadderIndex,
+  dayCounts: ReadonlyMap<string, number>,
+): string[] {
   const byFamily = new Map<string, string[]>();
   const offLadder: string[] = [];
 
@@ -97,9 +121,21 @@ function keepLadderTips(ids: readonly string[], index: FamilyLadderIndex): strin
 
   const tips = [...offLadder];
   for (const members of byFamily.values()) {
-    tips.push(highestRankId(members, index));
+    tips.push(pickFamilyTip(members, index, dayCounts));
   }
   return tips;
+}
+
+function pickFamilyTip(
+  members: readonly string[],
+  index: FamilyLadderIndex,
+  dayCounts: ReadonlyMap<string, number>,
+): string {
+  const mature = members.filter(
+    (id) => (dayCounts.get(id) ?? 0) >= TIP_MATURITY_MIN_DAYS,
+  );
+  // Empty History → no mature ids → same highest-rank pick as #333.
+  return highestRankId(mature.length > 0 ? mature : members, index);
 }
 
 function highestRankId(members: readonly string[], index: FamilyLadderIndex): string {
@@ -114,6 +150,36 @@ function highestRankId(members: readonly string[], index: FamilyLadderIndex): st
     }
   }
   return bestId;
+}
+
+function trainingDayCounts(
+  history: readonly HistoryEntry[],
+  dayKeyOf: DayKeyFn,
+  onOrBeforeDayKey: string | undefined,
+): Map<string, number> {
+  const daysByExercise = new Map<string, Set<string>>();
+  for (const entry of history) {
+    for (const set of entry.sets ?? []) {
+      if (set.completedReps <= 0) {
+        continue;
+      }
+      const dayKey = dayKeyOf(new Date(set.loggedAt));
+      if (onOrBeforeDayKey !== undefined && dayKey > onOrBeforeDayKey) {
+        continue;
+      }
+      const days = daysByExercise.get(set.exerciseId) ?? new Set<string>();
+      daysByExercise.set(set.exerciseId, days);
+      days.add(dayKey);
+    }
+  }
+  return new Map(
+    [...daysByExercise].map(([id, days]) => [id, days.size]),
+  );
+}
+
+/** UTC YYYY-MM-DD — default when callers omit dayKeyOf (tests / no History). */
+function utcDayKeyFallback(instant: Date): string {
+  return instant.toISOString().slice(0, 10);
 }
 
 function voteWeight(memory: ExerciseMemory, now: Date): number | null {
