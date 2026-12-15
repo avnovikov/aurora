@@ -13,8 +13,8 @@ Screenshots: `docs/help/screenshots/`. First-time walkthrough: [../tutorial/take
 | Tab | What it shows | Screenshot |
 | :---- | :---- | :---- |
 | Today | Next plan-queue day; ≈ minutes; pulse status and Connect; sleep check-in (required before Start); optional pain; Start; optional “Train something else today” | [04-today.png](../help/screenshots/04-today.png) |
-| Library | Exercise catalogue; search; filters Show / Area & muscle / Level; detail (cues, standards, personal bests, plan actions when available) | [02-library.png](../help/screenshots/02-library.png) |
-| Progress | Level profile by movement pattern (novice→elite, within-tier %); weak-links; current readiness toward Targets (rows open History for that thread) | [06-progress.png](../help/screenshots/06-progress.png) |
+| Library | Exercise catalogue; search; filters Show / Area & muscle / Level; detail (cues, standards, personal bests, **Logged sets** = last five sessions with reps by set, plan actions / Generate when available) | [02-library.png](../help/screenshots/02-library.png) |
+| Progress | Level profile by movement pattern (novice→elite, within-tier %); day delta since last training day; tip maturity; weak-links; current readiness toward Targets (rows open History for that thread) | [06-progress.png](../help/screenshots/06-progress.png) |
 | History | Monday-start weeks, newest first: session count and Mon–Sun effort strip (Easy · On target · Difficult · Wiped as 1–4 steps); session cards, newest open; exercise rows with reps per set, avg bpm, PB n or new PB; summary-only sessions show “N sets logged”; a row opens the exercise page and Back returns | [07-history.png](../help/screenshots/07-history.png), [07b-history-week.png](../help/screenshots/07b-history-week.png), [07c-history-exercise.png](../help/screenshots/07c-history-exercise.png) |
 | Body | Balance headline and caricature; windows Overall (older sessions fade) / Month / 3 months / Half year / Year; front/back figure by level (Heavy / Moderate / Light / Not trained, dashed); five pairs Push v Pull, Upper v Lower, Front v Back, Squat v Hinge, Abs v Lower back (Even / Mostly X / No X, within 2:1); Consider adding: up to three Library moves for the light side, owned gear only, Back returns with the same window | [08-body.png](../help/screenshots/08-body.png), [08b-body-balance.png](../help/screenshots/08b-body-balance.png) |
 | Plan | Ordered queue of upcoming days (not a weekday calendar); Today is the first card; area days and skill paths with Targets; per-exercise Swap / Easier; remake area or skill; reorder; add days; plan level | [03-plan.png](../help/screenshots/03-plan.png) |
@@ -24,7 +24,16 @@ Screenshots: `docs/help/screenshots/`. First-time walkthrough: [../tutorial/take
 
 | Surface | What it shows | Screenshot |
 | :---- | :---- | :---- |
-| Session | Warmup → work patterns → cool-down → rating; elapsed / left; dose; cues; doodle; forward swipe (left) to finish set or station; rest / get ready; pulse strip; Not for me | [05-session.png](../help/screenshots/05-session.png) |
+| Session | Warm-up → work → cool-down → rating; elapsed / left; dose; cues; doodle; forward swipe (left) to finish set or station; rest / Get ready; pulse strip; Not for me | [05-session.png](../help/screenshots/05-session.png) |
+
+### Session controls (on `dev`)
+
+| Moment | Controls |
+| :---- | :---- |
+| Warm-up / cool-down station hold | Primary **Pause** ↔ **Unpause** (same remaining second); gaps between stations unchanged |
+| Before cool-down | After the done offer, **Start** runs a **10s Get ready** rest (voice: Get ready… then 5–1–Go), then the first stretch |
+| Timed work hold | Clock can pass 0 without auto-rest; **Stop** freezes and pastes elapsed into the log; **Pause** ↔ **Restart** resets the attempt; **Log set** / **Couldn't finish** / forward swipe commit (and paste a still-running clock when needed) |
+| Rep work set | **Log set** and body-row adjust / outcome controls (Swap, Easier, Skip today, Never again, Couldn't finish, Skip set — sticky-bar layout may vary by build) |
 
 ## First-run surfaces (before the tab bar)
 

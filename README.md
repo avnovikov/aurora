@@ -4,7 +4,7 @@
 [![CI](https://github.com/avnovikov/aurora/actions/workflows/ci.yml/badge.svg)](https://github.com/avnovikov/aurora/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/avnovikov/aurora?include_prereleases&style=flat)](https://github.com/avnovikov/aurora/releases)
 
-**v0.1.2 — from the `mvp` release line.** Day-to-day development targets **`dev`**; `mvp` is for releases. This README and its screenshots describe `dev`: the History weeks, the balance-first Body tab and the full doodle set arrive in the next release. App id `com.aurora.alvorada` (registered in Android Developer Console).
+**Latest published release: [v0.1.4](https://github.com/avnovikov/aurora/releases/tag/v0.1.4)** (November 2026). Day-to-day work targets **`dev`**; **`mvp`** / `release/**` cut the next APK. This README describes the product as on **`dev`** (includes History weeks, Body balance, and session hold controls already past 0.1.4). App id `com.aurora.alvorada` (registered in Android Developer Console).
 
 **Aurora** is private, local-first calisthenics training for Android. **Rassvet** (Рассвет, “dawn”) is the soul mark shown in the app. The UI and spoken voice are British English (`en-GB`).
 
@@ -25,9 +25,9 @@ Four gaps in the apps I used are why I wrote Aurora.
 
 ## Download
 
-**[Download Aurora v0.1.2 for Android](https://github.com/avnovikov/aurora/releases/latest)**
+**[Download Aurora v0.1.4 for Android](https://github.com/avnovikov/aurora/releases/latest)**
 
-Install the APK by allowing installation from your browser or file manager when Android asks.
+Install the APK by allowing installation from your browser or file manager when Android asks. Building or sideloading from **`dev`** gets the session and Progress work listed under [On `dev` since 0.1.4](#on-dev-since-014) before the next GitHub Release.
 
 **Updates with [Obtainium](https://github.com/ImranR98/Obtainium):** add the repo URL `https://github.com/avnovikov/aurora`, or open the one-tap link [Add Aurora in Obtainium](obtainium://add/https://github.com/avnovikov/aurora) on a phone that already has Obtainium installed.
 
@@ -73,7 +73,9 @@ The **dose** is the prescribed work for each station: sets, repetitions, or hold
 
 When you start, a **Session** temporarily replaces the main tab bar with a guided flow: warm-up stations → work → cool-down → a short rating. When you finish, you return to the tabs.
 
-Swipe left to complete the current set or station. During **Rest** and **Get ready** (the short period before the next set), swipe left to end the wait and continue.
+Swipe left to complete the current set or station. During **Rest** and **Get ready** (before the first work set, and for 10 seconds before cool-down), swipe left to end the wait and continue.
+
+**Warm-up and cool-down stations** can **Pause** / **Unpause** the hold. **Timed work holds** stay on the attempt at 0 (clock can run past prescription): **Stop** freezes and pastes elapsed into the log, **Pause** / **Restart** resets the attempt, then **Log set** or **Couldn't finish** commits.
 
 ### Progress toward Targets
 
@@ -98,11 +100,11 @@ The Android app’s main tab bar, in order:
 | Tab | What it shows |
 |-----|----------------|
 | Today | Next day in the plan queue; ≈ minutes; pulse Connect; sleep check-in (required before Start); optional pain |
-| Library | Exercise catalogue; search; filters Show / Area & muscle / Level; detail with an animated doodle, cues, standards, personal best |
-| Progress | Level profile by movement pattern (novice→elite, within-tier %); weak-links; current readiness toward Targets |
+| Library | Exercise catalogue; search; filters; detail with doodle, cues, standards, personal best; **Logged sets** = last five sessions with reps by set (History-style); Generate can enqueue a short skill block |
+| Progress | Level profile by pattern (novice→elite, within-tier %); day delta (+/− since last training day); tip maturity; weak-links; readiness toward Targets |
 | History | Weeks (Monday start) with a Mon–Sun effort strip; session cards with reps per set, avg bpm, PB or new PB; older summary-only sessions show “N sets logged” |
 | Body | Balance headline and caricature; Overall / Month / 3 months / Half year / Year; front/back figure by level; five balance pairs; Consider adding |
-| Plan | Queue of upcoming days (area days and skill paths with Targets); Swap / Easier; remake area or skill; reorder; add days; plan level |
+| Plan | Queue of upcoming days (area days and skill paths with Targets); Swap / Easier; remake area or skill; reorder; add days; plan level; queued days can raise dose from new PBs without lowering |
 | Settings | You / Gear / Training / App |
 
 <img src="docs/help/screenshots/03-plan.png" width="280" alt="Plan — Coming up">
@@ -126,6 +128,23 @@ The Android app’s main tab bar, in order:
 *Body: here the sample has no pulling, so the headline says so and the figure’s upper back is a dashed outline.*
 
 Screenshots for every surface live under `docs/help/screenshots/`. They are taken from invented sample data, not from anyone’s training log, by `node scripts/help-screenshots.mjs` (see the [Development guide](docs/development.md#help-screenshots)).
+
+---
+
+## On `dev` since 0.1.4
+
+The published APK is still **0.1.4**. These product changes are already on **`dev`** and intended for the next release cut (sideload / `cap:sync` builds include them today):
+
+| Area | What changed |
+|------|----------------|
+| **Session · work holds** | No auto-rest at 0. **Stop** pastes elapsed into the log; **Pause** / **Restart** for the attempt; Log / Couldn't finish / swipe paste a running clock when needed |
+| **Session · stations** | Warm-up and cool-down **Pause** / **Unpause**; cool-down **Start** opens a 10s **Get ready** (voice 5–1–Go) before the first stretch |
+| **Session · warm-up** | Warm-up substitutes avoid moves already in today’s work slots |
+| **Progress** | Level profile **+/−** since the last training day; tip maturity (soft higher rungs need enough training days); declared-only rungs do not steal “current” |
+| **Plan / dose** | Easier-step (B-day) dosing one tier below the athlete without REP_CAP squash; raise-only re-dose of queued days from PBs; C-day focus / block identity fixes |
+| **Library** | **Logged sets** capped at five recent sessions with History-style reps-by-set; Generate builds a 3-day skill block; planche ladder chain fix |
+
+Full walkthrough and tab detail: [First-morning tutorial](docs/tutorial/take-your-first-morning-with-aurora.md) · [Shell-tab reference](docs/reference/aurora-shell-tabs.md).
 
 ---
 
@@ -180,7 +199,7 @@ Heart-rate-strap connection requires the Android app.
 
 ## Privacy and data (local only)
 
-Training history, sleep answers, pulse readings, pain or joint notes, profile settings, the plan queue, and session logs remain on your device. There is no cloud account and no server sync of that data in 0.1.
+Training history, sleep answers, pulse readings, pain or joint notes, profile settings, the plan queue, and session logs remain on your device. There is no cloud account and no server sync of that data in the 0.1.x line.
 
 Uninstalling Aurora or clearing its app storage permanently deletes your local data. Aurora does not provide cloud backup or account recovery.
 

@@ -84,7 +84,7 @@ Full security (CodeQL, npm audit high+, Trivy HIGH+, Gitleaks) is a merge gate o
 
 Release APKs are signed on a developer machine. The keystore stays out of Git and out of CI (`android/keystore.properties.example`). Confirm a downloaded APK’s certificate SHA-256 as described in the README Install details.
 
-The README states the latest GitHub Release (**0.1.2**). `dev` already carries Android `versionName` **0.1.3** (and `package.json` 0.1.3) for the next release; update the README version when that release is published.
+The README states the latest GitHub Release (**0.1.4**). `dev` and `package.json` / Android `versionName` are still **0.1.4** until the next cut; bump version numbers and the README download line when that release is published. Product changes already on `dev` are summarised under [On `dev` since 0.1.4](../README.md#on-dev-since-014).
 
 ## Device snapshots
 

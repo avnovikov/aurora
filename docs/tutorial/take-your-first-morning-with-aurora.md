@@ -96,15 +96,15 @@ The queue is what Today will run. You do not need to edit it to train.
 
 The Session replaces the tab bar until you finish. It runs warmup, then work patterns, then cool-down, then a short rating.
 
-1. On the first warmup station, find Elapsed and Left, the stage strip, the station name, the dose (reps for a time, or a hold), the cues, and the doodle.
+1. On the first warmup station, find Elapsed and Left, the stage strip, the station name, the dose (reps for a time, or a hold), the cues, and the doodle. Use **Pause** / **Unpause** if you need to freeze a timed station.
 
     <img src="../help/screenshots/05-session.png" width="280" alt="Session — warmup station">
 
 2. Work the station as written. When the prompt says to finish, or when the station clock ends, swipe left (right edge toward left) to commit. Rest and get-ready screens use the same forward swipe. A swipe the other way snaps back.
 3. On rest screens, wait for the countdown, or swipe left to skip ahead when the UI allows. If pulse is connected and still high, rest may hold; follow the on-screen prompt.
-4. Continue through each work station. Log the reps or hold you actually did when the UI asks. That memory drives Progress and the next Plan.
+4. Continue through each work station. For **timed holds**, the clock does not auto-rest at 0 — **Stop** pastes elapsed into the log, **Pause** / **Restart** resets the attempt, then **Log set** (or **Couldn't finish**) commits what you did. For reps, log the number you completed. That memory drives Progress and the next Plan.
 5. Use Not for me only if a move is unsafe for you today. The session replaces it and continues. Do not use it for ordinary difficulty on this pass.
-6. Finish cool-down, then complete the short session rating. The app returns you to the shell and advances the plan queue.
+6. When cool-down is offered, **Start** begins with a short **Get ready** countdown, then the stretches (those stations also Pause / Unpause). Finish cool-down, then complete the short session rating. The app returns you to the shell and advances the plan queue.
 
 You have now completed one logged morning.
 
