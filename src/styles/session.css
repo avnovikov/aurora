@@ -602,36 +602,41 @@ html:has(.shell.session) {
   scroll-padding-bottom: 200px;
 }
 
-/* Working set: Log set lives in the sticky bottom bar, above the pulse. */
+/* Working set: hold controls then Log set (#408); above the pulse. */
 .session-bar .work-actions {
   flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.session-bar .work-actions-hold {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 0 0 4px;
 }
+
 .session-bar .work-actions .cta {
   flex: 1 1 auto;
+  width: 100%;
   margin: 0;
   background: var(--foreground);
   color: var(--background);
   border-color: var(--foreground);
   min-height: 52px;
 }
+
 /* Station Pause ↔ Unpause: footprint fits the longer label. */
 .session-bar .work-actions .cta.station-pause-cta {
   min-width: 7.5rem;
 }
+
 .session-bar .work-actions .btn-quiet {
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0 12px;
-}
-
-/* Working set: Couldn't finish sits close to Log set; the doodle is compact. */
-.session-bar .work-actions .cta + .btn-quiet {
-  margin-left: -12px;
 }
 /* Centring comes from the doodle's own viewBox (fitted in renderSvg.ts). */
 .session .doodle {

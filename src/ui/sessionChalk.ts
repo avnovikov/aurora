@@ -76,9 +76,8 @@ export function shellHtml(
   `;
 }
 
-/** Ids for the visually-hidden “No easier step” copy when both Easier buttons are disabled. */
-const TOOLBAR_EASIER_REASON_ID = "work-no-easier";
-const STICKY_EASIER_REASON_ID = "work-bar-no-easier";
+/** Visually-hidden “No easier step” copy when Easier is disabled. */
+const EASIER_REASON_ID = "work-no-easier";
 
 type HoldBarOptions = {
   holdStop: boolean;
@@ -86,26 +85,32 @@ type HoldBarOptions = {
   holdPaused: boolean;
 };
 
-/** Log set and its alternatives: pinned in the bottom bar so they are always in thumb reach. */
-function workActionsHtml(
-  adjust: WorkAdjustUi | null,
-  move: string,
-  options: HoldBarOptions = {
-    holdStop: false,
-    holdStopped: false,
-    holdPaused: false,
-  },
-): string {
-  const easier = easierAdjustHtml(adjust?.easierAvailable ?? false, move, STICKY_EASIER_REASON_ID);
+const NO_HOLD_BAR: HoldBarOptions = {
+  holdStop: false,
+  holdStopped: false,
+  holdPaused: false,
+};
+
+/**
+ * Sticky work bar: hold Pause/Restart · Stop on line 1 (when timed), Log set on
+ * line 2. Outcome/adjust controls live in the exercise body row (#408).
+ */
+function workActionsHtml(options: HoldBarOptions = NO_HOLD_BAR): string {
   return `
         <div class="work-actions">
-          ${holdPauseRestartButtonHtml(options)}
-          ${holdStopButtonHtml(options)}
+          ${holdStickyRowHtml(options)}
           <button type="button" class="cta" data-log-set>Log set</button>
-          ${easier}
-          <button type="button" class="btn-quiet" data-fail-set>Couldn't finish</button>
-          <button type="button" class="btn-quiet" data-skip>Skip set</button>
         </div>`;
+}
+
+/** Pause/Restart · Stop row; empty when the set is not a timed hold. */
+function holdStickyRowHtml(options: HoldBarOptions): string {
+  const pause = holdPauseRestartButtonHtml(options);
+  const stop = holdStopButtonHtml(options);
+  if (!pause && !stop) {
+    return "";
+  }
+  return `<div class="work-actions-hold">${pause}${stop}</div>`;
 }
 
 /** Pause ↔ Restart beside Stop on a live work hold (#383). */
@@ -322,11 +327,10 @@ function stageSurfaceHtml(
   if (!item) {
     return offWork(`<section class="session-read"><p class="tagline">No work items.</p></section>`);
   }
-  const move = displayExerciseName(item.exerciseName);
   const timedHold = workUnit(item) === "s";
   return {
     body: workHtml(item, state, adjust),
-    barActions: workActionsHtml(adjust, move, {
+    barActions: workActionsHtml({
       holdStop: timedHold,
       holdStopped: timedHold && state.holdClockStopped,
       holdPaused: timedHold && state.holdPaused,
@@ -584,21 +588,16 @@ function workAdjustAction(dataAttr: string, label: string, move: string, extra =
   return `<button type="button" class="btn-quiet" ${dataAttr}${extra} aria-label="${escapeHtml(label)}: ${escapeHtml(move)}">${label}</button>`;
 }
 
-function easierAdjustHtml(
-  available: boolean,
-  move: string,
-  reasonId: string = TOOLBAR_EASIER_REASON_ID,
-): string {
+function easierAdjustHtml(available: boolean, move: string): string {
   if (available) {
     return workAdjustAction("data-work-easier", "Easier", move);
   }
-  const safeId = escapeHtml(reasonId);
   return `${workAdjustAction(
     "data-work-easier",
     "Easier",
     move,
-    ` aria-disabled="true" aria-describedby="${safeId}"`,
-  )}<span class="visually-hidden" id="${safeId}">No easier step</span>`;
+    ` aria-disabled="true" aria-describedby="${EASIER_REASON_ID}"`,
+  )}<span class="visually-hidden" id="${EASIER_REASON_ID}">No easier step</span>`;
 }
 
 function swapPicksHtml(adjust: WorkAdjustUi): string {
@@ -639,21 +638,33 @@ function pendingAdjustNoticeHtml(adjust: WorkAdjustUi | null, workToolbar: boole
   return `<div class="session-work-adjust session-work-adjust-pending">${workAdjustStatusHtml(adjust)}${workAdjustUndoHtml(adjust)}</div>`;
 }
 
-/** Toolbar at the end of the scrollable work stage: Swap · Easier · Skip today · Never again. */
-function workAdjustHtml(adjust: WorkAdjustUi | null, move: string): string {
-  if (!adjust) {
-    return "";
-  }
+/** Couldn't finish · Skip set — always on the work stage (#408). */
+function workOutcomeActionsHtml(move: string): string {
+  return `${workAdjustAction("data-fail-set", "Couldn't finish", move)}${workAdjustAction("data-skip", "Skip set", move)}`;
+}
+
+/** Swap · Easier · Skip today · Never again when the adjust model is present. */
+function workPlanEditActionsHtml(adjust: WorkAdjustUi, move: string): string {
   return `
-    <div class="session-work-adjust">
-      <div class="session-work-adjust-row">
         ${workAdjustAction("data-work-swap", "Swap", move, ` aria-pressed="${adjust.swapOpen ? "true" : "false"}"`)}
         ${easierAdjustHtml(adjust.easierAvailable, move)}
         ${workAdjustAction("data-work-skip-today", "Skip today", move)}
-        ${workAdjustAction("data-work-never", "Never again", move)}
-      </div>
-      ${swapPicksHtml(adjust)}
-      ${workAdjustStatusHtml(adjust)}${workAdjustUndoHtml(adjust)}
+        ${workAdjustAction("data-work-never", "Never again", move)}`;
+}
+
+/**
+ * Toolbar at the end of the scrollable work stage: plan edits (when available),
+ * then Couldn't finish · Skip set (#408).
+ */
+function workAdjustHtml(adjust: WorkAdjustUi | null, move: string): string {
+  const planEdits = adjust ? workPlanEditActionsHtml(adjust, move) : "";
+  const after = adjust
+    ? `${swapPicksHtml(adjust)}${workAdjustStatusHtml(adjust)}${workAdjustUndoHtml(adjust)}`
+    : "";
+  return `
+    <div class="session-work-adjust">
+      <div class="session-work-adjust-row">${planEdits}${workOutcomeActionsHtml(move)}</div>
+      ${after}
     </div>`;
 }
 

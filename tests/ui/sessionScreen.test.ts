@@ -233,12 +233,13 @@ describe("dose as hero", () => {
     expect(index).toBeGreaterThan(-1);
     const running = workView(planned, index);
     const runningHtml = shellHtml(planned, running);
-    expect(runningHtml).toContain("data-hold-pause");
-    expect(runningHtml).toContain(">Pause<");
-    expect(runningHtml).toContain("data-hold-stop");
-    expect(runningHtml.indexOf("data-hold-pause")).toBeLessThan(
-      runningHtml.indexOf("data-hold-stop"),
-    );
+    const bar = runningHtml.slice(runningHtml.indexOf('<footer class="session-bar'));
+    expect(bar).toContain("work-actions-hold");
+    expect(bar).toContain("data-hold-pause");
+    expect(bar).toContain(">Pause<");
+    expect(bar).toContain("data-hold-stop");
+    expect(bar.indexOf("data-hold-pause")).toBeLessThan(bar.indexOf("data-hold-stop"));
+    expect(bar.indexOf("work-actions-hold")).toBeLessThan(bar.indexOf("data-log-set"));
 
     const paused = { ...running, holdPaused: true };
     expect(shellHtml(planned, paused)).toContain(">Restart<");
@@ -248,13 +249,14 @@ describe("dose as hero", () => {
     expect(shellHtml(planned, stopped)).toContain("data-hold-stop");
   });
 
-  it("keeps the swipe stage, Log set and steppers inside the work hero", () => {
+  it("keeps the swipe stage and steppers in the work hero; Log set stays sticky (#408)", () => {
     const planned = planLegs();
     const html = shellHtml(planned, workView(planned));
     const stage = html.indexOf('data-swipe-stage="work"');
+    const bar = html.indexOf('<footer class="session-bar');
     expect(stage).toBeGreaterThan(-1);
     expect(html.indexOf("session-hero")).toBeGreaterThan(stage);
-    expect(html.indexOf("data-log-set")).toBeGreaterThan(stage);
+    expect(html.indexOf("data-log-set")).toBeGreaterThan(bar);
     expect(html).toMatch(/<h1 class="session-move">/);
   });
 

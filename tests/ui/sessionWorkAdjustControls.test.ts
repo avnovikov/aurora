@@ -95,13 +95,12 @@ describe("work adjust controls", () => {
     expect(h.onWorkEasier).not.toHaveBeenCalled();
   });
 
-  it("sticky-bar Easier calls the same handler as the toolbar", () => {
+  it("Easier in the exercise row calls its handler (#408)", () => {
     const planned = planLegs();
     const h = handlers();
     const root = mount(planned, { easierAvailable: true, swapOpen: false, swapOptions: [] }, h);
-    const barEasier = root.querySelector<HTMLElement>("footer.session-bar [data-work-easier]");
-    expect(barEasier).not.toBeNull();
-    barEasier!.click();
+    expect(root.querySelector("footer.session-bar [data-work-easier]")).toBeNull();
+    root.querySelector<HTMLElement>(".session-work-adjust [data-work-easier]")!.click();
     expect(h.onWorkEasier).toHaveBeenCalledOnce();
   });
 

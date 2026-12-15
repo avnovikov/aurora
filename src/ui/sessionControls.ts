@@ -143,7 +143,7 @@ function wireWorkAdjustControls(root: HTMLElement, handlers: SessionControlHandl
     "[data-work-undo]": () => handlers.onWorkUndo(),
   };
   for (const [selector, onClick] of Object.entries(clicks)) {
-    // Easier appears twice (scrollable toolbar + sticky bar); wire every match.
+    // querySelectorAll: Undo (and peers) can appear in the pending notice off-stage.
     root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
       el.addEventListener("click", () => onClick(el));
     });
