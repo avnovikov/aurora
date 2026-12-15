@@ -98,10 +98,28 @@ describe("hold Failed logs log seconds (#335 / #369)", () => {
   it("still logs the full prescription when a hold completes", () => {
     const planned = planWithHold();
     const state = workState(planned, Date.now() - 45_000);
+    state.holdClockStopped = true;
+    state.workState = { ...state.workState!, nextRepsOverride: 45 };
     completeSet(planned, state, "completed", handlers());
     const entry = state.log.entries[0]!;
     expect(entry.completedReps).toBe(45);
     expect(entry.durationSeconds).toBe(45);
+  });
+
+  it("Stop-pastes elapsed before Log when the hold clock is still running (#391)", () => {
+    const planned = planWithHold();
+    const state = workState(planned, Date.now() - 20_500);
+    state.holdClockStopped = false;
+    const h = handlers();
+    h.onHoldStop = vi.fn(() => {
+      state.workState = { ...state.workState!, nextRepsOverride: 20 };
+      state.holdClockStopped = true;
+    });
+    completeSet(planned, state, "completed", h);
+    expect(h.onHoldStop).toHaveBeenCalledOnce();
+    const entry = state.log.entries[0]!;
+    expect(entry.stopReason).toBe("completed");
+    expect(entry.completedReps).toBe(20);
   });
 
   it("leaves rep-set Failed on the prescribed reps", () => {

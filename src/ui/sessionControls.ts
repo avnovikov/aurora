@@ -277,22 +277,21 @@ export interface CompleteSetOptions {
 }
 
 /**
- * Couldn't finish: on a hold, Stop+paste elapsed into the log first when the
- * clock is still running, then log muscular_failure at the log seconds.
+ * Couldn't finish: Stop+paste a running hold, then log muscular_failure.
  */
 export function failSet(
   planned: PlannedSession,
   state: ViewState,
   handlers: SessionControlHandlers,
 ): void {
-  const item = currentWork(planned, state);
-  if (item && isHoldEffort(item.exerciseId) && !state.holdClockStopped) {
-    handlers.onHoldStop();
-  }
   completeSet(planned, state, "muscular_failure", handlers);
 }
 
-/** Exported for unit tests; session wiring calls this from Log set / Failed / Skip and the forward swipe. */
+/**
+ * Exported for unit tests; session wiring calls this from Log set / Failed /
+ * Skip and the forward swipe. On a hold, Log and Failed Stop-paste elapsed
+ * into the log when the clock is still running (#369 / #391).
+ */
 export function completeSet(
   planned: PlannedSession,
   state: ViewState,
@@ -301,21 +300,16 @@ export function completeSet(
   options: CompleteSetOptions = {},
 ): void {
   const item = currentWork(planned, state);
-  let work = state.workState;
-  if (!item || !work) {
+  if (!item || !state.workState) {
     return;
   }
-  if (
-    isHoldEffort(item.exerciseId) &&
-    stopReason === "completed" &&
-    state.holdPaused &&
-    !state.holdClockStopped
-  ) {
-    handlers.onHoldStop();
-    work = state.workState;
-    if (!work) {
-      return;
-    }
+  // Running or paused hold: Stop-paste elapsed before Log / Failed (#391 / #384).
+  if (stopReason === "completed" || stopReason === "muscular_failure") {
+    stopPasteHoldIfRunning(planned, state, handlers);
+  }
+  const work = state.workState;
+  if (!work) {
+    return;
   }
   const logValue = prescribedForNextSet(work);
   handlers.onWorkSetEnding(item.exerciseId);
@@ -366,6 +360,18 @@ function completedRepsForStop(stopReason: SetStopReason, logValue: number): numb
 function isHoldEffort(exerciseId: string): boolean {
   const exercise = EXERCISE_GRAPH[exerciseId];
   return exercise !== undefined && resolveExerciseTiming(exercise).effort === "hold";
+}
+
+/** Freeze a running work hold and paste elapsed into the log stepper. */
+function stopPasteHoldIfRunning(
+  planned: PlannedSession,
+  state: ViewState,
+  handlers: SessionControlHandlers,
+): void {
+  const item = currentWork(planned, state);
+  if (item && isHoldEffort(item.exerciseId) && !state.holdClockStopped) {
+    handlers.onHoldStop();
+  }
 }
 
 function averageBpmForLoggedSet(
