@@ -19,4 +19,4 @@ the query builder, the formatter, and the export step.
 
 Nothing here explains *why* the system works as it does — that belongs in explanation — and nothing here assumes a goal the reader brought with them, which is what a how-to guide is for.
 
-Published tutorial: [take-your-first-morning-with-aurora.md](take-your-first-morning-with-aurora.md). Tab lookup: [../reference/aurora-shell-tabs.md](../reference/aurora-shell-tabs.md).
+Published tutorial: [take-your-first-morning-with-aurora.md](take-your-first-morning-with-aurora.md) (setup → Library → Plan → Today → Session → Progress → History → Body; Session covers hold Stop / Pause–Restart, station Pause, and cool-down Get ready). Tab lookup: [../reference/aurora-shell-tabs.md](../reference/aurora-shell-tabs.md). Pre-release delta vs the published APK: [../../README.md#on-dev-since-014](../../README.md#on-dev-since-014).

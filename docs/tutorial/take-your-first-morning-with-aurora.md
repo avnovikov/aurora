@@ -8,23 +8,23 @@ The path is Settings, Library, Plan, Today, Session, Progress, History, Body. By
 
 The tutorial assumes you can sideload an Android APK, train bodyweight or bar work at a beginner or intermediate level, and read short British English on a phone.
 
-Screenshots use the Rassvet palette (brass on near-black) and the browser preview. History, Body, and Progress show eight weeks of invented sample training (Upper body · B and Lower body · A, with no pulling), so those screens are not empty. Your own screens will differ. The screenshots describe the current `dev` build; History weeks and the balance-first Body tab arrive in the next release after v0.1.2.
+Screenshots use the Rassvet palette (brass on near-black) and the browser preview. History, Body, and Progress show eight weeks of invented sample training (Upper body · B and Lower body · A, with no pulling), so those screens are not empty. Your own screens will differ. The walkthrough matches the current **`dev`** build (published APK is **v0.1.4**; session hold controls and Progress day deltas are already on `dev` — see [On `dev` since 0.1.4](../../README.md#on-dev-since-014)).
 
 ## Background
 
 Most training apps use a weekday calendar. Aurora does not. It keeps a **plan queue**, an ordered list of upcoming training days. **Today** always runs the first item. Completing a session advances the queue.
 
-The **dose** is the prescribed sets and reps or hold for each station. Sleep quality, optional pain, recent load, and pulse on the Android app can lighten that dose when you start.
+The **dose** is the prescribed sets and reps or hold for each station. Sleep quality, optional pain, recent load, and pulse on the Android app can lighten that dose when you start. On easier ladder steps (for example a B day), Aurora may dose that easier move one skill tier below your standing, rather than as a baby beginner dose.
 
-Training history, readiness, sleep, pulse, and related health signals stay on the device in version 0.1. On Android they sit in **AuroraSecure**, Keystore-backed storage rather than plaintext. Privacy: [../PRIVACY.md](../PRIVACY.md). Tab names and fields: [../reference/aurora-shell-tabs.md](../reference/aurora-shell-tabs.md).
+Training history, readiness, sleep, pulse, and related health signals stay on the device in the **0.1.x** line. On Android they sit in **AuroraSecure**, Keystore-backed storage rather than plaintext. Privacy: [../PRIVACY.md](../PRIVACY.md). Tab names and fields: [../reference/aurora-shell-tabs.md](../reference/aurora-shell-tabs.md). Product overview and download: [../../README.md](../../README.md).
 
 The tutorial consists of eight parts: setup, Library, Plan, Today, Session, Progress, History, and Body.
 
 ## Before you start
 
-1. Install the Aurora APK from the [latest GitHub Release](https://github.com/avnovikov/aurora/releases/latest). Confirm the signing certificate SHA-256 against the root README if you want to verify the file.
+1. Install the Aurora APK from the [latest GitHub Release](https://github.com/avnovikov/aurora/releases/latest) (**v0.1.4** at time of writing), or a sideload / `cap:sync` build from **`dev`** if you want the newest Session and Progress behaviour before the next GitHub cut. Confirm the signing certificate SHA-256 against the root README if you want to verify a release APK.
 2. Keep about 35–45 minutes free for a full first session. A browser preview (`npm run dev -- --host`) is enough for setup and browsing only; a pulse strap needs the Android app.
-3. Keep phone sound on. Starting a session turns on the coach voice.
+3. Keep phone sound on. Starting a session turns on the coach voice (rests speak Get ready… then 5–1–Go when the rest is long enough).
 4. Clear floor space and have any gear you own nearby. You will mark gear in Settings; the planner respects what you own.
 
 ## Set who you are
@@ -60,10 +60,11 @@ You should now see the main tab bar: Today, Library, Progress, History, Body, Pl
 
     <img src="../help/screenshots/02b-library-exercise.png" width="280" alt="Library — exercise detail with doodle">
 
-3. Return to the list with Back to list, a swipe to the right, or the phone’s Back.
-4. Do not tap Generate plan or Add to day. Those come after you know how Today works.
+3. Scroll the detail for **Logged sets** when the move has history. You should see at most the **last five sessions** that included this move, each dated, with reps by set in History style (for example `8 / 8 / 7`), not an endless per-set dump. After your first logged morning this section fills in for moves you actually did.
+4. Return to the list with Back to list, a swipe to the right, or the phone’s Back.
+5. Do not tap **Generate** or Add to day on this pass. Generate can enqueue a short skill block toward a chosen move once you know how Today and Plan work; leave it alone for the first morning.
 
-Three rules follow. Moves are labelled by area and level. Detail holds the doodle, cues and standards. You do not edit the plan from Library on this pass.
+Three rules follow. Moves are labelled by area and level. Detail holds the doodle, cues, standards, and compact Logged sets. You do not edit the plan from Library on this pass.
 
 ## Read the Plan queue
 
@@ -74,7 +75,7 @@ Three rules follow. Moves are labelled by area and level. Detail holds the doodl
     <img src="../help/screenshots/03-plan.png" width="280" alt="Plan — Coming up">
 
 2. Confirm the first card is labelled Today and that its area is Upper body.
-3. Scroll far enough to see Then 2 or Then 3 if present. Leave Swap, Easier, remake, and reorder alone. If a skill Target appears on a later card, note the name; you will see distance toward Targets on Progress after you log.
+3. Scroll far enough to see Then 2 or Then 3 if present. Leave Swap, Easier, remake, and reorder alone. If a skill Target appears on a later card, note the name; you will see distance toward Targets on Progress after you log. After you set personal bests, later queued days may **raise** prescribed dose from those PBs without lowering earlier work — leave that for later mornings.
 4. Note the level controls lower on the page (From my results / named levels). Leave From my results selected.
 
 The queue is what Today will run. You do not need to edit it to train.
@@ -94,17 +95,32 @@ The queue is what Today will run. You do not need to edit it to train.
 
 ## Run a Session
 
-The Session replaces the tab bar until you finish. It runs warmup, then work patterns, then cool-down, then a short rating.
+The Session replaces the tab bar until you finish. It runs warm-up → work → cool-down → a short rating. Keep sound on for coach lines.
 
-1. On the first warmup station, find Elapsed and Left, the stage strip, the station name, the dose (reps for a time, or a hold), the cues, and the doodle.
+### Warm-up
+
+1. On the first warm-up station, find Elapsed and Left, the stage strip, the station name, the dose (seconds for a hold, or reps), the cues, and the doodle.
 
     <img src="../help/screenshots/05-session.png" width="280" alt="Session — warmup station">
 
-2. Work the station as written. When the prompt says to finish, or when the station clock ends, swipe left (right edge toward left) to commit. Rest and get-ready screens use the same forward swipe. A swipe the other way snaps back.
-3. On rest screens, wait for the countdown, or swipe left to skip ahead when the UI allows. If pulse is connected and still high, rest may hold; follow the on-screen prompt.
-4. Continue through each work station. Log the reps or hold you actually did when the UI asks. That memory drives Progress and the next Plan.
-5. Use Not for me only if a move is unsafe for you today. The session replaces it and continues. Do not use it for ordinary difficulty on this pass.
-6. Finish cool-down, then complete the short session rating. The app returns you to the shell and advances the plan queue.
+2. Work the station as written. On a **timed** warm-up hold, use **Pause** / **Unpause** if you need to freeze the countdown (including a mid-hold “change side” pause). When the prompt says to finish, or when the station clock ends, swipe left (right edge toward left) to commit. A swipe the other way snaps back.
+3. Short rests between warm-up stations may speak Get ready… and 5–1–Go. Swipe left to skip a rest when the UI allows.
+
+### Get ready into work
+
+4. After the last warm-up station with a ramp, Aurora often inserts a longer **Get ready** rest before the first work set (eyebrow “Get ready”). Wait it out, or swipe left to start early. Voice again: Get ready… then 5–1–Go when the rest is long enough.
+
+### Work sets
+
+5. On **rep** sets: adjust the next dose with the stepper when shown, then **Log set** (or swipe left) when the set is done. Use the scrollable exercise row for Swap / Easier / Skip today / Never again / **Couldn't finish** / **Skip set** only if you need them — leave them alone on this first morning unless a move is unsafe.
+6. On **timed holds**: the clock does **not** auto-rest at 0. Stay on the attempt; the display can count past the prescription. **Stop** freezes the clock and pastes elapsed seconds into the log field. **Pause** freezes; the same control becomes **Restart** and resets the attempt from the full hold. Edit the log with +/− if needed, then **Log set** or **Couldn't finish**. A forward swipe can also commit (and will paste a still-running clock when needed).
+7. Between work sets, rest screens show the countdown and the next move’s doodle. If pulse is connected and still high, rest may hold; follow the on-screen prompt. Longer rests may offer “go on” only when the strap zone is easy.
+8. Use warm-up **Not for me** only if a warm-up move is unsafe for you today. The session substitutes and continues. Do not use it for ordinary difficulty on this pass.
+
+### Cool-down and rating
+
+9. When work is done, Aurora may offer cool-down on the done screen. Tap **Start**. A **10-second Get ready** runs first (same voice end-cluster as other short rests), then the first stretch. Cool-down stations use **Pause** / **Unpause** like warm-up. You can End / Skip cool-down if you must leave.
+10. Finish cool-down (or skip it), then complete the short session rating (Easy · On target · Difficult · Wiped). That rating feeds History’s effort strip. The app returns you to the shell and advances the plan queue.
 
 You have now completed one logged morning.
 
@@ -112,11 +128,11 @@ You have now completed one logged morning.
 
 1. Tap Progress.
 
-    Where you stand has three boards. The **level profile** is pattern-by-pattern standing on novice → elite, with a within-tier percentage. **Weak-links** are moves that sit below your average. **Current readiness** is distance toward a **Target** — a skill goal on Plan such as freestanding handstand or muscle-up — and what to clear next on that path. You train today’s step; Progress shows how close the Target still is.
+    Where you stand has three boards. The **level profile** is pattern-by-pattern standing on novice → elite, with a within-tier percentage. After you have trained on more than one day, look for a **day delta** (+/−) that summarises how the profile moved since the last training day. Soft higher rungs need enough distinct training days before they dominate the tip (**tip maturity**) — one lucky session should not yank the whole board. **Weak-links** are moves that sit below your average. **Current readiness** is distance toward a **Target** — a skill goal on Plan such as freestanding handstand or muscle-up — and what to clear next on that path. You train today’s step; Progress shows how close the Target still is.
 
     <img src="../help/screenshots/06-progress.png" width="280" alt="Progress — Where you stand">
 
-2. Scroll through all three boards once. After a logged session the profile should show at least some pattern lines. Empty boards mean not enough sets yet. If a readiness row names a Target, read it as “how close am I?” — not as a second plan editor.
+2. Scroll through all three boards once. After a logged session the profile should show at least some pattern lines. Empty boards mean not enough sets yet. If a readiness row names a Target, read it as “how close am I?” — not as a second plan editor. The tier legend sits toward the bottom of the page.
 3. If a readiness row is present, tap it. History opens filtered for that thread. Press Back (or the phone’s Back) to return to Progress, then continue.
 
 Do not change Plan Targets from Progress on this pass. Setting or remaking a skill Target happens on Plan after you know the loop.
@@ -168,13 +184,15 @@ You have now seen setup, the queue, a full session, and the three feedback surfa
 
 ## Summary
 
-In this tutorial you filled You and Gear, seeded Upper body, browsed Library and its doodles, read Plan without editing, checked in on Today, finished a Session with swipe-to-commit, read Progress, read your weeks and personal bests on History, read the balance on Body, and used Back to return from an exercise page.
+In this tutorial you filled You and Gear, seeded Upper body, browsed Library (doodle, Logged sets shape), read Plan without editing, checked in on Today, finished a Session (station Pause, hold Stop / Pause–Restart, cool-down Get ready), read Progress (profile and readiness), read your weeks and personal bests on History, read the balance on Body, and used Back to return from an exercise page.
 
 ## Next steps
 
 | Doc | What it holds |
 |-----|----------------|
-| [Shell tabs reference](../reference/aurora-shell-tabs.md) | Tab, session, and storage lookup |
+| [Shell tabs reference](../reference/aurora-shell-tabs.md) | Tab, Session controls, and storage lookup |
+| [Root README — On `dev` since 0.1.4](../../README.md#on-dev-since-014) | Pre-release feature list vs the published APK |
 | [Privacy](../PRIVACY.md) | Local-only data; GDPR and CCPA/CPRA |
 | [Terms](../TERMS.md) | Use conditions and disclaimer |
 | [Root README](../../README.md) | Install, signing fingerprint, develop commands |
+| [Development guide](../development.md) | Local preview, Android build, branches |
