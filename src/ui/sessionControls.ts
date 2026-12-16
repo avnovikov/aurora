@@ -39,6 +39,8 @@ export type SetStopReason = Extract<
 export interface SessionControlHandlers {
   onPaint: () => void;
   onStartRest: (withVoice: boolean, onDone: () => void) => void;
+  /** Next work set is starting — clear the once-per-set pulse shout latch. */
+  onBeginWorkSet: () => void;
   /**
    * Leave the current exercise. When `restBeforeNext` is set, rest that many
    * seconds on the next exercise before the first set (same as between sets).
@@ -475,6 +477,7 @@ function beginRest(
   state.restLeft = restSeconds;
   handlers.onPaint();
   handlers.onStartRest(true, () => {
+    handlers.onBeginWorkSet();
     state.phase = "work";
     handlers.onPaint();
   });

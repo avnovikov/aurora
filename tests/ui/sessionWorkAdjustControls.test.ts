@@ -45,6 +45,7 @@ function handlers(over: Partial<SessionControlHandlers> = {}): SessionControlHan
   return {
     onPaint: vi.fn(),
     onStartRest: vi.fn(),
+    onBeginWorkSet: vi.fn(),
     onFinishExercise: vi.fn(),
     onSkipRest: vi.fn(),
     onFinishStation: vi.fn(),

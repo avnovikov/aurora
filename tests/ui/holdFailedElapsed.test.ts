@@ -57,6 +57,7 @@ function handlers(): SessionControlHandlers {
   return {
     onPaint: vi.fn(),
     onStartRest: vi.fn((_voice, onDone) => onDone()),
+    onBeginWorkSet: vi.fn(),
     onFinishExercise: vi.fn(),
     onSkipRest: vi.fn(),
     onFinishStation: vi.fn(),

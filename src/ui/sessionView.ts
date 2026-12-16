@@ -12,6 +12,7 @@ import {
 import {
   shouldShoutPulseLost,
   shoutPulseNotReadable,
+  type PulseWatchState,
 } from "../voice/pulseAlert";
 import { excludeExercise } from "../plan/exclusions";
 import { swapChoices, undoExclude, type ExcludeUndo } from "../plan/dayEdits";
@@ -43,7 +44,17 @@ import {
 } from "./sessionState";
 import { startWorkHold, type WorkHoldTimerHandle } from "./sessionWorkHold";
 import { loadMemories } from "../session/history";
-import { pulseConnectedAt, pulseDisconnected } from "./pulseState";
+import {
+  clearPulseShoutLatch,
+  markPulseShouted,
+  pulseConnectedAt,
+  pulseDisconnected,
+} from "./pulseState";
+import {
+  loadPulseGapStats,
+  pulseShoutThresholdMs,
+  recordAndSavePulseGap,
+} from "../pulse/pulseGapStats";
 import { attachSessionPulse, paintPulseReading, sessionHeartRateZone } from "./sessionPulse";
 import type { SessionViewOptions, ViewState } from "./sessionTypes";
 import { seedStationHold, startStationHold, type WarmupTimerHandle } from "./sessionWarmup";
@@ -129,6 +140,18 @@ function syncKettlebellCoachContext(item: PlannedWorkItem | null): void {
 function isHoldWorkItem(item: PlannedWorkItem | null): boolean {
   const exercise = exerciseForWorkItem(item);
   return exercise !== undefined && resolveExerciseTiming(exercise).effort === "hold";
+}
+
+/** Positive silence gap since the last valid BPM, or null if none to record. */
+function recoveredSilenceGapMs(
+  previous: PulseWatchState,
+  atMs: number,
+): number | null {
+  if (!previous.connected || previous.lastValidAtMs === null) {
+    return null;
+  }
+  const gapMs = atMs - previous.lastValidAtMs;
+  return gapMs > 0 ? gapMs : null;
 }
 
 function isRepWorkItem(item: PlannedWorkItem | null): boolean {
@@ -294,6 +317,12 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     resetCurrentSetProgress();
   };
 
+  /** Work set boundary: clear once-per-set shout latch, then enter work. */
+  const beginWorkSet = (): void => {
+    state.pulse = clearPulseShoutLatch(state.pulse);
+    state.phase = "work";
+  };
+
   const beginWorkAfterWarmup = (): void => {
     const getReady = enterWorkAfterWarmup(options.planned, state);
     void speakCoachLine("warmup_done");
@@ -302,12 +331,14 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       // Transition rest is not "after a KB set" — clear until real work starts.
       setKettlebellCoachContext(false);
       startRest(() => {
-        state.phase = "work";
+        beginWorkSet();
         syncKettlebellCoachContext(currentWork(options.planned, state));
         paint();
       }, true);
       return;
     }
+    // enterWorkAfterWarmup already set phase work — still clear the shout latch.
+    state.pulse = clearPulseShoutLatch(state.pulse);
     syncKettlebellCoachContext(currentWork(options.planned, state));
   };
 
@@ -540,7 +571,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       paint();
       startRest(
         () => {
-          state.phase = "work";
+          beginWorkSet();
           syncKettlebellCoachContext(currentWork(options.planned, state));
           paint();
         },
@@ -549,7 +580,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       );
       return;
     }
-    state.phase = "work";
+    beginWorkSet();
     syncKettlebellCoachContext(currentWork(options.planned, state));
     paint();
   };
@@ -560,6 +591,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       syncKettlebellCoachContext(currentWork(options.planned, state));
       startRest(onDone, withVoice, workRestTimedNext());
     },
+    onBeginWorkSet: beginWorkSet,
     onFinishExercise: finishExercise,
     onSkipRest: skipRest,
     onFinishStation: () => warmupHandle?.finish(),
@@ -640,8 +672,18 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     onPulseLostSim: tickPulseWatch,
     onPulseBpm: (bpm) => {
       const atMs = Date.now();
+      const previous = state.pulse;
+      const gapMs = recoveredSilenceGapMs(previous, atMs);
+      if (gapMs !== null) {
+        recordAndSavePulseGap(gapMs);
+      }
       state.bpm = bpm;
-      state.pulse = pulseConnectedAt(state.pulse, atMs);
+      let pulse = pulseConnectedAt(previous, atMs);
+      // Off-work: once-until-BPM latch — clear so a later gap can shout again.
+      if (state.phase !== "work") {
+        pulse = clearPulseShoutLatch(pulse);
+      }
+      state.pulse = pulse;
       appendLivePulseSample(pulseBuffer, options.planned, state, bpm, atMs);
       if (state.phase === "warmup" && !pendingLighten) {
         warmupBpmSamples.push({ bpm, atMs });
@@ -691,13 +733,14 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     handlers.onPaint();
   };
 
-  /** Coral from silence age, then shout once past the longer voice threshold. */
+  /** Coral from silence age; shout at most once per set past adaptive threshold. */
   function tickPulseWatch(): void {
     const now = Date.now();
     paintPulseReading(root, state, now);
-    if (shouldShoutPulseLost(state.pulse, now)) {
+    const thresholdMs = pulseShoutThresholdMs(loadPulseGapStats());
+    if (shouldShoutPulseLost(state.pulse, now, thresholdMs)) {
       shoutPulseNotReadable();
-      state.pulse = { ...state.pulse, lastShoutAtMs: now };
+      state.pulse = markPulseShouted(state.pulse, now);
     }
   }
 
