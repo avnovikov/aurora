@@ -1,9 +1,12 @@
 import { createKeyValueStore, readJson } from "../storage/keyValueStore";
 import { PULSE_GAP_KEY } from "../storage/storageKeys";
-import { PULSE_LOST_SHOUT_MS } from "../voice/pulseAlert";
+import { PULSE_LOST_SHOUT_MS, PULSE_LOST_UI_MS } from "../voice/pulseAlert";
 
-/** Ignore sub-half-second gaps (parse / tick jitter). */
-export const PULSE_GAP_NOISE_FLOOR_MS = 500;
+/**
+ * Only silences long enough for coral count as disconnect samples.
+ * Shorter intervals are normal BPM cadence (~1s), not lost-strap gaps.
+ */
+export const PULSE_GAP_NOISE_FLOOR_MS = PULSE_LOST_UI_MS;
 
 /** Need this many recovered gaps before mean+σ may raise the shout floor. */
 export const PULSE_GAP_MIN_SAMPLES = 5;

@@ -24,7 +24,7 @@ import {
 import { speakCoachLine } from "../voice/coachVoice";
 import { loadAthleteState } from "./athleteState";
 import { applyAddedLoadChange } from "./sessionLoadCousin";
-import { clearPulseShoutLatch, pulseConnectedAt, pulseLostSim } from "./pulseState";
+import { pulseConnectedAt, pulseLostSim } from "./pulseState";
 import { applyConnectHeartRateResult } from "./sessionPulse";
 import { currentWork } from "./sessionState";
 import { wireSwipe } from "./sessionSwipe";
@@ -39,6 +39,8 @@ export type SetStopReason = Extract<
 export interface SessionControlHandlers {
   onPaint: () => void;
   onStartRest: (withVoice: boolean, onDone: () => void) => void;
+  /** Next work set is starting — clear the once-per-set pulse shout latch. */
+  onBeginWorkSet: () => void;
   /**
    * Leave the current exercise. When `restBeforeNext` is set, rest that many
    * seconds on the next exercise before the first set (same as between sets).
@@ -338,7 +340,6 @@ export function completeSet(
   announceSetLoggedIfCompleted(stopReason, options.skipSetLoggedVoice === true);
   state.holdClockStopped = false;
   state.holdLiveSeconds = 0;
-  state.pulse = clearPulseShoutLatch(state.pulse);
   if (isLastSetOrSkipped(state.setIndex, item.dose.sets, stopReason)) {
     handlers.onFinishExercise(
       restBeforeNextExercise(stopReason, state.workIndex, planned.work.length, item.restSeconds),
@@ -476,6 +477,7 @@ function beginRest(
   state.restLeft = restSeconds;
   handlers.onPaint();
   handlers.onStartRest(true, () => {
+    handlers.onBeginWorkSet();
     state.phase = "work";
     handlers.onPaint();
   });

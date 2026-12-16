@@ -317,6 +317,12 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     resetCurrentSetProgress();
   };
 
+  /** Work set boundary: clear once-per-set shout latch, then enter work. */
+  const beginWorkSet = (): void => {
+    state.pulse = clearPulseShoutLatch(state.pulse);
+    state.phase = "work";
+  };
+
   const beginWorkAfterWarmup = (): void => {
     const getReady = enterWorkAfterWarmup(options.planned, state);
     void speakCoachLine("warmup_done");
@@ -325,12 +331,14 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       // Transition rest is not "after a KB set" — clear until real work starts.
       setKettlebellCoachContext(false);
       startRest(() => {
-        state.phase = "work";
+        beginWorkSet();
         syncKettlebellCoachContext(currentWork(options.planned, state));
         paint();
       }, true);
       return;
     }
+    // enterWorkAfterWarmup already set phase work — still clear the shout latch.
+    state.pulse = clearPulseShoutLatch(state.pulse);
     syncKettlebellCoachContext(currentWork(options.planned, state));
   };
 
@@ -563,7 +571,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       paint();
       startRest(
         () => {
-          state.phase = "work";
+          beginWorkSet();
           syncKettlebellCoachContext(currentWork(options.planned, state));
           paint();
         },
@@ -572,7 +580,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       );
       return;
     }
-    state.phase = "work";
+    beginWorkSet();
     syncKettlebellCoachContext(currentWork(options.planned, state));
     paint();
   };
@@ -583,6 +591,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       syncKettlebellCoachContext(currentWork(options.planned, state));
       startRest(onDone, withVoice, workRestTimedNext());
     },
+    onBeginWorkSet: beginWorkSet,
     onFinishExercise: finishExercise,
     onSkipRest: skipRest,
     onFinishStation: () => warmupHandle?.finish(),

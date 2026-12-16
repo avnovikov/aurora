@@ -45,10 +45,14 @@ describe("pulseShoutThresholdMs", () => {
   });
 
   it("keeps the 15s floor when mean+σ is below it", () => {
-    // Five 8s gaps → mean 8s, σ 0 → still floor 15s
-    const gaps = Array.from({ length: PULSE_GAP_MIN_SAMPLES }, () => 8_000);
+    // Five equal 10s coral-length gaps → mean 10s, σ 0 → still floor 15s
+    const gaps = Array.from({ length: PULSE_GAP_MIN_SAMPLES }, () => 10_000);
     const stats = statsFromGaps(...gaps);
     expect(pulseShoutThresholdMs(stats)).toBe(PULSE_LOST_SHOUT_MS);
+  });
+
+  it("does not treat normal BPM cadence as a disconnect sample", () => {
+    expect(recordPulseGap(EMPTY_PULSE_GAP_STATS, 1_000)).toEqual(EMPTY_PULSE_GAP_STATS);
   });
 
   it("raises above 15s when mean+σ exceeds the floor", () => {

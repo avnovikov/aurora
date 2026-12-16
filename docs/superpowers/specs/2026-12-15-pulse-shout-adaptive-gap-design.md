@@ -31,7 +31,7 @@ When a valid BPM arrives after a period with `lastValidAtMs` set:
 
 1. `gapMs = now - previousLastValidAtMs`
 2. If `gapMs` is positive and the strap was still treated as connected for that interval, update Welford stats: `n`, `meanMs`, `m2`
-3. Ignore tiny gaps below a noise floor (e.g. **&lt; 500ms**) so parse jitter does not dominate
+3. Ignore gaps shorter than coral (**&lt; 5s** / `PULSE_LOST_UI_MS`) so normal ~1s BPM cadence does not poison the stats
 
 ### Shout threshold
 
@@ -57,7 +57,7 @@ On shout: speak `pulse_not_readable` (louder); set `shoutedThisSet = true`; upda
 
 ### Resetting the once-per-set latch
 
-Clear `shoutedThisSet` when a **new work set** begins (set index advances, or work item changes, or hold/rep set is logged and the next set starts). Warm-up / cool-down / rest: latch **once until a valid BPM returns** (clear `shoutedThisSet` / segment flag on BPM recovery) so non-work phases do not spam either — without inventing a “set” there.
+Clear `shoutedThisSet` when a **new work set begins** (`beginWorkSet` / rest→work / warmup→work), not when the previous set is logged. Warm-up / cool-down / rest: latch **once until a valid BPM returns** (clear on BPM recovery) so non-work phases do not spam either.
 
 ### BLE disconnect
 

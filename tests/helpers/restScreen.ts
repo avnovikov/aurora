@@ -67,6 +67,7 @@ export function handlers(over: Partial<SessionControlHandlers> = {}): SessionCon
   return {
     onPaint: vi.fn(),
     onStartRest: vi.fn(),
+    onBeginWorkSet: vi.fn(),
     onFinishExercise: vi.fn(),
     onSkipRest: vi.fn(),
     onFinishStation: vi.fn(),
