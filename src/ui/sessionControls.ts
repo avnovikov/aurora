@@ -24,7 +24,7 @@ import {
 import { speakCoachLine } from "../voice/coachVoice";
 import { loadAthleteState } from "./athleteState";
 import { applyAddedLoadChange } from "./sessionLoadCousin";
-import { pulseConnectedAt, pulseLostSim } from "./pulseState";
+import { clearPulseShoutLatch, pulseConnectedAt, pulseLostSim } from "./pulseState";
 import { applyConnectHeartRateResult } from "./sessionPulse";
 import { currentWork } from "./sessionState";
 import { wireSwipe } from "./sessionSwipe";
@@ -338,6 +338,7 @@ export function completeSet(
   announceSetLoggedIfCompleted(stopReason, options.skipSetLoggedVoice === true);
   state.holdClockStopped = false;
   state.holdLiveSeconds = 0;
+  state.pulse = clearPulseShoutLatch(state.pulse);
   if (isLastSetOrSkipped(state.setIndex, item.dose.sets, stopReason)) {
     handlers.onFinishExercise(
       restBeforeNextExercise(stopReason, state.workIndex, planned.work.length, item.restSeconds),

@@ -98,7 +98,8 @@ describe("pulse chip on warm-up and when connected", () => {
   it("shows the chip on work and rest when connected", () => {
     const planned = planLegs();
     for (const state of [workView(planned), workRest(planned)]) {
-      state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null };
+      state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null,
+      shoutedThisSet: false };
       state.bpm = 142;
       const root = mount(planned, state);
       const chip = root.querySelector(".pulse-chip");

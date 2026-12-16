@@ -95,7 +95,8 @@ describe("sessionHeartRateZone", () => {
     const state = bareState();
     const now = 10_000;
     state.bpm = 100;
-    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null };
+    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null,
+      shoutedThisSet: false };
     expect(sessionHeartRateZone(state, now)).toBe("easy");
   });
 
@@ -103,7 +104,8 @@ describe("sessionHeartRateZone", () => {
     const state = bareState();
     const now = 10_000;
     state.bpm = 100;
-    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null };
+    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null,
+      shoutedThisSet: false };
     expect(sessionHeartRateZone(state, now + PULSE_LOST_UI_MS)).toBeNull();
   });
 });
@@ -116,6 +118,7 @@ describe("isPulseLost", () => {
       connected: true,
       lastValidAtMs,
       lastShoutAtMs: null,
+      shoutedThisSet: false,
     };
     return state;
   }
@@ -279,7 +282,8 @@ describe("pulse band colour", () => {
     saveProfile({ ...loadProfile(), restingHeartRateBpm: 60, maxHeartRateBpm: 180 });
     const state = bareState();
     state.bpm = 150;
-    state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null };
+    state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null,
+      shoutedThisSet: false };
     expect(pulseChipHtml(state)).toContain('data-hr-zone="work"');
     expect(pulseChipHtml(state)).toContain("150");
     expect(pulseChipHtml(state)).not.toContain("Pulse 150");
@@ -293,7 +297,8 @@ describe("pulse band colour", () => {
   it("drops the band colour when the strap has gone quiet", () => {
     const state = bareState();
     state.bpm = 150;
-    state.pulse = { connected: true, lastValidAtMs: Date.now() - PULSE_LOST_UI_MS, lastShoutAtMs: null };
+    state.pulse = { connected: true, lastValidAtMs: Date.now() - PULSE_LOST_UI_MS, lastShoutAtMs: null,
+      shoutedThisSet: false };
     expect(pulseChipHtml(state)).not.toContain("data-hr-zone");
 
     const chip = pulseChipStub();

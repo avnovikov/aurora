@@ -359,6 +359,7 @@ describe("pulse bar", () => {
       connected: true,
       lastValidAtMs: Date.now() - (PULSE_LOST_UI_MS + 1_000),
       lastShoutAtMs: null,
+      shoutedThisSet: false,
     };
     state.pulseStatus = PULSE_STRAP_DISCONNECTED;
     const bar = pulseBar(shellHtml(planned, state));
@@ -374,6 +375,7 @@ describe("pulse bar", () => {
       connected: true,
       lastValidAtMs: Date.now() - Math.floor(PULSE_LOST_UI_MS / 5),
       lastShoutAtMs: null,
+      shoutedThisSet: false,
     };
     expect(pulseBar(shellHtml(planned, state))).not.toMatch(
       /session-bar pulse-row pulse-lost/,
