@@ -611,6 +611,7 @@ html:has(.shell.session) {
   margin: 0 0 4px;
 }
 
+/* Full-width buttons shrink to equal halves, so Pause ↔ Restart moves nothing. */
 .session-bar .work-actions-hold {
   display: flex;
   gap: 8px;
@@ -624,11 +625,6 @@ html:has(.shell.session) {
   color: var(--background);
   border-color: var(--foreground);
   min-height: 52px;
-}
-
-/* Pause/Restart and Stop split line 1 evenly, so the label swap moves nothing. */
-.session-bar .work-actions .work-actions-hold .cta {
-  flex: 1 1 0;
 }
 
 /* Station Pause ↔ Unpause: footprint fits the longer label. */
