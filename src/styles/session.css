@@ -613,8 +613,6 @@ html:has(.shell.session) {
 
 .session-bar .work-actions-hold {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
 }
 
@@ -628,16 +626,16 @@ html:has(.shell.session) {
   min-height: 52px;
 }
 
+/* Pause/Restart and Stop split line 1 evenly, so the label swap moves nothing. */
+.session-bar .work-actions .work-actions-hold .cta {
+  flex: 1 1 0;
+}
+
 /* Station Pause ↔ Unpause: footprint fits the longer label. */
 .session-bar .work-actions .cta.station-pause-cta {
   min-width: 7.5rem;
 }
 
-.session-bar .work-actions .btn-quiet {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 12px;
-}
 /* Centring comes from the doodle's own viewBox (fitted in renderSvg.ts). */
 .session .doodle {
   max-height: 7rem;

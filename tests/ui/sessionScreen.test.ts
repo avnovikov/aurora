@@ -238,6 +238,8 @@ describe("dose as hero", () => {
     expect(bar).toContain("data-hold-pause");
     expect(bar).toContain(">Pause<");
     expect(bar).toContain("data-hold-stop");
+    expect(bar).toContain('class="cta" data-hold-pause');
+    expect(bar).toContain('class="cta" data-hold-stop');
     expect(bar.indexOf("data-hold-pause")).toBeLessThan(bar.indexOf("data-hold-stop"));
     expect(bar.indexOf("work-actions-hold")).toBeLessThan(bar.indexOf("data-log-set"));
 
