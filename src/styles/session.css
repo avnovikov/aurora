@@ -611,10 +611,9 @@ html:has(.shell.session) {
   margin: 0 0 4px;
 }
 
+/* Full-width buttons shrink to equal halves, so Pause ↔ Restart moves nothing. */
 .session-bar .work-actions-hold {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
 }
 
@@ -633,11 +632,6 @@ html:has(.shell.session) {
   min-width: 7.5rem;
 }
 
-.session-bar .work-actions .btn-quiet {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 12px;
-}
 /* Centring comes from the doodle's own viewBox (fitted in renderSvg.ts). */
 .session .doodle {
   max-height: 7rem;

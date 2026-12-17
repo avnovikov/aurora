@@ -119,7 +119,7 @@ function holdPauseRestartButtonHtml(options: HoldBarOptions): string {
     return "";
   }
   const label = options.holdPaused ? "Restart" : "Pause";
-  return `<button type="button" class="btn-quiet" data-hold-pause>${label}</button>`;
+  return `<button type="button" class="cta" data-hold-pause>${label}</button>`;
 }
 
 function holdStopButtonHtml(options: HoldBarOptions): string {
@@ -127,7 +127,7 @@ function holdStopButtonHtml(options: HoldBarOptions): string {
     return "";
   }
   const disabled = options.holdStopped ? " disabled" : "";
-  return `<button type="button" class="btn-quiet" data-hold-stop${disabled}>Stop</button>`;
+  return `<button type="button" class="cta" data-hold-stop${disabled}>Stop</button>`;
 }
 
 /** Success copy the pulse chip already conveys — keep the status line quiet. */
