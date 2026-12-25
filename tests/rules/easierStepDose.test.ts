@@ -77,9 +77,9 @@ describe("easierStepDose", () => {
       ctx,
       { now: NOW },
     );
-    // standards.advanced 55 − RIR 2, no REP_CAP
-    expect(dosed.tier).toBe("advanced");
-    expect(dosed.dose.reps).toBe(53);
+    // First-time march borrows the fresh Hip Thrust cousin (#429), not easier-step 53.
+    expect(dosed.tier).toBe("elite");
+    expect(dosed.dose.reps).toBe(75);
     expect(dosed.dose.reps).toBeGreaterThan(REP_CAP.advanced);
   });
 

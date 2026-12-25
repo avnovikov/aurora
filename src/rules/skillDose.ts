@@ -39,9 +39,19 @@ export type ApplySkillDoseOptions = {
   provenBestFloor?: boolean;
   /** Use this tier instead of `effectiveSkillTier` (#373 easier-step). */
   forceTier?: SkillTier;
-  /** Skip REP_CAP / hold dose caps (#373 easier-step path). */
+  /** Skip REP_CAP / hold dose caps (#373 easier-step, #429 cousin first-dose). */
   skipDoseCap?: boolean;
+  /** Cousin first-dose: work from mapped capacity instead of the tier table (#429). */
+  capacityReps?: number;
 };
+
+/** Working units from a mapped cousin capacity (#429). */
+function workingRepsFromCapacity(capacity: number, targetRir: number): number {
+  if (!Number.isFinite(capacity)) {
+    throw new Error(`capacity must be finite; got ${capacity}`);
+  }
+  return Math.max(1, Math.round(capacity) - targetRir);
+}
 
 /**
  * Tier table − RIR, then optional proven-best floor and dose cap.
@@ -55,7 +65,10 @@ function workingRepsForDose(
   memory: ExerciseMemory,
   options: ApplySkillDoseOptions | undefined,
 ): number {
-  const fromTier = workingRepsForTier(standards, tier, targetRir);
+  const fromTier =
+    options?.capacityReps !== undefined
+      ? workingRepsFromCapacity(options.capacityReps, targetRir)
+      : workingRepsForTier(standards, tier, targetRir);
   const useCaps = !options?.skipDoseCap;
   let working =
     useCaps && options?.provenBestFloor && memory.bestReps !== undefined
@@ -73,7 +86,7 @@ function workingRepsForDose(
 /**
  * Scale template dose toward the athlete’s tier standard, at no less than the
  * tier's RIR and never above its rep or hold cap (`doseCaps`), unless
- * `skipDoseCap` (easier-than-working-step path, #373).
+ * `skipDoseCap` (easier-than-working-step path #373, cousin first-dose #429).
  */
 export function applySkillDose(
   dose: Dose,

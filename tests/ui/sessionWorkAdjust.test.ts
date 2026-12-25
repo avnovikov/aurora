@@ -63,7 +63,7 @@ describe("replaceWorkMove", () => {
     expect(next.dose.sets).toBeGreaterThan(0);
   });
 
-  it("doses an easier ladder move without REP_CAP when tip is elite (#373)", () => {
+  it("doses a first-time easier ladder move from a fresh elite cousin (#429)", () => {
     const planned = planLegs();
     const item = { ...planned.work[0]!, dose: { ...planned.work[0]!.dose, targetRir: 2 } };
     const now = new Date();
@@ -88,8 +88,8 @@ describe("replaceWorkMove", () => {
       }),
     });
     expect(next.exerciseId).toBe("ntc_glute_bridge_march");
-    // advanced table 55 − RIR 2, uncapped (above REP_CAP.advanced = 20)
-    expect(next.dose.reps).toBe(53);
+    // Cousin fraction 50/54 mapped onto march elite 83, minus RIR 2, uncapped.
+    expect(next.dose.reps).toBe(75);
   });
 });
 
