@@ -158,9 +158,9 @@ export interface UserProfile {
   palette: PaletteKey;
   /** The weight the athlete owns (dumbbell, kettlebell, vest): what "Add weight" puts on in a session. */
   addWeightKg: number;
-  /** Pulse sitting still. Bottom of the training bands. */
+  /** Pulse sitting still. Used for morning readiness; Polar zones ignore it. */
   restingHeartRateBpm: number;
-  /** Highest pulse the athlete reaches. Top of the training bands. */
+  /** Highest pulse the athlete reaches. Polar zones are percents of this max. */
   maxHeartRateBpm: number;
 }
 

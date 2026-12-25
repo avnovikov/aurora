@@ -97,7 +97,7 @@ describe("sessionHeartRateZone", () => {
     state.bpm = 100;
     state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null,
       shoutedThisSet: false };
-    expect(sessionHeartRateZone(state, now)).toBe("easy");
+    expect(sessionHeartRateZone(state, now)).toBe("very_light");
   });
 
   it("returns nothing when the strap is lost", () => {
@@ -278,20 +278,20 @@ describe("pulse band colour", () => {
     } as unknown as HTMLElement;
   }
 
-  it("marks the live reading with its Karvonen band", () => {
+  it("marks the live reading with its Polar band", () => {
     saveProfile({ ...loadProfile(), restingHeartRateBpm: 60, maxHeartRateBpm: 180 });
     const state = bareState();
     state.bpm = 150;
     state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null,
       shoutedThisSet: false };
-    expect(pulseChipHtml(state)).toContain('data-hr-zone="work"');
+    expect(pulseChipHtml(state)).toContain('data-hr-zone="hard"');
     expect(pulseChipHtml(state)).toContain("150");
     expect(pulseChipHtml(state)).not.toContain("Pulse 150");
 
     const chip = pulseChipStub();
     paintPulseReading(rootFor(chip), state);
     expect(chip.textContent).toBe("150");
-    expect(chip.zone).toBe("work");
+    expect(chip.zone).toBe("hard");
   });
 
   it("drops the band colour when the strap has gone quiet", () => {
@@ -302,7 +302,7 @@ describe("pulse band colour", () => {
     expect(pulseChipHtml(state)).not.toContain("data-hr-zone");
 
     const chip = pulseChipStub();
-    chip.zone = "work";
+    chip.zone = "hard";
     paintPulseReading(rootFor(chip), state);
     expect(chip.zone).toBeNull();
   });

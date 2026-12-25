@@ -89,14 +89,14 @@ describe("rest pulse", () => {
     vi.unstubAllGlobals();
   });
 
-  it("asks on the first second above Get ready when the pulse is already easy", () => {
+  it("asks on the first second above Get ready when the pulse is already very light", () => {
     const { root, cue } = restRoot();
     const handle = startRestTimer(
       root,
       restState(GET_READY_AT_SECONDS_LEFT + 2),
       true,
       vi.fn(),
-      { readZone: () => "easy" },
+      { readZone: () => "very_light" },
     );
 
     advanceSeconds(1);
@@ -107,9 +107,9 @@ describe("rest pulse", () => {
     handle.clear();
   });
 
-  it("asks once when the pulse drops to easy, and does not ask again", () => {
+  it("asks once when the pulse drops to very light, and does not ask again", () => {
     const { root, cue } = restRoot();
-    let zone: HeartRateZone | null = "work";
+    let zone: HeartRateZone | null = "moderate";
     const handle = startRestTimer(root, restState(20), true, vi.fn(), {
       readZone: () => zone,
     });
@@ -117,15 +117,15 @@ describe("rest pulse", () => {
     advanceSeconds(1);
     expect(countSpoken(REST_GO_ON.text)).toBe(0);
 
-    zone = "easy";
+    zone = "very_light";
     advanceSeconds(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(countSpoken(REST_GO_ON.text)).toBe(1);
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
-    zone = "work";
+    zone = "moderate";
     advanceSeconds(1);
-    zone = "easy";
+    zone = "very_light";
     advanceSeconds(5);
     expect(countSpoken(REST_GO_ON.text)).toBe(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
@@ -133,16 +133,16 @@ describe("rest pulse", () => {
     handle.clear();
   });
 
-  it("does not offer go-on when the pulse is only steady", () => {
+  it("offers go-on when the pulse is light", () => {
     const { root, cue } = restRoot();
     const handle = startRestTimer(root, restState(20), true, vi.fn(), {
-      readZone: () => "steady",
+      readZone: () => "light",
     });
 
-    advanceSeconds(5);
-    expect(countSpoken(REST_GO_ON.text)).toBe(0);
-    expect(cue.textContent).not.toBe(REST_GO_ON.text);
-    expect(root.hasAttribute("data-rest-go-on")).toBe(false);
+    advanceSeconds(1);
+    expect(countSpoken(REST_GO_ON.text)).toBe(1);
+    expect(cue.textContent).toBe(REST_GO_ON.text);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
     handle.clear();
   });
@@ -150,7 +150,7 @@ describe("rest pulse", () => {
   it("shows the go-on cue without speaking when voice is off", () => {
     const { root, cue } = restRoot();
     const handle = startRestTimer(root, restState(20), false, vi.fn(), {
-      readZone: () => "easy",
+      readZone: () => "very_light",
     });
 
     advanceSeconds(1);
@@ -168,7 +168,7 @@ describe("rest pulse", () => {
       restState(GET_READY_AT_SECONDS_LEFT + 2),
       true,
       vi.fn(),
-      { readZone: () => "easy" },
+      { readZone: () => "very_light" },
     );
 
     advanceSeconds(1);
@@ -186,7 +186,7 @@ describe("rest pulse", () => {
   it("speaks get ready / 5→1 / go with an empty cue when pulse offers no go-on", () => {
     const { root, cue } = restRoot();
     const onDone = vi.fn();
-    // Start at 11 so the first tick lands on get_ready (10); no easy zone → no go-on paint.
+    // Start at 11 so the first tick lands on get_ready (10); no rested zone → no go-on paint.
     const handle = startRestTimer(
       root,
       restState(GET_READY_AT_SECONDS_LEFT + 1),
@@ -225,7 +225,7 @@ describe("rest pulse", () => {
       restState(GET_READY_AT_SECONDS_LEFT + 2),
       true,
       vi.fn(),
-      { readZone: () => "easy" },
+      { readZone: () => "very_light" },
     );
     advanceSeconds(1);
     expect(goOn.cue.textContent).toBe(REST_GO_ON.text);
@@ -237,7 +237,7 @@ describe("rest pulse", () => {
       restState(1),
       true,
       vi.fn(),
-      { readZone: () => "work" },
+      { readZone: () => "moderate" },
     );
     advanceSeconds(1);
     expect(extend.cue.textContent).toBe(REST_EXTEND.text);
@@ -247,7 +247,7 @@ describe("rest pulse", () => {
   it("clears the go-on flag on finish", () => {
     const { root } = restRoot();
     const handle = startRestTimer(root, restState(20), true, vi.fn(), {
-      readZone: () => "easy",
+      readZone: () => "very_light",
     });
 
     advanceSeconds(1);
@@ -261,7 +261,7 @@ describe("rest pulse", () => {
   it("clears the go-on flag on clear", () => {
     const { root } = restRoot();
     const handle = startRestTimer(root, restState(20), true, vi.fn(), {
-      readZone: () => "easy",
+      readZone: () => "very_light",
     });
 
     advanceSeconds(1);
@@ -278,7 +278,7 @@ describe("rest pulse", () => {
       restState(GET_READY_AT_SECONDS_LEFT + 1),
       true,
       onDone,
-      { readZone: () => "easy" },
+      { readZone: () => "very_light" },
     );
 
     advanceSeconds(GET_READY_AT_SECONDS_LEFT + 1);
@@ -291,7 +291,7 @@ describe("rest pulse", () => {
 
   it("adds rest again on a second hot expiry, then ends once the pulse settles", () => {
     const { root, left, cue } = restRoot();
-    let zone: HeartRateZone | null = "work";
+    let zone: HeartRateZone | null = "moderate";
     const onDone = vi.fn();
     const handle = startRestTimer(root, restState(1), true, onDone, {
       readZone: () => zone,
@@ -308,7 +308,7 @@ describe("rest pulse", () => {
     expect(left.textContent).toBe(String(REST_ADD_SECONDS));
     expect(countSpoken(REST_EXTEND.text)).toBe(2);
 
-    zone = "steady";
+    zone = "light";
     advanceSeconds(REST_ADD_SECONDS);
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(countSpoken(REST_EXTEND.text)).toBe(2);
@@ -320,7 +320,7 @@ describe("rest pulse", () => {
     const { root, left, cue } = restRoot();
     const onDone = vi.fn();
     const handle = startRestTimer(root, restState(1), false, onDone, {
-      readZone: () => "work",
+      readZone: () => "moderate",
     });
 
     advanceSeconds(1);
@@ -431,7 +431,7 @@ describe("rest pulse", () => {
       const { handle, onDone } = startRest({
         restLeft: 1,
         withVoice: true,
-        readZone: () => "work",
+        readZone: () => "moderate",
       });
 
       advanceSeconds(1);

@@ -32,7 +32,7 @@ The tutorial consists of eight parts: setup, Library, Plan, Today, Session, Prog
 On first launch the app opens **Your setup** before the main tab bar. If setup is already done, open **Settings** and use the **You** tab. The fields are the same.
 
 1. Enter bodyweight in kilograms. The value feeds pull-up and dip load estimates.
-2. Enter resting heart rate in bpm (pulse sitting still; the bottom of your training bands) and max heart rate in bpm (the top of those bands).
+2. Enter resting heart rate in bpm (pulse sitting still; used for morning readiness) and max heart rate in bpm (Polar zones are percents of this max).
 
     <img src="../help/screenshots/01-settings.png" width="280" alt="Settings — Your setup">
 
@@ -114,7 +114,7 @@ The Session replaces the tab bar until you finish. It runs warm-up → work → 
 
 5. On **rep** sets: adjust the next dose with the stepper when shown, then **Log set** (or swipe left) when the set is done. Use the scrollable exercise row for Swap / Easier / Skip today / Never again / **Couldn't finish** / **Skip set** only if you need them — leave them alone on this first morning unless a move is unsafe.
 6. On **timed holds**: the clock does **not** auto-rest at 0. Stay on the attempt; the display can count past the prescription. **Stop** freezes the clock and pastes elapsed seconds into the log field. **Pause** freezes; the same control becomes **Restart** and resets the attempt from the full hold. Edit the log with +/− if needed, then **Log set** or **Couldn't finish**. A forward swipe can also commit (and will paste a still-running clock when needed).
-7. Between work sets, rest screens show the countdown and the next move’s doodle. If pulse is connected and still high, rest may hold; follow the on-screen prompt. Longer rests may offer “go on” only when the strap zone is easy.
+7. Between work sets, rest screens show the countdown and the next move’s doodle. If pulse is connected and still high, rest may hold; follow the on-screen prompt. Longer rests may offer “go on” when the strap zone is very light or light.
 8. Use warm-up **Not for me** only if a warm-up move is unsafe for you today. The session substitutes and continues. Do not use it for ordinary difficulty on this pass.
 
 ### Cool-down and rating

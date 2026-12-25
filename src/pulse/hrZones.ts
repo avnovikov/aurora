@@ -1,20 +1,21 @@
-/** Five training bands from resting and max heart rate (Karvonen). */
+/** Five Polar sport zones as a percent of max heart rate. */
 
-export const HEART_RATE_ZONES = ["easy", "steady", "work", "hard", "max"] as const;
+export const HEART_RATE_ZONES = [
+  "very_light",
+  "light",
+  "moderate",
+  "hard",
+  "maximum",
+] as const;
 
 export type HeartRateZone = (typeof HEART_RATE_ZONES)[number];
 
-export interface HeartRateBounds {
-  restingBpm: number;
-  maxBpm: number;
-}
-
-/** Lower edge of each band as a fraction of heart-rate reserve. Below 0.6 is easy. */
+/** Lower edge of each band as a fraction of max heart rate. Below 0.6 is very light. */
 const ZONE_LOWER_EDGE: readonly { zone: HeartRateZone; from: number }[] = [
-  { zone: "max", from: 0.9 },
+  { zone: "maximum", from: 0.9 },
   { zone: "hard", from: 0.8 },
-  { zone: "work", from: 0.7 },
-  { zone: "steady", from: 0.6 },
+  { zone: "moderate", from: 0.7 },
+  { zone: "light", from: 0.6 },
 ];
 
 function assertFiniteBpm(bpm: number): void {
@@ -23,30 +24,24 @@ function assertFiniteBpm(bpm: number): void {
   }
 }
 
-function heartRateReserve(bounds: HeartRateBounds): number {
-  const reserve = bounds.maxBpm - bounds.restingBpm;
-  if (!Number.isFinite(reserve) || reserve <= 0) {
-    throw new Error(
-      `max heart rate must be above resting; got resting ${bounds.restingBpm}, max ${bounds.maxBpm}`,
-    );
+function requireMaxBpm(maxBpm: number): number {
+  if (!Number.isFinite(maxBpm) || maxBpm <= 0) {
+    throw new Error(`max heart rate must be a positive number; got ${maxBpm}`);
   }
-  return reserve;
-}
-
-/** How far `bpm` has climbed from resting toward max (0 at resting, 1 at max). */
-function reserveFraction(bpm: number, bounds: HeartRateBounds): number {
-  return (bpm - bounds.restingBpm) / heartRateReserve(bounds);
+  return maxBpm;
 }
 
 function zoneForFraction(fraction: number): HeartRateZone {
-  return ZONE_LOWER_EDGE.find((band) => fraction >= band.from)?.zone ?? "easy";
+  for (const band of ZONE_LOWER_EDGE) {
+    if (fraction >= band.from) {
+      return band.zone;
+    }
+  }
+  return "very_light";
 }
 
-/**
- * Band for a live pulse. Reserve is max minus resting; the fraction is how far
- * the reading has climbed from resting toward max.
- */
-export function heartRateZone(bpm: number, bounds: HeartRateBounds): HeartRateZone {
+/** Band for a live pulse as a Polar percent of max heart rate. */
+export function heartRateZone(bpm: number, maxBpm: number): HeartRateZone {
   assertFiniteBpm(bpm);
-  return zoneForFraction(reserveFraction(bpm, bounds));
+  return zoneForFraction(bpm / requireMaxBpm(maxBpm));
 }
