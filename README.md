@@ -4,7 +4,7 @@
 [![CI](https://github.com/avnovikov/aurora/actions/workflows/ci.yml/badge.svg)](https://github.com/avnovikov/aurora/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/avnovikov/aurora?include_prereleases&style=flat)](https://github.com/avnovikov/aurora/releases)
 
-**Latest published release: [v0.1.4](https://github.com/avnovikov/aurora/releases/tag/v0.1.4)** (November 2026). Day-to-day work targets **`dev`**; **`mvp`** / `release/**` cut the next APK. This README describes the product as on **`dev`** (includes History weeks, Body balance, and session hold controls already past 0.1.4). App id `com.aurora.alvorada` (registered in Android Developer Console).
+**Latest published release: [v0.1.5](https://github.com/avnovikov/aurora/releases/tag/v0.1.5)** (December 2026). Day-to-day work targets **`dev`**; **`mvp`** / `release/**` cut the next APK. This README describes the product as in **v0.1.5**. App id `com.aurora.alvorada` (registered in Android Developer Console). Release notes: [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
 
 **Aurora** is private, local-first calisthenics training for Android. **Rassvet** (Рассвет, “dawn”) is the soul mark shown in the app. The UI and spoken voice are British English (`en-GB`).
 
@@ -25,9 +25,9 @@ Four gaps in the apps I used are why I wrote Aurora.
 
 ## Download
 
-**[Download Aurora v0.1.4 for Android](https://github.com/avnovikov/aurora/releases/latest)**
+**[Download Aurora v0.1.5 for Android](https://github.com/avnovikov/aurora/releases/latest)**
 
-Install the APK by allowing installation from your browser or file manager when Android asks. Building or sideloading from **`dev`** gets the session and Progress work listed under [On `dev` since 0.1.4](#on-dev-since-014) before the next GitHub Release.
+Install the APK by allowing installation from your browser or file manager when Android asks.
 
 **Updates with [Obtainium](https://github.com/ImranR98/Obtainium):** add the repo URL `https://github.com/avnovikov/aurora`, or open the one-tap link [Add Aurora in Obtainium](obtainium://add/https://github.com/avnovikov/aurora) on a phone that already has Obtainium installed.
 
@@ -131,17 +131,17 @@ Screenshots for every surface live under `docs/help/screenshots/`. They are take
 
 ---
 
-## On `dev` since 0.1.4
-
-The published APK is still **0.1.4**. These product changes are already on **`dev`** and intended for the next release cut (sideload / `cap:sync` builds include them today):
+## What's new in 0.1.5
 
 | Area | What changed |
 |------|----------------|
 | **Session · work holds** | No auto-rest at 0. **Stop** pastes elapsed into the log; **Pause** / **Restart** for the attempt; Log / Couldn't finish / swipe paste a running clock when needed |
 | **Session · stations** | Warm-up and cool-down **Pause** / **Unpause**; cool-down **Start** opens a 10s **Get ready** (voice 5–1–Go) before the first stretch |
-| **Session · warm-up** | Warm-up substitutes avoid moves already in today’s work slots |
+| **Session · warm-up** | Consecutive repeats of the same station are split across the warm-up; substitutes avoid moves already in today’s work slots |
+| **Session · rest** | Go-on is offered only after 3/4 of the rest, and only while Polar heart-rate is very light or light |
+| **Session · pulse** | Heart-rate bands are Polar percent of max; one shout per set, with an adaptive gap |
+| **Plan / dose** | First-time work can borrow dose from same-ladder cousins; B-day dosing stays one tier below; raise-only re-dose from PBs; C-day focus fixes; one never-logged work move when every planned slot is already logged |
 | **Progress** | Level profile **+/−** since the last training day; tip maturity (soft higher rungs need enough training days); declared-only rungs do not steal “current” |
-| **Plan / dose** | Easier-step (B-day) dosing one tier below the athlete without REP_CAP squash; raise-only re-dose of queued days from PBs; C-day focus / block identity fixes |
 | **Library** | **Logged sets** capped at five recent sessions with History-style reps-by-set; Generate builds a 3-day skill block; planche ladder chain fix |
 
 Full walkthrough and tab detail: [First-morning tutorial](docs/tutorial/take-your-first-morning-with-aurora.md) · [Shell-tab reference](docs/reference/aurora-shell-tabs.md).
