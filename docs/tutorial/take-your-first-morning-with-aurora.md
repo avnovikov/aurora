@@ -8,7 +8,7 @@ The path is Settings, Library, Plan, Today, Session, Progress, History, Body. By
 
 The tutorial assumes you can sideload an Android APK, train bodyweight or bar work at a beginner or intermediate level, and read short British English on a phone.
 
-Screenshots use the Rassvet palette (brass on near-black) and the browser preview. History, Body, and Progress show eight weeks of invented sample training (Upper body · B and Lower body · A, with no pulling), so those screens are not empty. Your own screens will differ. The walkthrough matches the current **`dev`** build (published APK is **v0.1.4**; session hold controls and Progress day deltas are already on `dev` — see [On `dev` since 0.1.4](../../README.md#on-dev-since-014)).
+Screenshots use the Rassvet palette (brass on near-black) and the browser preview. History, Body, and Progress show eight weeks of invented sample training (Upper body · B and Lower body · A, with no pulling), so those screens are not empty. Your own screens will differ. The walkthrough matches the current **v0.1.5** build — see [What's new in 0.1.5](../../README.md#whats-new-in-015).
 
 ## Background
 
@@ -22,7 +22,7 @@ The tutorial consists of eight parts: setup, Library, Plan, Today, Session, Prog
 
 ## Before you start
 
-1. Install the Aurora APK from the [latest GitHub Release](https://github.com/avnovikov/aurora/releases/latest) (**v0.1.4** at time of writing), or a sideload / `cap:sync` build from **`dev`** if you want the newest Session and Progress behaviour before the next GitHub cut. Confirm the signing certificate SHA-256 against the root README if you want to verify a release APK.
+1. Install the Aurora APK from the [latest GitHub Release](https://github.com/avnovikov/aurora/releases/latest) (**v0.1.5** at time of writing). Confirm the signing certificate SHA-256 against the root README if you want to verify a release APK.
 2. Keep about 35–45 minutes free for a full first session. A browser preview (`npm run dev -- --host`) is enough for setup and browsing only; a pulse strap needs the Android app.
 3. Keep phone sound on. Starting a session turns on the coach voice (rests speak Get ready… then 5–1–Go when the rest is long enough).
 4. Clear floor space and have any gear you own nearby. You will mark gear in Settings; the planner respects what you own.
@@ -191,7 +191,7 @@ In this tutorial you filled You and Gear, seeded Upper body, browsed Library (do
 | Doc | What it holds |
 |-----|----------------|
 | [Shell tabs reference](../reference/aurora-shell-tabs.md) | Tab, Session controls, and storage lookup |
-| [Root README — On `dev` since 0.1.4](../../README.md#on-dev-since-014) | Pre-release feature list vs the published APK |
+| [Root README — What's new in 0.1.5](../../README.md#whats-new-in-015) | Product changes in the published 0.1.5 APK |
 | [Privacy](../PRIVACY.md) | Local-only data; GDPR and CCPA/CPRA |
 | [Terms](../TERMS.md) | Use conditions and disclaimer |
 | [Root README](../../README.md) | Install, signing fingerprint, develop commands |
