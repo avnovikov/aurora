@@ -1,10 +1,5 @@
-import { sessionAgeWeight } from "../body/aggregate";
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
-import {
-  inferTierFromBest,
-  standardsFor,
-  stepDown,
-} from "../domain/skillTier";
+import { stepDown } from "../domain/skillTier";
 import type { Dose, Exercise, ExerciseMemory, SkillTier } from "../domain/types";
 import {
   familyOf,
@@ -12,58 +7,17 @@ import {
   type LadderMember,
   type StepContext,
 } from "../plan/ladderSteps";
-import { ageInDays, maxOf, testedTier } from "../progress/levelEvidence";
 import { libraryFamilyLadderIndex } from "../progress/familyLadderIndex";
-import { PROFILE_VOTE_MIN_WEIGHT } from "../progress/profileVotes";
+import { maxOf } from "../progress/levelEvidence";
+import { bodyFreshEvidenceTier, isBodyFresh } from "./bodyFreshDose";
+import { cousinFirstDosePlan, hasOwnTrainingLog } from "./cousinFirstDose";
 import { applySkillDose, effectiveSkillTier, type ApplySkillDoseOptions } from "./skillDose";
 
-/** Body Overall freshness weight for a session timestamp. */
-function bodySessionWeight(lastSessionAt: string, now: Date): number {
-  return sessionAgeWeight(ageInDays(lastSessionAt, now));
-}
-
-/**
- * PB aged for dosing only (#373): Body Overall curve. No lastSessionAt → unused.
- */
-export function decayedBestReps(
-  memory: ExerciseMemory,
-  now: Date = new Date(),
-): number | undefined {
-  if (memory.bestReps === undefined || !memory.lastSessionAt) {
-    return undefined;
-  }
-  const weight = bodySessionWeight(memory.lastSessionAt, now);
-  return Math.max(0, Math.floor(memory.bestReps * weight));
-}
-
-/** Same freshness gate as Progress profile votes (#333). */
-export function isBodyFresh(
-  memory: ExerciseMemory,
-  now: Date = new Date(),
-): boolean {
-  if (!memory.lastSessionAt) {
-    return false;
-  }
-  return bodySessionWeight(memory.lastSessionAt, now) >= PROFILE_VOTE_MIN_WEIGHT;
-}
-
-/**
- * Athlete-tier evidence from one move under Body freshness: tested tiers when
- * Body-fresh, plus tier inferred from decayed bestReps.
- */
-export function bodyFreshEvidenceTier(
-  memory: ExerciseMemory,
-  exercise: Exercise,
-  now: Date = new Date(),
-): SkillTier | undefined {
-  const tested = isBodyFresh(memory, now) ? testedTier(memory) : undefined;
-  const standards = standardsFor(exercise);
-  const decayed = decayedBestReps(memory, now);
-  if (!standards || decayed === undefined) {
-    return tested;
-  }
-  return maxOf([tested, inferTierFromBest(decayed, standards)]);
-}
+export {
+  bodyFreshEvidenceTier,
+  decayedBestReps,
+  isBodyFresh,
+} from "./bodyFreshDose";
 
 export type EasierStepDosePlan = {
   /** Tier used for standards − RIR (already one below athlete). */
@@ -199,9 +153,32 @@ export function stepContextFromAthlete(
   });
 }
 
+function applyCousinFirstDose(
+  dose: Dose,
+  exercise: Exercise,
+  memory: ExerciseMemory,
+  ctx: StepContext,
+  now: Date,
+  doseOptions: ApplySkillDoseOptions,
+): { dose: Dose; tier: SkillTier; applied: boolean } | null {
+  if (hasOwnTrainingLog(memory)) {
+    return null;
+  }
+  const cousin = cousinFirstDosePlan(exercise, ctx, now);
+  if (!cousin) {
+    return null;
+  }
+  return applySkillDose(dose, exercise, memory, {
+    ...doseOptions,
+    forceTier: cousin.tier,
+    skipDoseCap: true,
+    capacityReps: cousin.capacity,
+  });
+}
+
 /**
- * Skill dose that applies the easier-step plan (#373) when the move sits below
- * the working step; otherwise the normal capped path.
+ * Skill dose for the planner: cousin first-time (#429), then easier-step (#373),
+ * otherwise the normal capped path. Own logged history skips the cousin borrow.
  */
 export function applySkillDoseForContext(
   dose: Dose,
@@ -211,6 +188,17 @@ export function applySkillDoseForContext(
   options?: ApplySkillDoseOptions & { now?: Date },
 ): { dose: Dose; tier: SkillTier; applied: boolean } {
   const { now = new Date(), ...doseOptions } = options ?? {};
+  const cousinDose = applyCousinFirstDose(
+    dose,
+    exercise,
+    memory,
+    ctx,
+    now,
+    doseOptions,
+  );
+  if (cousinDose) {
+    return cousinDose;
+  }
   const plan = easierStepDosePlan(exercise.id, ctx, now);
   if (!plan) {
     return applySkillDose(dose, exercise, memory, doseOptions);
