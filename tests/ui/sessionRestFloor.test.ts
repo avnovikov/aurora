@@ -136,13 +136,16 @@ describe("rest timer: go-on accent and the last-5-s stepper lock", () => {
   it("flags the go-on offer on the root, and drops the flag for the extension and on clear", () => {
     const root = restDom();
     zone = "very_light";
-    const state = { restLeft: 30 } as ViewState;
+    const restSeconds = 60;
+    const threeQuartersMs = 45_000;
+    const remainingAfterThreeQuartersMs = 15_000;
+    const state = { restLeft: restSeconds } as ViewState;
     const handle = startRestTimer(root, state, false, vi.fn(), { readZone: () => zone });
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(threeQuartersMs);
     expect(root.querySelector("[data-rest-cue]")?.textContent).toBe(REST_GO_ON.text);
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
     zone = "hard";
-    vi.advanceTimersByTime(29_000);
+    vi.advanceTimersByTime(remainingAfterThreeQuartersMs);
     expect(root.querySelector("[data-rest-cue]")?.textContent).toBe(REST_EXTEND.text);
     expect(root.hasAttribute("data-rest-go-on")).toBe(false);
     handle.clear();

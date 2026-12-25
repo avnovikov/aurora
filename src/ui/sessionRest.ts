@@ -69,6 +69,8 @@ export interface RestTimerOptions {
 }
 
 interface RestTickState {
+  /** Length of this rest stretch: initial rest, or 30 after a +30. */
+  restDuration: number;
   /** Go-on was offered: block a second ask, extensions included. */
   alreadyAsked: boolean;
   heldCue: CoachLine | null;
@@ -88,6 +90,7 @@ export function startRestTimer(
   const readZone = options.readZone ?? (() => null);
   const timedNext = options.timedNext === true;
   const tickState: RestTickState = {
+    restDuration: state.restLeft,
     alreadyAsked: false,
     heldCue: null,
     schedule: restSchedule(state.restLeft, withVoice, timedNext),
@@ -137,12 +140,29 @@ export function startRestTimer(
   const extendRest = (): void => {
     // One go-on ask for the whole rest, including later extensions.
     state.restLeft = REST_ADD_SECONDS;
+    tickState.restDuration = REST_ADD_SECONDS;
     tickState.schedule = restSchedule(state.restLeft, withVoice, timedNext);
     tickState.spokenForRest.clear();
     const extendLine = pickLine("rest_extend");
     tickState.heldCue = extendLine;
     paint();
     speakLine(extendLine);
+  };
+
+  const offerRestedGoOnIfDue = (zone: HeartRateZone | null): void => {
+    const due = shouldOfferRestedGoOn({
+      zone,
+      secondsLeft: state.restLeft,
+      restDuration: tickState.restDuration,
+      alreadyAsked: tickState.alreadyAsked,
+    });
+    if (!due) {
+      return;
+    }
+    tickState.alreadyAsked = true;
+    const goOnLine = pickLine("rest_go_on");
+    tickState.heldCue = goOnLine;
+    speakLine(goOnLine);
   };
 
   const onTick = (): RestTickOutcome => {
@@ -156,18 +176,7 @@ export function startRestTimer(
       speakZeroCueThenFinish();
       return "finished";
     }
-    if (
-      shouldOfferRestedGoOn({
-        zone,
-        secondsLeft: state.restLeft,
-        alreadyAsked: tickState.alreadyAsked,
-      })
-    ) {
-      tickState.alreadyAsked = true;
-      const goOnLine = pickLine("rest_go_on");
-      tickState.heldCue = goOnLine;
-      speakLine(goOnLine);
-    }
+    offerRestedGoOnIfDue(zone);
     paint();
     speakDueCue(state.restLeft);
     return "continue";

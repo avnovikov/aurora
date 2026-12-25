@@ -8,6 +8,11 @@ import type { HeartRateZone } from "../../src/pulse/hrZones";
 import { REST_EXTEND, REST_GO_ON } from "../../src/voice/lines";
 import { GET_READY_AT_SECONDS_LEFT } from "../../src/voice/restCue";
 
+const REST_60 = 60;
+/** Seconds of a 60s rest until 15 remain (3/4 elapsed). */
+const TO_THREE_QUARTERS_60 = 45;
+const THREE_QUARTERS_LEFT_60 = 15;
+
 const speakExactLine = vi.fn(async () => undefined);
 
 vi.mock("../../src/voice/coachVoice", () => ({
@@ -77,6 +82,15 @@ function advanceSeconds(seconds: number): void {
   vi.advanceTimersByTime(seconds * 1000);
 }
 
+function expectGoOnShown(
+  root: HTMLElement,
+  cue: { textContent: string },
+): void {
+  expect(cue.textContent).toBe(REST_GO_ON.text);
+  expect(countSpoken(REST_GO_ON.text)).toBe(1);
+  expect(root.hasAttribute("data-rest-go-on")).toBe(true);
+}
+
 describe("rest pulse", () => {
   beforeEach(() => {
     vi.stubGlobal("window", globalThis);
@@ -89,71 +103,87 @@ describe("rest pulse", () => {
     vi.unstubAllGlobals();
   });
 
-  it("asks on the first second above Get ready when the pulse is already very light", () => {
+  it("stays quiet on the first second of rest even when the pulse is already very light", () => {
     const { root, cue } = restRoot();
     const handle = startRestTimer(
       root,
-      restState(GET_READY_AT_SECONDS_LEFT + 2),
+      restState(REST_60),
       true,
       vi.fn(),
       { readZone: () => "very_light" },
     );
 
     advanceSeconds(1);
-    expect(cue.textContent).toBe(REST_GO_ON.text);
-    expect(countSpoken(REST_GO_ON.text)).toBe(1);
-    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
+    expect(cue.textContent).toBe("");
+    expect(countSpoken(REST_GO_ON.text)).toBe(0);
+    expect(root.hasAttribute("data-rest-go-on")).toBe(false);
 
     handle.clear();
   });
 
-  it("asks once when the pulse drops to very light, and does not ask again", () => {
+  it("asks at 3/4 of a 60s rest when the pulse is already very light", () => {
+    const { root, cue } = restRoot();
+    const handle = startRestTimer(
+      root,
+      restState(REST_60),
+      true,
+      vi.fn(),
+      { readZone: () => "very_light" },
+    );
+
+    advanceSeconds(TO_THREE_QUARTERS_60 - 1);
+    expect(countSpoken(REST_GO_ON.text)).toBe(0);
+    expect(cue.textContent).toBe("");
+
+    advanceSeconds(1);
+    expectGoOnShown(root, cue);
+
+    handle.clear();
+  });
+
+  it("asks once when the pulse drops to very light after 3/4, and does not ask again", () => {
     const { root, cue } = restRoot();
     let zone: HeartRateZone | null = "moderate";
-    const handle = startRestTimer(root, restState(20), true, vi.fn(), {
+    const handle = startRestTimer(root, restState(REST_60), true, vi.fn(), {
       readZone: () => zone,
     });
 
-    advanceSeconds(1);
+    advanceSeconds(TO_THREE_QUARTERS_60);
     expect(countSpoken(REST_GO_ON.text)).toBe(0);
 
     zone = "very_light";
     advanceSeconds(1);
-    expect(cue.textContent).toBe(REST_GO_ON.text);
-    expect(countSpoken(REST_GO_ON.text)).toBe(1);
-    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
+    expectGoOnShown(root, cue);
 
     zone = "moderate";
     advanceSeconds(1);
     zone = "very_light";
-    advanceSeconds(5);
+    advanceSeconds(2);
     expect(countSpoken(REST_GO_ON.text)).toBe(1);
     expect(cue.textContent).toBe(REST_GO_ON.text);
 
     handle.clear();
   });
 
-  it("offers go-on when the pulse is light", () => {
+  it("offers go-on when the pulse is light after 3/4 of rest", () => {
     const { root, cue } = restRoot();
-    const handle = startRestTimer(root, restState(20), true, vi.fn(), {
+    const handle = startRestTimer(root, restState(REST_60), true, vi.fn(), {
       readZone: () => "light",
     });
 
-    advanceSeconds(1);
-    expect(countSpoken(REST_GO_ON.text)).toBe(1);
-    expect(cue.textContent).toBe(REST_GO_ON.text);
-    expect(root.hasAttribute("data-rest-go-on")).toBe(true);
+    advanceSeconds(TO_THREE_QUARTERS_60);
+    expectGoOnShown(root, cue);
 
     handle.clear();
   });
 
   it("shows the go-on cue without speaking when voice is off", () => {
     const { root, cue } = restRoot();
-    const handle = startRestTimer(root, restState(20), false, vi.fn(), {
+    const handle = startRestTimer(root, restState(REST_60), false, vi.fn(), {
       readZone: () => "very_light",
     });
 
-    advanceSeconds(1);
+    advanceSeconds(TO_THREE_QUARTERS_60);
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(speakExactLine).not.toHaveBeenCalled();
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
@@ -165,17 +195,17 @@ describe("rest pulse", () => {
     const { root, cue } = restRoot();
     const handle = startRestTimer(
       root,
-      restState(GET_READY_AT_SECONDS_LEFT + 2),
+      restState(REST_60),
       true,
       vi.fn(),
       { readZone: () => "very_light" },
     );
 
-    advanceSeconds(1);
+    advanceSeconds(TO_THREE_QUARTERS_60);
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
 
-    advanceSeconds(1);
+    advanceSeconds(THREE_QUARTERS_LEFT_60 - GET_READY_AT_SECONDS_LEFT);
     // Schedule lines (Get ready) no longer paint; go-on held text + flag remain.
     expect(cue.textContent).toBe(REST_GO_ON.text);
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
@@ -222,12 +252,12 @@ describe("rest pulse", () => {
     const goOn = restRoot();
     const goOnHandle = startRestTimer(
       goOn.root,
-      restState(GET_READY_AT_SECONDS_LEFT + 2),
+      restState(REST_60),
       true,
       vi.fn(),
       { readZone: () => "very_light" },
     );
-    advanceSeconds(1);
+    advanceSeconds(TO_THREE_QUARTERS_60);
     expect(goOn.cue.textContent).toBe(REST_GO_ON.text);
     goOnHandle.clear();
 
@@ -246,11 +276,11 @@ describe("rest pulse", () => {
 
   it("clears the go-on flag on finish", () => {
     const { root } = restRoot();
-    const handle = startRestTimer(root, restState(20), true, vi.fn(), {
+    const handle = startRestTimer(root, restState(REST_60), true, vi.fn(), {
       readZone: () => "very_light",
     });
 
-    advanceSeconds(1);
+    advanceSeconds(TO_THREE_QUARTERS_60);
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
     handle.finish();
     expect(root.hasAttribute("data-rest-go-on")).toBe(false);
@@ -260,11 +290,11 @@ describe("rest pulse", () => {
 
   it("clears the go-on flag on clear", () => {
     const { root } = restRoot();
-    const handle = startRestTimer(root, restState(20), true, vi.fn(), {
+    const handle = startRestTimer(root, restState(REST_60), true, vi.fn(), {
       readZone: () => "very_light",
     });
 
-    advanceSeconds(1);
+    advanceSeconds(TO_THREE_QUARTERS_60);
     expect(root.hasAttribute("data-rest-go-on")).toBe(true);
     handle.clear();
     expect(root.hasAttribute("data-rest-go-on")).toBe(false);
@@ -285,6 +315,70 @@ describe("rest pulse", () => {
     expect(countSpoken(REST_GO_ON.text)).toBe(0);
     expect(cue.textContent).not.toBe(REST_GO_ON.text);
     expect(onDone).toHaveBeenCalledTimes(1);
+
+    handle.clear();
+  });
+
+  it("stays quiet for a short rest where 3/4 lands inside Get ready", () => {
+    const { root, cue } = restRoot();
+    const onDone = vi.fn();
+    const handle = startRestTimer(
+      root,
+      restState(20),
+      true,
+      onDone,
+      { readZone: () => "very_light" },
+    );
+
+    advanceSeconds(20);
+    expect(countSpoken(REST_GO_ON.text)).toBe(0);
+    expect(cue.textContent).not.toBe(REST_GO_ON.text);
+    expect(onDone).toHaveBeenCalledTimes(1);
+
+    handle.clear();
+  });
+
+  it("starts a new 3/4 window on a +30 extension when go-on was never asked", () => {
+    const { root, cue } = restRoot();
+    let zone: HeartRateZone | null = "moderate";
+    const handle = startRestTimer(root, restState(REST_60), true, vi.fn(), {
+      readZone: () => zone,
+    });
+
+    advanceSeconds(REST_60);
+    expect(cue.textContent).toBe(REST_EXTEND.text);
+    expect(countSpoken(REST_GO_ON.text)).toBe(0);
+
+    zone = "very_light";
+    advanceSeconds(1);
+    expect(countSpoken(REST_GO_ON.text)).toBe(0);
+    expect(cue.textContent).toBe(REST_EXTEND.text);
+
+    // 15s left on the added 30s would be 3/4 of a 60s rest, but not of this 30s window.
+    advanceSeconds(THREE_QUARTERS_LEFT_60 - 1);
+    expect(countSpoken(REST_GO_ON.text)).toBe(0);
+
+    handle.clear();
+  });
+
+  it("does not re-offer go-on after +30 if it was already asked", () => {
+    const { root, cue } = restRoot();
+    let zone: HeartRateZone | null = "very_light";
+    const handle = startRestTimer(root, restState(REST_60), true, vi.fn(), {
+      readZone: () => zone,
+    });
+
+    advanceSeconds(TO_THREE_QUARTERS_60);
+    expect(countSpoken(REST_GO_ON.text)).toBe(1);
+
+    zone = "hard";
+    advanceSeconds(THREE_QUARTERS_LEFT_60);
+    expect(cue.textContent).toBe(REST_EXTEND.text);
+    expect(countSpoken(REST_EXTEND.text)).toBe(1);
+
+    zone = "very_light";
+    advanceSeconds(REST_ADD_SECONDS);
+    expect(countSpoken(REST_GO_ON.text)).toBe(1);
 
     handle.clear();
   });
