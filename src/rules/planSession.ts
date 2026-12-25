@@ -29,6 +29,7 @@ import {
   lastConsecutiveSameZone,
   pickSlotExerciseForVariety,
 } from "./consecutiveVariety";
+import { ensureNeverLoggedWorkMove, type NeverLoggedContext } from "./newExercise";
 import { resolveSlot } from "./resolveSlot";
 import { resolveWarmupStations } from "./resolveWarmupStations";
 import { warmupLevelForTargets } from "./warmupLevel";
@@ -319,6 +320,16 @@ function swapAwayDuplicate(
   return item;
 }
 
+function neverLoggedContextFrom(context: SlotContext): NeverLoggedContext {
+  return {
+    memories: context.memories,
+    jointHistory: context.jointHistory,
+    equipment: context.equipment,
+    excluded: context.excluded,
+    readiness: context.readiness,
+  };
+}
+
 function planWarmup(
   program: StarterProgram,
   memories: Record<string, ExerciseMemory>,
@@ -352,19 +363,21 @@ export function planSession(
       ? lastConsecutiveSameZone(options.history, focus)
       : null;
   const deloadActive = options.deloadActive === true;
-  const work = planWorkWithVariety(
-    program,
-    {
-      readiness,
-      memories,
-      deloadActive,
-      jointHistory: options.jointHistory ?? [],
-      equipment: options.equipment,
-      excluded: options.excluded ?? [],
-      planLevel: options.planLevel,
-      blockVariety: options.blockVariety,
-    },
-    previous?.exerciseIds ?? null,
+  const slotContext: SlotContext = {
+    readiness,
+    memories,
+    deloadActive,
+    jointHistory: options.jointHistory ?? [],
+    equipment: options.equipment,
+    excluded: options.excluded ?? [],
+    planLevel: options.planLevel,
+    blockVariety: options.blockVariety,
+  };
+  const work = ensureNeverLoggedWorkMove(
+    program.slots,
+    planWorkWithVariety(program, slotContext, previous?.exerciseIds ?? null),
+    neverLoggedContextFrom(slotContext),
+    (slot, exerciseId, reason) => planWorkItem(slot, exerciseId, slotContext, reason),
   );
   const { warmup, warmupLevel } = planWarmup(
     program,

@@ -250,7 +250,9 @@ export type RuleId =
   /** Later slot would have repeated a move already used today; swapped. */
   | "same_day_duplicate"
   /** C-day move would have repeated a sibling's resolved exercise; rotated. */
-  | "block_variety";
+  | "block_variety"
+  /** Every work move was already logged; one slot swapped to a never-logged move. */
+  | "new_exercise";
 
 export interface ResolveResult {
   exerciseId: string;

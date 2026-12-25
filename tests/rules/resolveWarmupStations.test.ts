@@ -129,4 +129,22 @@ describe("rewriteWarmupStepsAfterExclude", () => {
     expect(uniqueTail.length).toBeLessThanOrEqual(3);
     expect(tail.length).toBeLessThanOrEqual(swingSteps.length + 2);
   });
+
+  it("substitutes a split multi-round station once after exclude (#428)", () => {
+    const steps = buildWarmupView([
+      station("ntc_leg_swings"),
+      station("ankle_rocks"),
+    ]);
+    const swingIds = steps
+      .map((step, index) => (step.exerciseId === "ntc_leg_swings" ? index : -1))
+      .filter((index) => index >= 0);
+    expect(swingIds.length).toBeGreaterThan(2);
+    // Left/right of round 1 stay adjacent; round 2 starts after another station.
+    expect(swingIds[2]! - swingIds[1]!).toBeGreaterThan(1);
+
+    const next = rewriteWarmupStepsAfterExclude(steps, -1, ["ntc_leg_swings"]);
+    const unique = [...new Set(next.map((step) => step.exerciseId))];
+    expect(unique).not.toContain("ntc_leg_swings");
+    expect(unique.length).toBeLessThanOrEqual(3);
+  });
 });

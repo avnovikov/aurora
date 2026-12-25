@@ -123,6 +123,98 @@ export function expandWarmupStations(stations: readonly WarmupStation[]): Warmup
 }
 
 /**
+ * Reorder expanded steps so the same station is not done twice in a row when
+ * another station in the same RAMP phase can sit between rounds. Left then
+ * right of one per-side round stay adjacent.
+ */
+export function splitConsecutiveStationRepeats(
+  steps: readonly WarmupStep[],
+): WarmupStep[] {
+  const ordered: WarmupStep[] = [];
+  let start = 0;
+  while (start < steps.length) {
+    const end = phaseRunEnd(steps, start);
+    ordered.push(...interleavePhaseBouts(steps.slice(start, end)));
+    start = end;
+  }
+  return ordered;
+}
+
+function phaseRunEnd(steps: readonly WarmupStep[], start: number): number {
+  const phase = steps[start]?.phase;
+  let end = start + 1;
+  while (end < steps.length && steps[end]?.phase === phase) {
+    end += 1;
+  }
+  return end;
+}
+
+/** One round: a lone hold, or left then right of the same station. */
+function boutsFromSteps(steps: readonly WarmupStep[]): WarmupStep[][] {
+  const bouts: WarmupStep[][] = [];
+  for (let index = 0; index < steps.length; ) {
+    const current = steps[index]!;
+    const next = steps[index + 1];
+    if (next && isSideSwitchPair(current, next)) {
+      bouts.push([current, next]);
+      index += 2;
+      continue;
+    }
+    bouts.push([current]);
+    index += 1;
+  }
+  return bouts;
+}
+
+function isSideSwitchPair(current: WarmupStep, next: WarmupStep): boolean {
+  return (
+    current.stationId === next.stationId &&
+    current.side === "left" &&
+    next.side === "right"
+  );
+}
+
+function interleavePhaseBouts(steps: readonly WarmupStep[]): WarmupStep[] {
+  const byStation = groupBoutsByStation(boutsFromSteps(steps));
+  const maxRounds = Math.max(0, ...byStation.map((station) => station.bouts.length));
+  const ordered: WarmupStep[] = [];
+  for (let round = 0; round < maxRounds; round += 1) {
+    for (const station of byStation) {
+      const bout = station.bouts[round];
+      if (bout) {
+        ordered.push(...bout);
+      }
+    }
+  }
+  return ordered;
+}
+
+interface StationBoutGroup {
+  stationId: string;
+  bouts: WarmupStep[][];
+}
+
+function groupBoutsByStation(bouts: readonly WarmupStep[][]): StationBoutGroup[] {
+  const order: string[] = [];
+  const grouped = new Map<string, WarmupStep[][]>();
+  for (const bout of bouts) {
+    const first = bout[0];
+    if (!first) {
+      throw new Error("Warm-up bout must contain at least one step");
+    }
+    const stationId = first.stationId;
+    const existing = grouped.get(stationId);
+    if (existing) {
+      existing.push(bout);
+      continue;
+    }
+    order.push(stationId);
+    grouped.set(stationId, [bout]);
+  }
+  return order.map((stationId) => ({ stationId, bouts: grouped.get(stationId)! }));
+}
+
+/**
  * Materialise a prebuilt warmup sequence for the session view.
  * Stations with a hold prescription expand into one step per segment.
  */
@@ -131,7 +223,9 @@ export function buildWarmupView(stations: WarmupStation[]): WarmupStep[] {
     throw new Error("Warmup sequence must not be empty");
   }
 
-  return withWarmupGaps(expandWarmupStations(stations));
+  return withWarmupGaps(
+    splitConsecutiveStationRepeats(expandWarmupStations(stations)),
+  );
 }
 
 /** Recalculate gaps after splicing or filtering a warm-up step list. */
