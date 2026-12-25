@@ -114,6 +114,7 @@ const file = resolve(dir, name);
 // codeql[js/http-to-file-access] Dev-only adb/CDP dump; never shipped or committed (#315).
 writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
 console.log(`wrote ${file}`);
+
 for (const [k, v] of Object.entries(out.secureStorage)) {
   const n = Array.isArray(v)
     ? `${v.length} items`
