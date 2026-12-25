@@ -1,7 +1,6 @@
 import type { WarmupLevel } from "../domain/program";
 import type { Readiness } from "../domain/types";
 import { loadProfile } from "../settings/profile";
-import type { HeartRateBounds } from "./hrZones";
 import { recordWarmupAverageFromSamples } from "./warmupHrHistory";
 import {
   featuresFromSignals,
@@ -19,7 +18,7 @@ export interface WarmupLightenGateInput {
   warmupLevel: WarmupLevel;
   samples: readonly BpmSample[];
   endAtMs: number;
-  bounds: HeartRateBounds;
+  maxBpm: number;
 }
 
 export interface WarmupLightenGateResult {
@@ -40,7 +39,7 @@ export function decideWarmupLightenGate(
     warmupLevel: input.warmupLevel,
     samples: input.samples,
     endAtMs: input.endAtMs,
-    bounds: input.bounds,
+    maxBpm: input.maxBpm,
   });
   const features = featuresFromSignals({
     sleepQuality: input.readiness.sleepQuality,
@@ -77,11 +76,10 @@ export function runWarmupLightenGate(input: {
   endAtMs: number;
 }): WarmupLightenGateResult & { recordedAverageBpm: number | null } {
   const profile = loadProfile();
-  const bounds: HeartRateBounds = {
-    restingBpm: profile.restingHeartRateBpm,
+  const decision = decideWarmupLightenGate({
+    ...input,
     maxBpm: profile.maxHeartRateBpm,
-  };
-  const decision = decideWarmupLightenGate({ ...input, bounds });
+  });
   const recordedAverageBpm = persistWarmupHrForGate(input.warmupLevel, input.samples);
   return { ...decision, recordedAverageBpm };
 }

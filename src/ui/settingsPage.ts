@@ -95,14 +95,14 @@ function heartRateFieldsHtml(profile: UserProfile): string {
       "resting-hr",
       "Resting heart rate (bpm)",
       profile.restingHeartRateBpm,
-      "Your pulse sitting still. The bottom of your training bands.",
+      "Your pulse sitting still. Used for morning readiness, not for Polar zones.",
       wholeBpmLimits(MIN_RESTING_HEART_RATE_BPM, MAX_RESTING_HEART_RATE_BPM),
     )}
     ${numberFieldHtml(
       "max-hr",
       "Max heart rate (bpm)",
       profile.maxHeartRateBpm,
-      "The highest pulse you reach. The top of your training bands.",
+      "The highest pulse you reach. Polar zones are percents of this max.",
       wholeBpmLimits(MIN_MAX_HEART_RATE_BPM, MAX_MAX_HEART_RATE_BPM),
     )}`;
 }

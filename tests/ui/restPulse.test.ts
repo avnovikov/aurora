@@ -8,27 +8,20 @@ import { REST_EXTEND } from "../../src/voice/lines";
 import { GET_READY_AT_SECONDS_LEFT } from "../../src/voice/restCue";
 
 describe("shouldOfferRestedGoOn", () => {
-  it("asks when the pulse is easy just above Get ready", () => {
-    expect(
-      shouldOfferRestedGoOn({
-        zone: "easy",
-        secondsLeft: GET_READY_AT_SECONDS_LEFT + 1,
-        alreadyAsked: false,
-      }),
-    ).toBe(true);
-  });
+  it.each(["very_light", "light"] as const)(
+    "asks when the pulse is %s just above Get ready",
+    (zone) => {
+      expect(
+        shouldOfferRestedGoOn({
+          zone,
+          secondsLeft: GET_READY_AT_SECONDS_LEFT + 1,
+          alreadyAsked: false,
+        }),
+      ).toBe(true);
+    },
+  );
 
-  it("asks when the pulse is easy", () => {
-    expect(
-      shouldOfferRestedGoOn({
-        zone: "easy",
-        secondsLeft: 40,
-        alreadyAsked: false,
-      }),
-    ).toBe(true);
-  });
-
-  it.each(["steady", "work", "hard", "max"] as const)(
+  it.each(["moderate", "hard", "maximum"] as const)(
     "stays quiet in %s",
     (zone) => {
       expect(
@@ -40,7 +33,7 @@ describe("shouldOfferRestedGoOn", () => {
   it("asks only once", () => {
     expect(
       shouldOfferRestedGoOn({
-        zone: "easy",
+        zone: "very_light",
         secondsLeft: 40,
         alreadyAsked: true,
       }),
@@ -50,7 +43,7 @@ describe("shouldOfferRestedGoOn", () => {
   it("stays quiet in the Get ready window", () => {
     expect(
       shouldOfferRestedGoOn({
-        zone: "easy",
+        zone: "very_light",
         secondsLeft: GET_READY_AT_SECONDS_LEFT,
         alreadyAsked: false,
       }),
@@ -69,16 +62,16 @@ describe("shouldOfferRestedGoOn", () => {
 });
 
 describe("shouldAddRest", () => {
-  it.each(["work", "hard", "max"] as const)(
+  it.each(["moderate", "hard", "maximum"] as const)(
     "adds time while the pulse is in %s",
     (zone) => {
       expect(shouldAddRest(zone)).toBe(true);
     },
   );
 
-  it("ends the rest when the pulse is steady or easy", () => {
-    expect(shouldAddRest("steady")).toBe(false);
-    expect(shouldAddRest("easy")).toBe(false);
+  it("ends the rest when the pulse is light or very light", () => {
+    expect(shouldAddRest("light")).toBe(false);
+    expect(shouldAddRest("very_light")).toBe(false);
   });
 
   it("ends the rest when there is no reading", () => {

@@ -505,24 +505,24 @@
   font-weight: 600;
 }
 
-.session-bar .pulse-chip[data-hr-zone="easy"] {
-  color: var(--hr-easy);
+.session-bar .pulse-chip[data-hr-zone="very_light"] {
+  color: var(--hr-very-light);
 }
 
-.session-bar .pulse-chip[data-hr-zone="steady"] {
-  color: var(--hr-steady);
+.session-bar .pulse-chip[data-hr-zone="light"] {
+  color: var(--hr-light);
 }
 
-.session-bar .pulse-chip[data-hr-zone="work"] {
-  color: var(--hr-work);
+.session-bar .pulse-chip[data-hr-zone="moderate"] {
+  color: var(--hr-moderate);
 }
 
 .session-bar .pulse-chip[data-hr-zone="hard"] {
   color: var(--hr-hard);
 }
 
-.session-bar .pulse-chip[data-hr-zone="max"] {
-  color: var(--hr-max);
+.session-bar .pulse-chip[data-hr-zone="maximum"] {
+  color: var(--hr-maximum);
 }
 
 .session-bar.pulse-lost .pulse-chip {

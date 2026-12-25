@@ -1,4 +1,4 @@
-import { heartRateZone, type HeartRateBounds, type HeartRateZone } from "./hrZones";
+import { heartRateZone, type HeartRateZone } from "./hrZones";
 import { averageWarmupBpm, warmupHrMedian } from "./warmupHrHistory";
 import type { WarmupLevel } from "../domain/program";
 
@@ -8,7 +8,7 @@ export const WARMUP_HR_ELEVATION_BPM = 8;
 /** Default last-N-ms window when personal baseline is not yet mature. */
 export const WARMUP_END_ZONE_WINDOW_MS = 45_000;
 
-const HIGH_ZONES = new Set<HeartRateZone>(["work", "hard", "max"]);
+const HIGH_ZONES = new Set<HeartRateZone>(["moderate", "hard", "maximum"]);
 
 export interface BpmSample {
   readonly bpm: number;
@@ -21,7 +21,7 @@ export interface WoundUpInput {
   samples: readonly BpmSample[];
   /** Session clock at end of warmup. */
   endAtMs: number;
-  bounds: HeartRateBounds;
+  maxBpm: number;
   /** Window for the end-of-warmup zone fallback. */
   endWindowMs?: number;
 }
@@ -59,5 +59,5 @@ function endWindowZone(input: WoundUpInput): HeartRateZone | null {
     return null;
   }
   const avg = Math.round(recent.reduce((sum, s) => sum + s.bpm, 0) / recent.length);
-  return heartRateZone(avg, input.bounds);
+  return heartRateZone(avg, input.maxBpm);
 }

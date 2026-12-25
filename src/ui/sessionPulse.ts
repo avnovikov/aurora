@@ -3,7 +3,7 @@ import {
   isHeartRateLinkActive,
   type ConnectHeartRateResult,
 } from "../pulse/hrMonitor";
-import { heartRateZone, type HeartRateBounds, type HeartRateZone } from "../pulse/hrZones";
+import { heartRateZone, type HeartRateZone } from "../pulse/hrZones";
 import { loadProfile } from "../settings/profile";
 import { shouldShowPulseLost } from "../voice/pulseAlert";
 import { pulseConnectedAt } from "./pulseState";
@@ -57,12 +57,8 @@ export function pulseChipText(state: ViewState): string {
   return state.bpm === null ? IDLE_CHIP : String(state.bpm);
 }
 
-function profileHeartRateBounds(): HeartRateBounds {
-  const profile = loadProfile();
-  return {
-    restingBpm: profile.restingHeartRateBpm,
-    maxBpm: profile.maxHeartRateBpm,
-  };
+function profileMaxHeartRateBpm(): number {
+  return loadProfile().maxHeartRateBpm;
 }
 
 /** Band for a live reading, or null when there is nothing to colour (idle or lost). */
@@ -73,7 +69,7 @@ export function sessionHeartRateZone(
   if (state.bpm === null || isPulseLost(state, nowMs)) {
     return null;
   }
-  return heartRateZone(state.bpm, profileHeartRateBounds());
+  return heartRateZone(state.bpm, profileMaxHeartRateBpm());
 }
 
 function zoneAttribute(zone: HeartRateZone | null): string {

@@ -5,7 +5,7 @@ import { useMemoryStorage } from "../helpers/storage";
 
 useMemoryStorage();
 
-const bounds = { restingBpm: 60, maxBpm: 185 };
+const maxBpm = 185;
 
 describe("warmup wound-up", () => {
   it("uses end-zone when baseline is immature", () => {
@@ -20,7 +20,7 @@ describe("warmup wound-up", () => {
       warmupLevel: "beginner",
       samples,
       endAtMs,
-      bounds,
+      maxBpm,
     });
     expect(result.woundUp).toBe(true);
     expect(result.reason).toBe("end_zone");
@@ -41,7 +41,7 @@ describe("warmup wound-up", () => {
       warmupLevel: "advanced",
       samples,
       endAtMs,
-      bounds,
+      maxBpm,
     });
     expect(result.woundUp).toBe(true);
     expect(result.reason).toBe("baseline");

@@ -135,7 +135,7 @@ describe("rest timer: go-on accent and the last-5-s stepper lock", () => {
 
   it("flags the go-on offer on the root, and drops the flag for the extension and on clear", () => {
     const root = restDom();
-    zone = "easy";
+    zone = "very_light";
     const state = { restLeft: 30 } as ViewState;
     const handle = startRestTimer(root, state, false, vi.fn(), { readZone: () => zone });
     vi.advanceTimersByTime(1000);
