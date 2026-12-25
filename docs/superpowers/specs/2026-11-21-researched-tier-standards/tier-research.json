@@ -26,7 +26,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "2026-11-28 web coaching (NASM, Workout Mag, Daily Burn): box/bench jumps use low power volume (3\u20135\u00d73\u20138) or max height; never to failure. not_max_test confirmed.",
+    "method": "2026-11-28 web coaching (NASM, Workout Mag, Daily Burn): box/bench jumps use low power volume (3–5×3–8) or max height; never to failure. not_max_test confirmed.",
     "check": "Box and bench jumps are power drills measured by height. Rep norms don't exist, so not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
@@ -41,7 +41,7 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "2026-11-28 web coaching re-check (PoinT GO, NASM/USA Triathlon): depth jumps programmed 3\u20135\u00d74\u20136 with RSI/height as the metric; coaches forbid training to failure. not_max_test confirmed.",
+    "method": "2026-11-28 web coaching re-check (PoinT GO, NASM/USA Triathlon): depth jumps programmed 3–5×4–6 with RSI/height as the metric; coaches forbid training to failure. not_max_test confirmed.",
     "check": "Depth jumps are measured by jump height or RSI (reactive strength index), with low fixed volume. A max-rep test would push people into fatigued, unsafe reps, so not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
@@ -56,7 +56,7 @@
     "confidence": "medium",
     "nsources": 1,
     "sources": "Tuck Jump Assessment protocol (JSSM 2017 / World Rugby) <https://passport.world.rugby/conditioning-for-rugby/advanced-conditioning-for-rugby-pre-level-2/functional-screening-and-dynamic-testing/the-tuck-jump-test>",
-    "method": "2026-11-28: World Rugby tuck-jump screen is technique; SportsMonkie/USA Triathlon programme 3\u00d74\u201310 power sets. No max-clean-rep ladder. not_max_test confirmed.",
+    "method": "2026-11-28: World Rugby tuck-jump screen is technique; SportsMonkie/USA Triathlon programme 3×4–10 power sets. No max-clean-rep ladder. not_max_test confirmed.",
     "check": "The Tuck Jump Assessment source (World Rugby passport, a plausible and relevant URL) is a 10 s technique screen scored on faults, not on rep count. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
@@ -86,7 +86,7 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "2026-11-28: same as standing long jump \u2014 distance test, not max reps. not_max_test confirmed.",
+    "method": "2026-11-28: same as standing long jump — distance test, not max reps. not_max_test confirmed.",
     "check": "Scored as distance, not reps. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
@@ -101,7 +101,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "2026-11-28 (BestExercise): power 3\u20134\u00d74\u20136/leg with stick; continuous skater work is a different drill. Distance/control metric. not_max_test confirmed.",
+    "method": "2026-11-28 (BestExercise): power 3–4×4–6/leg with stick; continuous skater work is a different drill. Distance/control metric. not_max_test confirmed.",
     "check": "Hop tests in the literature use distance or time, such as side-hop counts within a fixed time, not a max clean set. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
@@ -130,8 +130,8 @@
     "verdict": "reject",
     "confidence": "medium",
     "nsources": 2,
-    "sources": "BestExercise lateral bounds conditioning 20\u201330 s continuous <https://bestexercise.co.uk/lateral-bounds/> ; programme.app ski jumps volume <https://programme.app/exercises/ski-jumps/902>",
-    "method": "2026-11-28: reclassified. Web coaching treats continuous ski/skater hops as timed conditioning (\u224820\u201330 s work intervals). Catalogue now carries hold band 10/20/30/45/60. Dropped from not_max_test so catalogue coaching applies.",
+    "sources": "BestExercise lateral bounds conditioning 20–30 s continuous <https://bestexercise.co.uk/lateral-bounds/> ; programme.app ski jumps volume <https://programme.app/exercises/ski-jumps/902>",
+    "method": "2026-11-28: reclassified. Web coaching treats continuous ski/skater hops as timed conditioning (≈20–30 s work intervals). Catalogue now carries hold band 10/20/30/45/60. Dropped from not_max_test so catalogue coaching applies.",
     "check": "Catalogue web-coaching hold band replaces not_max_test."
   },
   {
@@ -146,7 +146,7 @@
     "confidence": "high",
     "nsources": 0,
     "sources": "",
-    "method": "2026-11-28 (BeginnerFitPath, REP): snap-downs are landing drills at 3\u00d75 with a freeze \u2014 technique, not max reps. not_max_test confirmed.",
+    "method": "2026-11-28 (BeginnerFitPath, REP): snap-downs are landing drills at 3×5 with a freeze — technique, not max reps. not_max_test confirmed.",
     "check": "A drill for landing mechanics, not a strength or endurance test. not_max_test is correct. Re-checked against web coaching 2026-11-28; still not_max_test."
   },
   {
@@ -175,8 +175,8 @@
     "verdict": "reject",
     "confidence": "medium",
     "nsources": 2,
-    "sources": "Fitbod star jump working sets <https://fitbod.me/exercises/star-jump> ; Daily Burn / HelloMyTrainer jumping-jack continuous ladders (star jump \u2248 jack cousin)",
-    "method": "2026-11-28: reclassified. Fitbod working sets ~9\u201312 plus jumping-jack continuous web ladders \u2192 catalogue reps band 20/30/45/60/90 (same continuous meaning as jacks). Dropped from not_max_test.",
+    "sources": "Fitbod star jump working sets <https://fitbod.me/exercises/star-jump> ; Daily Burn / HelloMyTrainer jumping-jack continuous ladders (star jump ≈ jack cousin)",
+    "method": "2026-11-28: reclassified. Fitbod working sets ~9–12 plus jumping-jack continuous web ladders → catalogue reps band 20/30/45/60/90 (same continuous meaning as jacks). Dropped from not_max_test.",
     "check": "Catalogue web-coaching reps band replaces not_max_test."
   },
   {
@@ -189,10 +189,10 @@
     "status": "sourced",
     "verdict": "accept",
     "confidence": "low",
-    "nsources": 4,
-    "sources": "Strength Level - Ab Wheel Rollout standards (older snapshot) <https://strengthlevel.com/strength-standards/ab-wheel-rollout> ; Strength Level - Ab Wheel Rollout (current table) <https://strengthlevel.com/strength-standards/ab-wheel-rollout/lb> ; FitnessVolt - Ab wheel strength standards <https://fitnessvolt.com/strength-standards/ab-wheel-rollout/> ; AOL citing Brewer - ab wheel coaching targets <https://www.aol.com/why-ab-wheel-challenging-effective-130000654.html>",
-    "method": "Median of three published figures at each tier: Strength Level older snapshot (int 6, adv 14), coaching guidance (beginner 3-6, int 8, adv 12-15), Strength Level/FitnessVolt current community table (int ~20-21, adv 39-44, elite 60). Median at intermediate = 8, advanced = 14. Beginner 4 from coaching midpoint, elite 25 set between coaching ceiling and the inflated community table (judgement, anchored on current band). Novice = round(0.67 x 4) = 3. Source spread is very large; the community calculators likely include partial-range reps.",
-    "check": "Numbers sit sensibly near the pull-up anchor and the current band 1/5/10/18/25, and they keep order with the easier Hollow Body Rock and harder Dragon Flag (both outside this group). FLAG: the AOL/Brewer coaching URL returns 404, so it may be invented or dead and should not be cited. Without it the beginner tier and the low median rest on the older Strength Level snapshot plus judgement. The community tables (int ~21, adv ~39-44) likely count partial reps. Confidence stays low."
+    "nsources": 3,
+    "sources": "Strength Level - Ab Wheel Rollout standards (older snapshot) <https://strengthlevel.com/strength-standards/ab-wheel-rollout> ; Strength Level - Ab Wheel Rollout (current table) <https://strengthlevel.com/strength-standards/ab-wheel-rollout/lb> ; FitnessVolt - Ab wheel strength standards <https://fitnessvolt.com/strength-standards/ab-wheel-rollout/>",
+    "method": "Bands kept from the earlier research pass. Median-shaped values across Strength Level older snapshot (int 6, adv 14), typical kneeling coaching midpoints (beginner ~4–5, int ~8, adv ~12–15), and community tables (int ~20–21). Elite 25 sits between coaching ceiling and inflated community elite. The dead AOL/Brewer URL was dropped (#271). Novice = round(0.67 × 4) = 3.",
+    "check": "Numbers unchanged. AOL/Brewer citation removed (404). Remaining sources are Strength Level and FitnessVolt; confidence stays low."
   },
   {
     "pattern": "core_anti_extension",
@@ -503,11 +503,11 @@
     "final": "3/5/10/14/22",
     "status": "sourced",
     "verdict": "adjusted",
-    "confidence": "medium",
-    "nsources": 3,
-    "sources": "StrengthLevel Ab Wheel Rollout <https://strengthlevel.com/strength-standards/ab-wheel-rollout> ; FitnessVolt Ab Wheel Rollout standards <https://fitnessvolt.com/strength-standards/ab-wheel-rollout/> ; AOL / Brewer coaching guidance on ab wheel <https://www.aol.com/why-ab-wheel-challenging-effective-130000654.html>",
-    "method": "Community calculators (StrengthLevel, FitnessVolt) give about 5/21/41/65 but differ greatly from coaching guidance (Brewer: 3-6 beginner, ~8 intermediate, 12-15 advanced; FitnessVolt readiness rule 10 kneeling reps; mastery 12-15). Took the median of calculator, Brewer coaching and readiness figures per tier: beginner 5, intermediate 10, advanced 14. Elite extrapolated using the StrengthLevel elite/advanced ratio (about 1.6), giving 22. Novice = round(0.67 x 5).",
-    "check": "Numbers kept: they sit plausibly near the pull-up anchor 3/4/8/13/18 for an advanced move. The AOL/Brewer coaching URL returned 404 on spot-check, so it is unverified and must be replaced or dropped. Confidence lowered to low, because only the calculators (StrengthLevel and FitnessVolt, about 5/20/40/62, likely kneeling) are verifiable and they are much higher."
+    "confidence": "low",
+    "nsources": 2,
+    "sources": "StrengthLevel Ab Wheel Rollout <https://strengthlevel.com/strength-standards/ab-wheel-rollout> ; FitnessVolt Ab Wheel Rollout standards <https://fitnessvolt.com/strength-standards/ab-wheel-rollout/>",
+    "method": "Bands kept from the earlier research pass. Community calculators (StrengthLevel, FitnessVolt) alone sit much higher (~5/21/41/65, likely kneeling/partial). The published band 3/5/10/14/22 stays as a conservative coaching-shaped compromise between those tables and typical kneeling readiness (~10) / mastery (~12–15) guidance; elite uses ~1.6× advanced. The dead AOL/Brewer URL was dropped (#271) — it is not a cited source. Novice = round(0.67 × beginner).",
+    "check": "Numbers unchanged. AOL/Brewer citation removed (404). Only StrengthLevel and FitnessVolt remain as named sources; confidence stays low because those calculators sit well above the kept band."
   },
   {
     "pattern": "core_compression",
@@ -536,8 +536,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_kettlebell_windmill. Advanced harder: \u00f71.2.",
-    "check": "Parent is fedb_kettlebell_windmill. Advanced harder: \u00f71.2.",
+    "method": "Parent is fedb_kettlebell_windmill. Advanced harder: ÷1.2.",
+    "check": "Parent is fedb_kettlebell_windmill. Advanced harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -883,8 +883,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_kettlebell_windmill. Double harder: \u00f71.2.",
-    "check": "Parent is fedb_kettlebell_windmill. Double harder: \u00f71.2.",
+    "method": "Parent is fedb_kettlebell_windmill. Double harder: ÷1.2.",
+    "check": "Parent is fedb_kettlebell_windmill. Double harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -2073,8 +2073,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_1003 Kettlebell deadlifts; same grind pattern (\u00d71.0).",
-    "check": "Parent is wger_1003 Kettlebell deadlifts; same grind pattern (\u00d71.0).",
+    "method": "Parent is wger_1003 Kettlebell deadlifts; same grind pattern (×1.0).",
+    "check": "Parent is wger_1003 Kettlebell deadlifts; same grind pattern (×1.0).",
     "pass2": true
   },
   {
@@ -2105,8 +2105,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_1642 Dumbbell Hip Thrust. Single-leg harder: \u00f71.2. Replaces bodyweight-parent derivation (#300).",
-    "check": "Parent is wger_1642 Dumbbell Hip Thrust. Single-leg harder: \u00f71.2. Replaces bodyweight-parent derivation (#300).",
+    "method": "Parent is wger_1642 Dumbbell Hip Thrust. Single-leg harder: ÷1.2. Replaces bodyweight-parent derivation (#300).",
+    "check": "Parent is wger_1642 Dumbbell Hip Thrust. Single-leg harder: ÷1.2. Replaces bodyweight-parent derivation (#300).",
     "pass2": true
   },
   {
@@ -2243,8 +2243,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_clean. Dead-stop clean is harder: \u00f71.2.",
-    "check": "Parent is fedb_one_arm_kettlebell_clean. Dead-stop clean is harder: \u00f71.2.",
+    "method": "Parent is fedb_one_arm_kettlebell_clean. Dead-stop clean is harder: ÷1.2.",
+    "check": "Parent is fedb_one_arm_kettlebell_clean. Dead-stop clean is harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -2275,8 +2275,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_1003 Kettlebell deadlifts. Single-leg is harder: \u00f71.2.",
-    "check": "Parent is wger_1003 Kettlebell deadlifts. Single-leg is harder: \u00f71.2.",
+    "method": "Parent is wger_1003 Kettlebell deadlifts. Single-leg is harder: ÷1.2.",
+    "check": "Parent is wger_1003 Kettlebell deadlifts. Single-leg is harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -2291,8 +2291,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_1003 Kettlebell deadlifts; same band (\u00d71.0). Sumo stance variant.",
-    "check": "Parent is wger_1003 Kettlebell deadlifts; same band (\u00d71.0). Sumo stance variant.",
+    "method": "Parent is wger_1003 Kettlebell deadlifts; same band (×1.0). Sumo stance variant.",
+    "check": "Parent is wger_1003 Kettlebell deadlifts; same band (×1.0). Sumo stance variant.",
     "pass2": true
   },
   {
@@ -2399,7 +2399,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_331 Kettlebell Swings (easier two-hand). One-arm is harder: \u00f71.2. Working-weight power bell assumption (#300).",
+    "method": "Parent is wger_331 Kettlebell Swings (easier two-hand). One-arm is harder: ÷1.2. Working-weight power bell assumption (#300).",
     "check": "Unilateral swing is harder than two-hand; derived harder from two-hand swing anchor.",
     "pass2": true
   },
@@ -2536,8 +2536,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_kettlebell_one_legged_deadlift; same band (\u00d71.0).",
-    "check": "Parent is fedb_kettlebell_one_legged_deadlift; same band (\u00d71.0).",
+    "method": "Parent is fedb_kettlebell_one_legged_deadlift; same band (×1.0).",
+    "check": "Parent is fedb_kettlebell_one_legged_deadlift; same band (×1.0).",
     "pass2": true
   },
   {
@@ -2646,7 +2646,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_row; same movement counted alternating. Same band (\u00d71.0).",
+    "method": "Parent is fedb_one_arm_kettlebell_row; same movement counted alternating. Same band (×1.0).",
     "check": "Same demand as one-arm row per side.",
     "pass2": true
   },
@@ -2662,7 +2662,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_490 Renegade Row; same band (\u00d71.0).",
+    "method": "Parent is wger_490 Renegade Row; same band (×1.0).",
     "check": "Alternating counting of the same move.",
     "pass2": true
   },
@@ -2818,7 +2818,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_row. Renegade row is harder (plank anti-rotation): \u00f71.2. Working-weight assumption (#300).",
+    "method": "Parent is fedb_one_arm_kettlebell_row. Renegade row is harder (plank anti-rotation): ÷1.2. Working-weight assumption (#300).",
     "check": "Harder than one-arm row; derived.",
     "pass2": true
   },
@@ -2984,7 +2984,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_row (harder unilateral). Two-arm is easier: \u00d71.2. Pass #300.",
+    "method": "Parent is fedb_one_arm_kettlebell_row (harder unilateral). Two-arm is easier: ×1.2. Pass #300.",
     "check": "Bilateral row easier than one-arm at comparable total load feel.",
     "pass2": true
   },
@@ -3113,8 +3113,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_alternating_kettlebell_press. Clean+press complex harder: \u00f71.2.",
-    "check": "Parent is fedb_alternating_kettlebell_press. Clean+press complex harder: \u00f71.2.",
+    "method": "Parent is fedb_alternating_kettlebell_press. Clean+press complex harder: ÷1.2.",
+    "check": "Parent is fedb_alternating_kettlebell_press. Clean+press complex harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -3129,8 +3129,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_floor_press. Extended ROM harder: \u00f71.2.",
-    "check": "Parent is fedb_one_arm_kettlebell_floor_press. Extended ROM harder: \u00f71.2.",
+    "method": "Parent is fedb_one_arm_kettlebell_floor_press. Extended ROM harder: ÷1.2.",
+    "check": "Parent is fedb_one_arm_kettlebell_floor_press. Extended ROM harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -3316,8 +3316,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_974 Curl with kettlebell two hands; same isolation band (\u00d71.0).",
-    "check": "Parent is wger_974 Curl with kettlebell two hands; same isolation band (\u00d71.0).",
+    "method": "Parent is wger_974 Curl with kettlebell two hands; same isolation band (×1.0).",
+    "check": "Parent is wger_974 Curl with kettlebell two hands; same isolation band (×1.0).",
     "pass2": true
   },
   {
@@ -3823,8 +3823,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_goblet_squat. Double front rack is harder: \u00f71.2.",
-    "check": "Parent is fedb_goblet_squat. Double front rack is harder: \u00f71.2.",
+    "method": "Parent is fedb_goblet_squat. Double front rack is harder: ÷1.2.",
+    "check": "Parent is fedb_goblet_squat. Double front rack is harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -3855,8 +3855,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_goblet_squat; same goblet/front-loaded squat demand (\u00d71.0).",
-    "check": "Parent is fedb_goblet_squat; same goblet/front-loaded squat demand (\u00d71.0).",
+    "method": "Parent is fedb_goblet_squat; same goblet/front-loaded squat demand (×1.0).",
+    "check": "Parent is fedb_goblet_squat; same goblet/front-loaded squat demand (×1.0).",
     "pass2": true
   },
   {
@@ -3887,8 +3887,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_206 Dumbbell Lunges Walking; same band (\u00d71.0).",
-    "check": "Parent is wger_206 Dumbbell Lunges Walking; same band (\u00d71.0).",
+    "method": "Parent is wger_206 Dumbbell Lunges Walking; same band (×1.0).",
+    "check": "Parent is wger_206 Dumbbell Lunges Walking; same band (×1.0).",
     "pass2": true
   },
   {
@@ -3937,8 +3937,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_1361 Double Kettlebell Front Squat; same band (\u00d71.0).",
-    "check": "Parent is wger_1361 Double Kettlebell Front Squat; same band (\u00d71.0).",
+    "method": "Parent is wger_1361 Double Kettlebell Front Squat; same band (×1.0).",
+    "check": "Parent is wger_1361 Double Kettlebell Front Squat; same band (×1.0).",
     "pass2": true
   },
   {
@@ -4076,8 +4076,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_goblet_squat. Overhead KB squat is harder than goblet: \u00f71.2 then nudged for lockout demand to 3/5/8/12/18. Replaces split-squat BW parent (#300).",
-    "check": "Parent is fedb_goblet_squat. Overhead KB squat is harder than goblet: \u00f71.2 then nudged for lockout demand to 3/5/8/12/18",
+    "method": "Parent is fedb_goblet_squat. Overhead KB squat is harder than goblet: ÷1.2 then nudged for lockout demand to 3/5/8/12/18. Replaces split-squat BW parent (#300).",
+    "check": "Parent is fedb_goblet_squat. Overhead KB squat is harder than goblet: ÷1.2 then nudged for lockout demand to 3/5/8/12/18",
     "pass2": true
   },
   {
@@ -4157,8 +4157,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is wger_206 Dumbbell Lunges Walking. Unilateral KB lunge harder: \u00f71.2.",
-    "check": "Parent is wger_206 Dumbbell Lunges Walking. Unilateral KB lunge harder: \u00f71.2.",
+    "method": "Parent is wger_206 Dumbbell Lunges Walking. Unilateral KB lunge harder: ÷1.2.",
+    "check": "Parent is wger_206 Dumbbell Lunges Walking. Unilateral KB lunge harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -4961,8 +4961,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_alternating_kettlebell_press; same strict press band (\u00d71.0).",
-    "check": "Parent is fedb_alternating_kettlebell_press; same strict press band (\u00d71.0).",
+    "method": "Parent is fedb_alternating_kettlebell_press; same strict press band (×1.0).",
+    "check": "Parent is fedb_alternating_kettlebell_press; same strict press band (×1.0).",
     "pass2": true
   },
   {
@@ -4977,8 +4977,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_alternating_kettlebell_press; same strict press band (\u00d71.0).",
-    "check": "Parent is fedb_alternating_kettlebell_press; same strict press band (\u00d71.0).",
+    "method": "Parent is fedb_alternating_kettlebell_press; same strict press band (×1.0).",
+    "check": "Parent is fedb_alternating_kettlebell_press; same strict press band (×1.0).",
     "pass2": true
   },
   {
@@ -4993,8 +4993,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_jerk; same push-press/jerk band (\u00d71.0).",
-    "check": "Parent is fedb_one_arm_kettlebell_jerk; same push-press/jerk band (\u00d71.0).",
+    "method": "Parent is fedb_one_arm_kettlebell_jerk; same push-press/jerk band (×1.0).",
+    "check": "Parent is fedb_one_arm_kettlebell_jerk; same push-press/jerk band (×1.0).",
     "pass2": true
   },
   {
@@ -5025,8 +5025,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_jerk. Split jerk harder: \u00f71.2.",
-    "check": "Parent is fedb_one_arm_kettlebell_jerk. Split jerk harder: \u00f71.2.",
+    "method": "Parent is fedb_one_arm_kettlebell_jerk. Split jerk harder: ÷1.2.",
+    "check": "Parent is fedb_one_arm_kettlebell_jerk. Split jerk harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -5041,8 +5041,8 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_snatch. Split snatch harder: \u00f71.2.",
-    "check": "Parent is fedb_one_arm_kettlebell_snatch. Split snatch harder: \u00f71.2.",
+    "method": "Parent is fedb_one_arm_kettlebell_snatch. Split snatch harder: ÷1.2.",
+    "check": "Parent is fedb_one_arm_kettlebell_snatch. Split snatch harder: ÷1.2.",
     "pass2": true
   },
   {
@@ -5104,8 +5104,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_clean. Two-arm easier: \u00d71.2.",
-    "check": "Parent is fedb_one_arm_kettlebell_clean. Two-arm easier: \u00d71.2.",
+    "method": "Parent is fedb_one_arm_kettlebell_clean. Two-arm easier: ×1.2.",
+    "check": "Parent is fedb_one_arm_kettlebell_clean. Two-arm easier: ×1.2.",
     "pass2": true
   },
   {
@@ -5120,8 +5120,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_jerk. Two-arm easier: \u00d71.2.",
-    "check": "Parent is fedb_one_arm_kettlebell_jerk. Two-arm easier: \u00d71.2.",
+    "method": "Parent is fedb_one_arm_kettlebell_jerk. Two-arm easier: ×1.2.",
+    "check": "Parent is fedb_one_arm_kettlebell_jerk. Two-arm easier: ×1.2.",
     "pass2": true
   },
   {
@@ -5136,8 +5136,8 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_alternating_kettlebell_press. Two-arm military slightly harder than alternating: \u00f71.2.",
-    "check": "Parent is fedb_alternating_kettlebell_press. Two-arm military slightly harder than alternating: \u00f71.2.",
+    "method": "Parent is fedb_alternating_kettlebell_press. Two-arm military slightly harder than alternating: ÷1.2.",
+    "check": "Parent is fedb_alternating_kettlebell_press. Two-arm military slightly harder than alternating: ÷1.2.",
     "pass2": true
   },
   {
@@ -5168,7 +5168,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Hindu Push-Up (hf_10); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Hindu Push-Up (hf_10); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5184,7 +5184,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Hindu Push-Up (hf_10); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Hindu Push-Up (hf_10); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5200,7 +5200,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5216,7 +5216,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5232,7 +5232,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5248,7 +5248,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5264,7 +5264,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Clap Push-Up (hf_17); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Clap Push-Up (hf_17); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5280,7 +5280,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5296,7 +5296,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5312,7 +5312,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5328,7 +5328,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5344,7 +5344,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5360,7 +5360,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5376,7 +5376,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the easier variant, so the band is the parent's \u00d7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the easier variant, so the band is the parent's × 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5392,7 +5392,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Knee push-up (ntc_knee_push_up); this is the easier variant, so the band is the parent's \u00d7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20–29\", but it is not that exact move. Not researched. Parent is Knee push-up (ntc_knee_push_up); this is the easier variant, so the band is the parent's × 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5408,7 +5408,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5424,7 +5424,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5440,7 +5440,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura chin-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Bent-Knee Australian Pull-Up (ntc_bent_knee_australian_pull_up); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura chin-up men 20–29\", but it is not that exact move. Not researched. Parent is Bent-Knee Australian Pull-Up (ntc_bent_knee_australian_pull_up); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5456,7 +5456,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Inverted Row (hf_39); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Inverted Row (hf_39); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5472,7 +5472,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Feet-Elevated Australian Pull-Up (ntc_feet_elevated_australian_pull_up); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Feet-Elevated Australian Pull-Up (ntc_feet_elevated_australian_pull_up); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5488,7 +5488,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura straight-bar dip proxy\", but it is not that exact move. Not researched. Parent is Straight Bar Dip (hf_27); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura straight-bar dip proxy\", but it is not that exact move. Not researched. Parent is Straight Bar Dip (hf_27); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5504,7 +5504,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5520,7 +5520,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5536,7 +5536,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20–29\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5552,7 +5552,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20–29\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5568,7 +5568,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura incline push-up men 20–29\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5584,7 +5584,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Hindu Push-Up (hf_10); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Hindu Push-Up (hf_10); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5600,7 +5600,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5616,7 +5616,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5632,7 +5632,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Incline Push-Up (fedb_incline_push_up); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5648,7 +5648,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the easier variant, so the band is the parent's \u00d7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the easier variant, so the band is the parent's × 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5664,7 +5664,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5680,7 +5680,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Push-Ups With Feet Elevated (fedb_push_ups_with_feet_elevated); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Push-Ups With Feet Elevated (fedb_push_ups_with_feet_elevated); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5696,7 +5696,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5712,7 +5712,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5728,7 +5728,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the easier variant, so the band is the parent's \u00d7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura pull-up men 20–29\", but it is not that exact move. Not researched. Parent is Pull-up (seed pullup); this is the easier variant, so the band is the parent's × 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5744,7 +5744,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5760,7 +5760,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5776,7 +5776,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5792,7 +5792,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5808,7 +5808,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5824,7 +5824,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Standard Push-Up (hf_2); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5840,7 +5840,7 @@
     "confidence": "low",
     "nsources": 0,
     "sources": "",
-    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20\u201329\", but it is not that exact move. Not researched. Parent is Push-Ups With Feet Elevated (fedb_push_ups_with_feet_elevated); this is the harder variant, so the band is the parent's \u00f7 1.2, computed by the build script.",
+    "method": "Pass 4 (Endura matcher fix): the name matcher gave this move the plain band of \"Endura push-up men 20–29\", but it is not that exact move. Not researched. Parent is Push-Ups With Feet Elevated (fedb_push_ups_with_feet_elevated); this is the harder variant, so the band is the parent's ÷ 1.2, computed by the build script.",
     "check": "",
     "pass4": true
   },
@@ -5889,7 +5889,7 @@
     "confidence": "medium",
     "nsources": 2,
     "sources": "kettlebellsworkouts.com how many reps <https://kettlebellsworkouts.com/kettlebell-exercises-how-many-reps/> ; HelloMyTrainer kettlebell swings sets by level <https://hellomytrainer.com/exercises/kettlebell-swings>",
-    "method": "Working-weight max clean reps at a power bell (not timed volume). kettlebellsworkouts: beginner 5-10, general training 10-20 per set; HelloMyTrainer: beginner 3x10, intermediate 5x15, advanced dense 15s. Mapped novice=round(0.67*10)=7\u21925 (floor at crisp beginner entry), beginner 10, intermediate 20, advanced 30 (endurance ceiling from Sport Science Insider 20-30+), elite 50. Pass #300 loaded-move bands.",
+    "method": "Working-weight max clean reps at a power bell (not timed volume). kettlebellsworkouts: beginner 5-10, general training 10-20 per set; HelloMyTrainer: beginner 3x10, intermediate 5x15, advanced dense 15s. Mapped novice=round(0.67*10)=7→5 (floor at crisp beginner entry), beginner 10, intermediate 20, advanced 30 (endurance ceiling from Sport Science Insider 20-30+), elite 50. Pass #300 loaded-move bands.",
     "check": "Two coaching sources agree on beginner ~10 and intermediate ~15-20 working sets; elite is extrapolated for max clean continuous set at a power bell.",
     "pass2": true
   },
@@ -5905,7 +5905,7 @@
     "confidence": "medium",
     "nsources": 0,
     "sources": "",
-    "method": "Same movement as Kettlebell Swings (wger_331). Parent is wger_331; same band (\u00d71.0).",
+    "method": "Same movement as Kettlebell Swings (wger_331). Parent is wger_331; same band (×1.0).",
     "check": "Duplicate name of the two-hand swing; same band as wger_331.",
     "pass2": true
   },
@@ -5918,12 +5918,12 @@
     "status": "derived",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_one_arm_kettlebell_clean; hang start same band (\u00d71.0). Was mis-banded as generic hold (#300).",
+    "method": "Parent is fedb_one_arm_kettlebell_clean; hang start same band (×1.0). Was mis-banded as generic hold (#300).",
     "confidence": "medium",
     "verdict": "accept",
     "pass2": true,
     "current": "15/30/60/90/120",
-    "check": "Parent is fedb_one_arm_kettlebell_clean; hang start same band (\u00d71.0). Was mis-banded as generic hold (#300)."
+    "check": "Parent is fedb_one_arm_kettlebell_clean; hang start same band (×1.0). Was mis-banded as generic hold (#300)."
   },
   {
     "id": "fedb_double_kettlebell_alternating_hang_clean",
@@ -5934,12 +5934,12 @@
     "status": "derived",
     "nsources": 0,
     "sources": "",
-    "method": "Parent is fedb_kettlebell_hang_clean. Double alternating is harder: \u00f71.2. Was mis-banded as generic hold (#300).",
+    "method": "Parent is fedb_kettlebell_hang_clean. Double alternating is harder: ÷1.2. Was mis-banded as generic hold (#300).",
     "confidence": "medium",
     "verdict": "accept",
     "pass2": true,
     "current": "15/30/60/90/120",
-    "check": "Parent is fedb_kettlebell_hang_clean. Double alternating is harder: \u00f71.2. Was mis-banded as generic hold (#300)."
+    "check": "Parent is fedb_kettlebell_hang_clean. Double alternating is harder: ÷1.2. Was mis-banded as generic hold (#300)."
   },
   {
     "id": "fedb_kettlebell_sumo_high_pull",

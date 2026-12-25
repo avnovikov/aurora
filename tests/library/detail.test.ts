@@ -38,4 +38,43 @@ describe("detailHtml", () => {
     expect(html).toContain("Effective level · Advanced");
     expect(html).not.toMatch(/<option value="advanced"\s+selected>/);
   });
+
+  it.each([
+    {
+      name: "log-raised intermediate",
+      loggedTier: "intermediate" as const,
+      skillTier: "intermediate" as const,
+      selected: "intermediate",
+      standardLabel: "Intermediate",
+      notSelected: "beginner" as const,
+    },
+    {
+      name: "older log stays beginner",
+      loggedTier: "beginner" as const,
+      skillTier: "beginner" as const,
+      selected: "beginner",
+      standardLabel: "Beginner",
+    },
+    {
+      name: "newer log raises to advanced",
+      loggedTier: "advanced" as const,
+      skillTier: "advanced" as const,
+      selected: "advanced",
+      standardLabel: "Advanced",
+    },
+  ])(
+    "Your level follows log-updated skillTier: $name (#303)",
+    ({ loggedTier, skillTier, selected, standardLabel, notSelected }) => {
+      const html = detailHtml(SEED_GRAPH.pullup, {
+        catalogueById: SEED_GRAPH,
+        memory: { declaredTier: "beginner", loggedTier, skillTier },
+      });
+      expect(html).toMatch(new RegExp(`<option value="${selected}"\\s+selected>`));
+      if (notSelected) {
+        expect(html).not.toMatch(new RegExp(`<option value="${notSelected}"\\s+selected>`));
+      }
+      expect(html.match(/<li class="mine">.*?<\/li>/s)?.[0]).toContain(standardLabel);
+      expect(html).not.toContain("data-effective-level");
+    },
+  );
 });

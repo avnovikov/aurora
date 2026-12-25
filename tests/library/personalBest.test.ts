@@ -5,6 +5,7 @@ import {
   personalBestHeroHtml,
   personalBestProgressHtml,
   personalBestUnit,
+  personalBestWorkHtml,
 } from "../../src/library/personalBest";
 import { EXERCISE_GRAPH } from "../../src/data/exerciseGraph";
 import { SESSION_TEMPLATES } from "../../src/data/seed";
@@ -31,6 +32,16 @@ describe("personalBest helpers", () => {
     expect(personalBestProgressHtml(undefined, "reps")).toBe("");
     expect(personalBestProgressHtml(20, "s")).toBe(
       `<p class="personal-best-inline">PB · 20s</p>`,
+    );
+  });
+
+  it("renders a quiet work-screen PB only when a best exists", () => {
+    expect(personalBestWorkHtml(undefined, "reps")).toBe("");
+    expect(personalBestWorkHtml(12, "reps")).toBe(
+      `<p class="session-pb" data-session-pb>PB 12 reps</p>`,
+    );
+    expect(personalBestWorkHtml(40, "s")).toBe(
+      `<p class="session-pb" data-session-pb>PB 40s</p>`,
     );
   });
 });

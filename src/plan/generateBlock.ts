@@ -8,10 +8,9 @@ import type {
   SessionTemplate,
   TemplateSlot,
 } from "../domain/program";
-import { tierIndex } from "../domain/skillTier";
 import { resolveExerciseTiming } from "../domain/timing";
 import { estimateSessionDuration } from "../rules/sessionDuration";
-import { applySkillDose } from "../rules/skillDose";
+import { applySkillDoseForContext } from "../rules/easierStepDose";
 import { areaOf } from "../library/facets";
 import { prehabFor } from "../safety/prehab";
 import { JOINT_LABEL } from "../settings/jointHistory";
@@ -26,7 +25,7 @@ import {
 import {
   easierStep,
   familyOf,
-  familyTier,
+  usableMembers,
   workingStep,
   type LadderMember,
   type StepContext,
@@ -35,6 +34,8 @@ import { careSlotFor } from "./jointCareDay";
 import { memoryAtLevel } from "./levelDeclare";
 import { GENERATED_DAY_PREFIX, newDayId } from "./planDays";
 import { AREA_RECIPES, FAMILY_AREA, type LadderSlotSpec } from "./recipes";
+import { focusLadder } from "./focusLadder";
+import { explicitBlockTarget, SEED_BY_AREA } from "./blockTarget";
 
 export type BlockKind = AreaKind | "skill";
 
@@ -64,7 +65,7 @@ const NEXT_BLOCK_LETTER: Record<BlockLetter, BlockLetter> = {
 const LETTERS = BLOCK_LETTERS;
 const MAX_SLOTS = 5;
 
-function isBlockKind(kind: DayKind | undefined): kind is BlockKind {
+export function isBlockKind(kind: DayKind | undefined): kind is BlockKind {
   return kind === "skill" || AREA_KINDS.some((area) => area === kind);
 }
 
@@ -85,27 +86,11 @@ function generatedDayId(base: string, letter: BlockLetter): string {
   return `${GENERATED_DAY_PREFIX}${base}${letter.toLowerCase()}`;
 }
 
-/** Goal stored on a finished day: skill always; area only when generated with a single target. */
-function targetOfFinished(finished: SessionTemplate, kind: BlockKind): string | undefined {
-  if (kind === "skill") {
-    return finished.targetExerciseIds[0];
-  }
-  return finished.targetExerciseIds.length === 1 ? finished.targetExerciseIds[0] : undefined;
-}
-
 interface DayPlacement {
   letter: BlockLetter;
   blockId: string;
   dayId: string;
 }
-
-/** Which seed day lends its warm-up, cool-down, minutes and default goals. */
-const SEED_BY_AREA: Record<AreaKind, string> = {
-  upper: "tmpl_bars",
-  lower: "tmpl_legs",
-  core: "tmpl_abs",
-  full: "tmpl_full",
-};
 
 /** A joint's care move goes into the days that load it. */
 const CARE_JOINTS: Record<AreaKind, readonly JointHistoryEntry["joint"][]> = {
@@ -171,17 +156,6 @@ function recipeFor(input: BlockInput): { specs: LadderSlotSpec[]; lead?: LadderS
   return { specs: specs.slice(0, MAX_SLOTS), lead, area };
 }
 
-/** The ladder the athlete is weakest on (lowest tier); ties keep recipe order. */
-function weakestSpec(specs: readonly LadderSlotSpec[], ctx: StepContext): LadderSlotSpec | undefined {
-  return specs.reduce<LadderSlotSpec | undefined>(
-    (weakest, spec) =>
-      weakest === undefined || tierIndex(familyTier(spec.family, ctx)) < tierIndex(familyTier(weakest.family, ctx))
-        ? spec
-        : weakest,
-    undefined,
-  );
-}
-
 /** Moves already taken: in this day (never repeat) and in the block's earlier days (day C avoids them). */
 interface Used {
   day: ReadonlySet<string>;
@@ -189,21 +163,21 @@ interface Used {
 }
 
 function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, ctx: StepContext, used: Used): LadderMember | undefined {
-  const working = workingStep(spec.family, ctx, used.day);
-  if (!working) {
-    return undefined;
-  }
+  const inBlock = new Set([...used.day, ...used.block]);
   if (emphasis === "easier") {
-    // One rung down; at the bottom of the ladder, a sibling move at the same level.
+    // Same working step A would take (ignore siblings), then one rung down; soft-avoid
+    // block collisions on the easier pick (#344).
+    const working = workingStep(spec.family, ctx, used.day);
+    if (!working) {
+      return undefined;
+    }
     return (
-      easierStep(spec.family, working, ctx, used.day) ??
-      workingStep(spec.family, ctx, new Set([...used.day, working.exercise.id]))
+      easierStep(spec.family, working, ctx, inBlock) ??
+      workingStep(spec.family, ctx, new Set([...inBlock, working.exercise.id]))
     );
   }
-  if (emphasis === "focus") {
-    return workingStep(spec.family, ctx, new Set([...used.day, ...used.block]));
-  }
-  return working;
+  // Working (A) and focus (C): never start from a move already planned in the block.
+  return workingStep(spec.family, ctx, inBlock);
 }
 
 type Lead = "skill" | "area";
@@ -221,7 +195,12 @@ function doseFor(exercise: SeedExercise, ctx: StepContext, lead: Lead | undefine
   const sets = lead ? LEAD_SETS[lead] : OTHER_SETS;
   // With a plan level set, dose as the planner will once that level is declared on the move.
   const memory = memoryAtLevel(ctx.memories[exercise.id], exercise, ctx.level, new Date());
-  return applySkillDose({ sets, reps: 8, targetRir: 2, addedLoadKg: 0 }, exercise, memory).dose;
+  return applySkillDoseForContext(
+    { sets, reps: 8, targetRir: 2, addedLoadKg: 0 },
+    exercise,
+    memory,
+    ctx,
+  ).dose;
 }
 
 /** One light care move for a joint with history, from its prehab list; none if nothing fits. */
@@ -237,10 +216,11 @@ function careSlot(area: AreaKind, ctx: StepContext, dayId: string, used: Readonl
   return undefined;
 }
 
-/** The ladders of one day in order: the goal's ladder first, or on day C the weakest. */
+/** The goal's ladder first, or on day C a gap in recent training. */
 function orderedSpecs(input: BlockInput, emphasis: BlockEmphasis): { ordered: LadderSlotSpec[]; area: AreaKind } {
   const { specs, lead, area } = recipeFor(input);
-  const first = lead ?? (emphasis === "focus" ? weakestSpec(specs, input.context) : undefined);
+  const usableLead = lead && usableMembers(lead.family, input.context).length ? lead : undefined;
+  const first = usableLead ?? (emphasis === "focus" ? focusLadder(specs, input.context) : undefined);
   return { ordered: first ? [first, ...specs.filter((spec) => spec !== first)] : specs, area };
 }
 
@@ -268,6 +248,7 @@ function toSlots(picks: readonly SlotPick[], dayId: string, lead: Lead, ctx: Ste
     id: `${dayId}_${spec.id}`,
     label: spec.label,
     exerciseId: member.exercise.id,
+    generatedExerciseId: member.exercise.id,
     pattern: member.exercise.pattern,
     dose: doseFor(member.exercise, ctx, position === 0 ? lead : undefined),
     restSeconds: resolveExerciseTiming(member.exercise).defaultRestSeconds,
@@ -335,7 +316,7 @@ function buildDay(
     name: blockDayName(title, letter),
     focus: focusOfKind(input.kind),
     kind: input.kind,
-    block: { id: blockId, letter, emphasis },
+    block: { id: blockId, letter, emphasis, ...(input.target ? { targetExerciseId: input.target } : {}) },
     targetExerciseIds: input.target ? [input.target] : [...seed.targetExerciseIds],
     // Per-level lists; the level is picked from the athlete's tier in the day's target family.
     warmupByLevel: seed.warmupByLevel,
@@ -350,10 +331,11 @@ function buildDay(
 /**
  * A block of 1 to 3 days for one area (or one named skill). Every day trains
  * the area's ladders; they differ only in which move is chosen: A the
- * athlete's working step, B one step easier, C the goal's ladder (or the
- * weakest) first using different moves from A and B where the ladder has
- * them. Doses come from the library and the seed days, nothing here sets a
- * training load. Pure: the caller decides what to save and where to queue.
+ * athlete's working step, B one step easier, C the goal's ladder (or a recent
+ * training gap) first using different moves from A and B where the ladder has
+ * them. Continuations pass sibling *planned* ids so replenished letters keep
+ * that soft variety (#344). Doses come from the library and the seed days.
+ * Pure: the caller decides what to save and where to queue.
  */
 export function generateBlock(input: BlockInput): SessionTemplate[] {
   const count = input.count ?? LETTERS.length;
@@ -379,6 +361,16 @@ export interface ContinuationInput {
   finished: SessionTemplate;
   context: StepContext;
   newId?: () => string;
+  /**
+   * Planned exercise ids already spoken for in this block (finished day +
+   * siblings still on the queue). Softly avoided when picking the new day (#344).
+   */
+  blockPlannedExerciseIds?: ReadonlySet<string>;
+}
+
+/** Strength picks planned on a stored day (pinned care excluded), matching blockExerciseIds in buildDay. */
+export function plannedExerciseIds(day: SessionTemplate): string[] {
+  return day.slots.filter((slot) => !slot.pinned).map((slot) => slot.exerciseId);
 }
 
 /**
@@ -393,7 +385,7 @@ export function generateBlockLetterDay(
     return undefined;
   }
   const kind = finished.kind;
-  const target = targetOfFinished(finished, kind);
+  const target = explicitBlockTarget(finished);
   if (kind === "skill" && !target) {
     return undefined;
   }
@@ -402,7 +394,7 @@ export function generateBlockLetterDay(
     return buildDay(
       { kind, target, context },
       { letter, blockId: finished.block.id, dayId: generatedDayId(base, letter) },
-      new Set(),
+      new Set(input.blockPlannedExerciseIds ?? []),
     );
   } catch (error) {
     // Session close must still succeed when gear/joints leave no legal continuation.
@@ -438,6 +430,7 @@ export function generateMissingBlockDays(
     return [];
   }
   const present = new Set<BlockLetter>(input.presentLetters);
+  const used = new Set(input.blockPlannedExerciseIds ?? []);
   const created: SessionTemplate[] = [];
   let n = 0;
   for (const letter of BLOCK_LETTERS) {
@@ -447,12 +440,16 @@ export function generateMissingBlockDays(
     const day = generateBlockLetterDay({
       ...input,
       letter,
+      blockPlannedExerciseIds: used,
       newId: input.newId ? () => `${input.newId!()}${n}` : undefined,
     });
     n += 1;
     if (day) {
       created.push(day);
       present.add(letter);
+      for (const id of plannedExerciseIds(day)) {
+        used.add(id);
+      }
     }
   }
   return created;

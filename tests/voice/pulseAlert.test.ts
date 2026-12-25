@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  PULSE_LOST_REPEAT_MS,
   PULSE_LOST_SHOUT_MS,
   PULSE_LOST_UI_MS,
   shouldShowPulseLost,
@@ -13,6 +12,7 @@ function pulseState(overrides: Partial<PulseWatchState> = {}): PulseWatchState {
     connected: true,
     lastValidAtMs: 1000,
     lastShoutAtMs: null,
+    shoutedThisSet: false,
     ...overrides,
   };
 }
@@ -70,17 +70,43 @@ describe("shouldShoutPulseLost", () => {
     expect(shouldShoutPulseLost(state, midGap)).toBe(false);
   });
 
-  it("repeats the shout only after fifteen seconds since the last one", () => {
-    const lastShoutAtMs = LAST_VALID_AT + PULSE_LOST_SHOUT_MS + 5_000;
+  it("does not shout again in the same set even after the old repeat window", () => {
     const state = pulseState({
       lastValidAtMs: LAST_VALID_AT,
-      lastShoutAtMs,
+      lastShoutAtMs: LAST_VALID_AT + PULSE_LOST_SHOUT_MS,
+      shoutedThisSet: true,
     });
+    expect(
+      shouldShoutPulseLost(state, LAST_VALID_AT + PULSE_LOST_SHOUT_MS + 60_000),
+    ).toBe(false);
+  });
 
-    expect(shouldShoutPulseLost(state, lastShoutAtMs + PULSE_LOST_REPEAT_MS - 1)).toBe(
+  it("can shout again after the set latch is cleared", () => {
+    const state = pulseState({
+      lastValidAtMs: LAST_VALID_AT,
+      shoutedThisSet: false,
+    });
+    expect(shouldShoutPulseLost(state, LAST_VALID_AT + PULSE_LOST_SHOUT_MS)).toBe(
+      true,
+    );
+  });
+
+  it("respects an adaptive threshold above the 15s floor", () => {
+    const state = pulseState({ lastValidAtMs: LAST_VALID_AT });
+    expect(shouldShoutPulseLost(state, LAST_VALID_AT + 20_000, 25_000)).toBe(
       false,
     );
-    expect(shouldShoutPulseLost(state, lastShoutAtMs + PULSE_LOST_REPEAT_MS)).toBe(
+    expect(shouldShoutPulseLost(state, LAST_VALID_AT + 25_000, 25_000)).toBe(
+      true,
+    );
+  });
+
+  it("never shouts earlier than the 15s floor even if threshold is lower", () => {
+    const state = pulseState({ lastValidAtMs: LAST_VALID_AT });
+    expect(shouldShoutPulseLost(state, LAST_VALID_AT + 10_000, 8_000)).toBe(
+      false,
+    );
+    expect(shouldShoutPulseLost(state, LAST_VALID_AT + 15_000, 8_000)).toBe(
       true,
     );
   });

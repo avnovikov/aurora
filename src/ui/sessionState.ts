@@ -15,12 +15,17 @@ export function initialState(options: SessionViewOptions): ViewState {
       warmupIndex: resume.warmupIndex,
       workIndex: resume.workIndex,
       cooldownIndex: resume.cooldownIndex ?? 0,
+      cooldownLeadIn: false,
       setIndex: resume.setIndex,
       log: resume.log,
       workState: null,
       restLeft: 0,
       holdLeft: 0,
+      holdLiveSeconds: 0,
+      holdClockStopped: false,
+      holdPaused: false,
       sideSwitchLeft: 0,
+      stationPaused: false,
       pulse: { ...INITIAL_PULSE },
       bpm: null,
       pulseStatus: null,
@@ -46,12 +51,17 @@ export function initialState(options: SessionViewOptions): ViewState {
     warmupIndex: 0,
     workIndex: 0,
     cooldownIndex: 0,
+    cooldownLeadIn: false,
     setIndex: 1,
     log: createEmptyLog(),
     workState: null,
     restLeft: 0,
     holdLeft: 0,
+    holdLiveSeconds: 0,
+    holdClockStopped: false,
+    holdPaused: false,
     sideSwitchLeft: 0,
+    stationPaused: false,
     pulse: { ...INITIAL_PULSE },
     bpm: null,
     pulseStatus: null,
@@ -110,14 +120,45 @@ export function needsWorkState(planned: PlannedSession, state: ViewState): boole
   );
 }
 
-/** True during the warm-up → work rest (the only rest before a first set). */
+/** True during the done → cool-down Get ready rest. */
+export function isCooldownLeadInRest(state: ViewState): boolean {
+  return state.phase === "rest" && state.cooldownLeadIn;
+}
+
+/** True during warm-up → work Get ready, or done → cool-down Get ready. */
 export function isGetReadyRest(state: ViewState): boolean {
-  return state.phase === "rest" && state.workState !== null && state.workIndex === 0 && state.setIndex === 1;
+  if (isCooldownLeadInRest(state)) {
+    return true;
+  }
+  return (
+    state.phase === "rest" &&
+    state.workState !== null &&
+    state.workIndex === 0 &&
+    state.setIndex === 1
+  );
 }
 
 /** Cool-down stations (sessions saved before the cool-down existed have none). */
 export function cooldownSteps(planned: PlannedSession): WarmupStep[] {
   return planned.cooldown ?? [];
+}
+
+/** Get ready rest before the first cool-down stretch. */
+export const COOLDOWN_LEAD_IN_SECONDS = 10;
+
+/**
+ * From the done offer: enter the 10s Get ready rest before the first stretch.
+ * Returns the lead-in seconds (always {@link COOLDOWN_LEAD_IN_SECONDS}).
+ */
+export function enterCooldownLeadIn(planned: PlannedSession, state: ViewState): number {
+  if (state.phase !== "done" || cooldownSteps(planned).length === 0) {
+    throw new Error("Cool-down lead-in can only start from the done screen of a session that has one");
+  }
+  resetCooldownCursor(state);
+  state.phase = "rest";
+  state.restLeft = COOLDOWN_LEAD_IN_SECONDS;
+  state.cooldownLeadIn = true;
+  return COOLDOWN_LEAD_IN_SECONDS;
 }
 
 /**
@@ -131,15 +172,25 @@ export function enterDone(planned: PlannedSession, state: ViewState): "offer" | 
   }
   state.phase = "done";
   state.cooldownIndex = 0;
+  state.cooldownLeadIn = false;
   return "offer";
 }
 
-/** Start the optional cool-down from the done screen. */
+/** Start the optional cool-down from the done screen or after the lead-in rest. */
 export function startCooldown(planned: PlannedSession, state: ViewState): void {
-  if (state.phase !== "done" || cooldownSteps(planned).length === 0) {
-    throw new Error("Cool-down can only start from the done screen of a session that has one");
+  if (
+    (state.phase !== "done" && !isCooldownLeadInRest(state)) ||
+    cooldownSteps(planned).length === 0
+  ) {
+    throw new Error("Cool-down can only start from the done screen or its Get ready rest");
   }
+  resetCooldownCursor(state);
   state.phase = "cooldown";
+  state.cooldownLeadIn = false;
+}
+
+/** Point at the first stretch and clear any leftover work state. */
+function resetCooldownCursor(state: ViewState): void {
   state.cooldownIndex = 0;
   state.workState = null;
 }

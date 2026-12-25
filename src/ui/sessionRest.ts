@@ -1,7 +1,7 @@
 import type { HeartRateZone } from "../pulse/hrZones";
 import { speakExactLine } from "../voice/coachVoice";
 import { pickLine, type CoachLine } from "../voice/lines";
-import { cueSchedule, type RestCueEvent } from "../voice/restCue";
+import { cueSchedule, REST_COUNTDOWN_FROM, type RestCueEvent } from "../voice/restCue";
 import { REST_ADD_SECONDS, shouldAddRest, shouldOfferRestedGoOn } from "./restPulse";
 import type { ViewState } from "./sessionTypes";
 
@@ -30,27 +30,29 @@ function speakRestCue(
 }
 
 /** Paint rest seconds and interactive held cue (go-on / +30); schedule lines stay voice-only. */
-function paintRest(
-  root: HTMLElement,
-  left: number,
-  heldCue: CoachLine | null,
-  goOnOffered: boolean,
-): void {
+function paintRest(root: HTMLElement, left: number, heldCue: CoachLine | null): void {
   setText(root, "[data-rest-left]", String(Math.max(left, 0)));
   setText(root, "[data-rest-cue]", heldCue?.text ?? "");
-  setCueLatch(root, goOnOffered);
+  // While "want to go on?" stands, the accent moves from the seconds to Start (CSS).
+  setGoOnFlag(root, heldCue?.id === "rest_go_on");
+  lockStepper(root, left <= REST_COUNTDOWN_FROM);
 }
 
-function setCueLatch(root: HTMLElement, latched: boolean): void {
-  const el = root.querySelector("[data-rest-cue]");
-  if (!el) {
-    return;
+const GO_ON_ATTR = "data-rest-go-on";
+
+function setGoOnFlag(root: HTMLElement, on: boolean): void {
+  if (root.hasAttribute(GO_ON_ATTR) !== on) {
+    root.toggleAttribute(GO_ON_ATTR, on);
   }
-  if (latched) {
-    el.setAttribute("data-rest-cue-latch", "");
-  } else {
-    el.removeAttribute("data-rest-cue-latch");
-  }
+}
+
+/** In the spoken countdown the next set's dose is settled: a late tap must not change it. */
+function lockStepper(root: HTMLElement, locked: boolean): void {
+  root.querySelectorAll<HTMLButtonElement>("[data-reps-minus], [data-reps-plus]").forEach((button) => {
+    if (button.disabled !== locked) {
+      button.disabled = locked;
+    }
+  });
 }
 
 export interface RestTimerHandle {
@@ -67,7 +69,9 @@ export interface RestTimerOptions {
 }
 
 interface RestTickState {
-  /** Go-on was offered: block a second ask and keep two-line cue height. */
+  /** Length of this rest stretch: initial rest, or 30 after a +30. */
+  restDuration: number;
+  /** Go-on was offered: block a second ask, extensions included. */
   alreadyAsked: boolean;
   heldCue: CoachLine | null;
   schedule: RestCueEvent[];
@@ -86,6 +90,7 @@ export function startRestTimer(
   const readZone = options.readZone ?? (() => null);
   const timedNext = options.timedNext === true;
   const tickState: RestTickState = {
+    restDuration: state.restLeft,
     alreadyAsked: false,
     heldCue: null,
     schedule: restSchedule(state.restLeft, withVoice, timedNext),
@@ -94,11 +99,11 @@ export function startRestTimer(
   let finished = false;
 
   const paint = (): void => {
-    paintRest(root, state.restLeft, tickState.heldCue, tickState.alreadyAsked);
+    paintRest(root, state.restLeft, tickState.heldCue);
   };
 
-  const clearCueLatch = (): void => {
-    setCueLatch(root, false);
+  const clearGoOn = (): void => {
+    setGoOnFlag(root, false);
   };
 
   const speakLine = (line: CoachLine): void => {
@@ -122,7 +127,7 @@ export function startRestTimer(
     finished = true;
     window.clearInterval(timerId);
     state.restLeft = 0;
-    clearCueLatch();
+    clearGoOn();
     onDoneRest();
   };
 
@@ -135,12 +140,29 @@ export function startRestTimer(
   const extendRest = (): void => {
     // One go-on ask for the whole rest, including later extensions.
     state.restLeft = REST_ADD_SECONDS;
+    tickState.restDuration = REST_ADD_SECONDS;
     tickState.schedule = restSchedule(state.restLeft, withVoice, timedNext);
     tickState.spokenForRest.clear();
     const extendLine = pickLine("rest_extend");
     tickState.heldCue = extendLine;
     paint();
     speakLine(extendLine);
+  };
+
+  const offerRestedGoOnIfDue = (zone: HeartRateZone | null): void => {
+    const due = shouldOfferRestedGoOn({
+      zone,
+      secondsLeft: state.restLeft,
+      restDuration: tickState.restDuration,
+      alreadyAsked: tickState.alreadyAsked,
+    });
+    if (!due) {
+      return;
+    }
+    tickState.alreadyAsked = true;
+    const goOnLine = pickLine("rest_go_on");
+    tickState.heldCue = goOnLine;
+    speakLine(goOnLine);
   };
 
   const onTick = (): RestTickOutcome => {
@@ -154,18 +176,7 @@ export function startRestTimer(
       speakZeroCueThenFinish();
       return "finished";
     }
-    if (
-      shouldOfferRestedGoOn({
-        zone,
-        secondsLeft: state.restLeft,
-        alreadyAsked: tickState.alreadyAsked,
-      })
-    ) {
-      tickState.alreadyAsked = true;
-      const goOnLine = pickLine("rest_go_on");
-      tickState.heldCue = goOnLine;
-      speakLine(goOnLine);
-    }
+    offerRestedGoOnIfDue(zone);
     paint();
     speakDueCue(state.restLeft);
     return "continue";
@@ -180,7 +191,7 @@ export function startRestTimer(
   return {
     clear: () => {
       window.clearInterval(timerId);
-      clearCueLatch();
+      clearGoOn();
     },
     finish,
   };
@@ -197,9 +208,10 @@ function restSchedule(
   return cueSchedule(remainingSeconds, { timedNext });
 }
 
+/** Write only on change: the cue is a live region, and rewriting the same text can make a screen reader repeat it. */
 function setText(root: HTMLElement, selector: string, text: string): void {
   const el = root.querySelector(selector);
-  if (el) {
+  if (el && el.textContent !== text) {
     el.textContent = text;
   }
 }

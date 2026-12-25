@@ -211,6 +211,11 @@ export interface ResolveInput {
   weakLinks: WeakLink[];
   lastFailRegion?: FailRegion;
   graph: Record<string, Exercise>;
+  /**
+   * Full memory map so advance can dose the harder move from its own evidence
+   * (PB / tier), not an empty starter (#342).
+   */
+  memories?: Readonly<Record<string, ExerciseMemory>>;
   /** Manual deload week: light-day dose, no progression advance. */
   deloadActive?: boolean;
   /**
@@ -222,6 +227,11 @@ export interface ResolveInput {
   excluded?: readonly string[];
   /** Past joint injuries; avoid-moves are blocked from advance targets. */
   jointHistory?: readonly JointHistoryEntry[];
+  /**
+   * Plan level when the athlete set one (#373 easier-step athlete tier).
+   * Unset means dose from results / move evidence only.
+   */
+  planLevel?: SkillTier;
 }
 
 export type RuleId =
@@ -238,7 +248,11 @@ export type RuleId =
   | "stall_regress"
   | "hold"
   /** Later slot would have repeated a move already used today; swapped. */
-  | "same_day_duplicate";
+  | "same_day_duplicate"
+  /** C-day move would have repeated a sibling's resolved exercise; rotated. */
+  | "block_variety"
+  /** Every work move was already logged; one slot swapped to a never-logged move. */
+  | "new_exercise";
 
 export interface ResolveResult {
   exerciseId: string;

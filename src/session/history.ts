@@ -5,6 +5,7 @@ import type {
   LegacySessionEvaluation,
   SessionEvaluation,
 } from "../domain/program";
+import { syncCousinLoggedTiers } from "../progress/cousinTierSync";
 import { libraryFamilyLadderIndex, type FamilyLadderIndex } from "../progress/familyLadderIndex";
 import { inferTiers } from "../progress/inferTiers";
 import {
@@ -124,9 +125,10 @@ export function appendHistory(entry: Omit<HistoryEntry, "id">): HistoryEntry[] {
 
 export function loadMemories(now: Date = new Date()): Record<string, ExerciseMemory> {
   const raw = readJson(memoryStore, {} as Record<string, ExerciseMemory>);
-  return Object.fromEntries(
+  const refreshed = Object.fromEntries(
     Object.entries(raw).map(([id, memory]) => [id, refreshLoadedMemory(id, memory, now)]),
   );
+  return syncCousinLoggedTiers(refreshed, { now });
 }
 
 export function saveMemories(memories: Record<string, ExerciseMemory>): void {
@@ -384,10 +386,11 @@ export function recordBestReps(
   const current = memories[exerciseId] ?? emptyMemory(exerciseId);
   const bestReps = Math.max(current.bestReps ?? 0, completedReps);
   const loggedTier = maxLoggedOrBestTier(current.loggedTier, bestReps, exercise);
-  return {
+  const withBest = {
     ...memories,
     [exerciseId]: refreshSkillTier({ ...current, bestReps, loggedTier, lastSessionAt: now.toISOString() }, now),
   };
+  return syncCousinLoggedTiers(withBest, { seedId: exerciseId, now });
 }
 
 /**

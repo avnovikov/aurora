@@ -227,13 +227,36 @@ describe("dose as hero", () => {
     expect(html).toContain('class="session-dose-unit" aria-hidden="true">s<');
   });
 
-  it("keeps the swipe stage, Log set and steppers inside the work hero", () => {
+  it("shows Pause beside Stop on a live work hold, Restart when paused", () => {
+    const planned = planTemplate("tmpl_abs");
+    const index = planned.work.findIndex(isHoldMove);
+    expect(index).toBeGreaterThan(-1);
+    const running = workView(planned, index);
+    const runningHtml = shellHtml(planned, running);
+    const bar = runningHtml.slice(runningHtml.indexOf('<footer class="session-bar'));
+    expect(bar).toContain("work-actions-hold");
+    expect(bar).toContain('class="cta" data-hold-pause');
+    expect(bar).toContain(">Pause<");
+    expect(bar).toContain('class="cta" data-hold-stop');
+    expect(bar.indexOf("data-hold-pause")).toBeLessThan(bar.indexOf("data-hold-stop"));
+    expect(bar.indexOf("work-actions-hold")).toBeLessThan(bar.indexOf("data-log-set"));
+
+    const paused = { ...running, holdPaused: true };
+    expect(shellHtml(planned, paused)).toContain(">Restart<");
+
+    const stopped = { ...running, holdClockStopped: true, holdPaused: false };
+    expect(shellHtml(planned, stopped)).not.toContain("data-hold-pause");
+    expect(shellHtml(planned, stopped)).toContain("data-hold-stop");
+  });
+
+  it("keeps the swipe stage and steppers in the work hero; Log set stays sticky (#408)", () => {
     const planned = planLegs();
     const html = shellHtml(planned, workView(planned));
     const stage = html.indexOf('data-swipe-stage="work"');
+    const bar = html.indexOf('<footer class="session-bar');
     expect(stage).toBeGreaterThan(-1);
     expect(html.indexOf("session-hero")).toBeGreaterThan(stage);
-    expect(html.indexOf("data-log-set")).toBeGreaterThan(stage);
+    expect(html.indexOf("data-log-set")).toBeGreaterThan(bar);
     expect(html).toMatch(/<h1 class="session-move">/);
   });
 
@@ -241,7 +264,7 @@ describe("dose as hero", () => {
     const planned = planLegs();
     const html = shellHtml(planned, restView(planned));
     const dose = slice(html, '<div class="session-dose session-dose--rest"', "</div>");
-    expect(dose).toContain('<span class="reps" data-rest-left>90</span>');
+    expect(dose).toContain('<span class="reps" data-rest-left style="--rest-digits: 2">90</span>');
     expect(dose).toMatch(/class="session-dose-unit" aria-hidden="true">s</);
     expect(html).toContain("data-rest-cue");
   });
@@ -252,15 +275,16 @@ describe("dose as hero", () => {
     expect(item.doodlePath).toBeTruthy();
     const html = shellHtml(planned, restView(planned));
     const next = displayExerciseName(item.exerciseName);
-    expect(html).toMatch(/<p class="eyebrow session-phase">Rest<\/p>/);
+    expect(html).toMatch(/<h1 class="eyebrow session-phase">Rest<\/h1>/);
     expect(html).not.toContain("Rest · next");
-    expect(html).toContain('class="rest-next"');
     expect(html).toContain('class="session-dose session-dose--rest"');
     expect(html).toContain('class="rest-next-doodle"');
     expect(html).toContain('class="doodle"');
-    expect(html).toContain(`next ${next} · Set 2 of ${item.dose.sets}`);
-    expect(html.indexOf('class="rest-next"')).toBeLessThan(html.indexOf("data-rest-left"));
-    expect(html.indexOf("data-rest-left")).toBeLessThan(html.indexOf('class="rest-next-doodle"'));
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(next)}</p>`);
+    expect(html).toContain(`<p class="rest-next-set">Set 2 of ${item.dose.sets}</p>`);
+    // Seconds, then the name, then the doodle to its right.
+    expect(html.indexOf("data-rest-left")).toBeLessThan(html.indexOf('class="rest-next-move"'));
+    expect(html.indexOf('class="rest-next-move"')).toBeLessThan(html.indexOf('class="rest-next-doodle"'));
   });
 
   it("keeps the next-set line without a doodle frame when the move has none", () => {
@@ -268,8 +292,8 @@ describe("dose as hero", () => {
     const item = planned.work[0]!;
     item.doodlePath = undefined;
     const html = shellHtml(planned, restView(planned));
-    expect(html).toContain('class="rest-next"');
-    expect(html).toContain(`next ${displayExerciseName(item.exerciseName)} · Set 2 of ${item.dose.sets}`);
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(displayExerciseName(item.exerciseName))}</p>`);
+    expect(html).toContain(`<p class="rest-next-set">Set 2 of ${item.dose.sets}</p>`);
     expect(html).not.toContain('class="rest-next-doodle"');
     expect(html).not.toContain('class="doodle"');
   });
@@ -283,8 +307,8 @@ describe("dose as hero", () => {
     state.warmupIndex = 0;
     state.restLeft = 10;
     const html = shellHtml(planned, state);
-    expect(html).toMatch(/<p class="eyebrow session-phase">Rest<\/p>/);
-    expect(html).toContain(`next ${escapeHtml(displayExerciseName(next!.name))}`);
+    expect(html).toMatch(/<h1 class="eyebrow session-phase">Rest<\/h1>/);
+    expect(html).toContain(`<p class="rest-next-move">${escapeHtml(displayExerciseName(next!.name))}</p>`);
     expect(html).toContain('class="session-dose session-dose--rest"');
     expect(html.indexOf("data-rest-left")).toBeLessThan(html.indexOf('class="rest-next-doodle"'));
     expect(html).toContain('class="doodle"');
@@ -308,9 +332,7 @@ describe("forward swipe", () => {
     const html = shellHtml(planned, state);
     expect(html).toContain('data-swipe-stage="rest"');
     expect(html).not.toContain('data-swipe-stage="work"');
-    expect(slice(html, 'data-swipe-stage="rest"', "</section>\n    </div>")).toContain(
-      "Swipe left to end the rest now",
-    );
+    expect(pulseBar(html)).toContain("or swipe left");
   });
 });
 
@@ -331,11 +353,13 @@ describe("pulse bar", () => {
     const planned = planLegs();
     const state = warmupView(planned);
     state.bpm = 62;
-    expect(shellHtml(planned, state)).toContain("Pulse 62");
+    expect(shellHtml(planned, state)).toMatch(/pulse-chip[^>]*>62</);
+    expect(shellHtml(planned, state)).not.toContain("Pulse 62");
     state.pulse = {
       connected: true,
       lastValidAtMs: Date.now() - (PULSE_LOST_UI_MS + 1_000),
       lastShoutAtMs: null,
+      shoutedThisSet: false,
     };
     state.pulseStatus = PULSE_STRAP_DISCONNECTED;
     const bar = pulseBar(shellHtml(planned, state));
@@ -351,6 +375,7 @@ describe("pulse bar", () => {
       connected: true,
       lastValidAtMs: Date.now() - Math.floor(PULSE_LOST_UI_MS / 5),
       lastShoutAtMs: null,
+      shoutedThisSet: false,
     };
     expect(pulseBar(shellHtml(planned, state))).not.toMatch(
       /session-bar pulse-row pulse-lost/,
@@ -364,7 +389,8 @@ describe("pulse bar", () => {
     state.bpm = 72;
     state.pulseStatus = PULSE_STRAP_ALREADY_CONNECTED;
     const bar = pulseBar(shellHtml(planned, state));
-    expect(bar).toContain("Pulse 72");
+    expect(bar).toMatch(/pulse-chip[^>]*>72</);
+    expect(bar).not.toContain("Pulse 72");
     expect(bar).not.toContain("data-pulse-status");
     expect(bar).not.toContain(PULSE_STRAP_ALREADY_CONNECTED);
   });

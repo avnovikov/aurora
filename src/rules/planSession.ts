@@ -18,14 +18,18 @@ import type {
   Readiness,
   ResolveResult,
   RuleId,
+  SkillTier,
 } from "../domain/types";
 import { chooseSuitableExercise, type SuitableChoice } from "../safety/suitableExercise";
+import { tierIndex } from "../domain/skillTier";
+import { familyOf, usableMembers } from "../plan/ladderSteps";
 import { emptyMemory } from "../session/history";
 import {
   findSlotAlternate,
   lastConsecutiveSameZone,
   pickSlotExerciseForVariety,
 } from "./consecutiveVariety";
+import { ensureNeverLoggedWorkMove, type NeverLoggedContext } from "./newExercise";
 import { resolveSlot } from "./resolveSlot";
 import { resolveWarmupStations } from "./resolveWarmupStations";
 import { warmupLevelForTargets } from "./warmupLevel";
@@ -84,6 +88,12 @@ export interface PlanSessionOptions {
   excluded?: readonly string[];
   /** Overrides the level derived from the athlete's tier in the target family. */
   warmupLevel?: WarmupLevel;
+  /** Plan level when set; feeds easier-step athlete tier (#373). */
+  planLevel?: SkillTier;
+  blockVariety?: {
+    avoid: ReadonlySet<string>;
+    goalFamily?: string;
+  };
 }
 
 /** Inputs shared by every slot in one planned session. */
@@ -94,6 +104,8 @@ interface SlotContext {
   jointHistory: readonly JointHistoryEntry[];
   equipment?: readonly EquipmentId[];
   excluded: readonly string[];
+  planLevel?: PlanSessionOptions["planLevel"];
+  blockVariety?: PlanSessionOptions["blockVariety"];
 }
 
 function warmupStationsFor(program: StarterProgram, level: WarmupLevel): WarmupStation[] {
@@ -150,10 +162,12 @@ function planWorkItem(
     pinned: slot.pinned,
     weakLinks: [],
     graph: EXERCISE_GRAPH,
+    memories: context.memories,
     deloadActive: context.deloadActive,
     equipment: context.equipment,
     excluded: context.excluded,
     jointHistory: context.jointHistory,
+    planLevel: context.planLevel,
   });
   const chosen = EXERCISE_GRAPH[resolved.exerciseId] ?? start;
   const ruleIds: RuleId[] = [...resolved.ruleIds];
@@ -218,10 +232,52 @@ function planWorkWithVariety(
     if (usedToday.has(item.exerciseId) && !allowsSameDayRepeat(slot)) {
       item = swapAwayDuplicate(slot, item, context, usedToday, previous);
     }
+    item = rotateBlockRepeat(slot, item, context, usedToday);
 
     usedToday.add(item.exerciseId);
     return item;
   });
+}
+
+/** Only rotate within the slot's ladder and never into a harder resolved move. */
+function rotateBlockRepeat(
+  slot: SeedSlot,
+  item: PlannedWorkItem,
+  context: SlotContext,
+  usedToday: ReadonlySet<string>,
+): PlannedWorkItem {
+  const variety = context.blockVariety;
+  if (!variety?.avoid.has(item.exerciseId) || allowsSameDayRepeat(slot)) {
+    return item;
+  }
+  const family = familyOf(slot.exerciseId);
+  if (!family || family === variety.goalFamily) {
+    return item;
+  }
+  const difficulty = (id: string): number => tierIndex(EXERCISE_GRAPH[id]?.difficulty ?? "beginner");
+  const tier = difficulty(item.exerciseId);
+  const sameBand = (id: string): boolean => {
+    const gap = tier - difficulty(id);
+    return gap === 0 || gap === 1;
+  };
+  const isFresh = (id: string): boolean => !variety.avoid.has(id) && !usedToday.has(id);
+  const candidates = usableMembers(family, context)
+    .filter(({ exercise }) => sameBand(exercise.id) && isFresh(exercise.id))
+    .sort((a, b) => difficulty(b.exercise.id) - difficulty(a.exercise.id));
+  const fits = (id: string): boolean =>
+    isFresh(id) && sameBand(id) && familyOf(id) === family &&
+    !EXERCISE_GRAPH[id]?.joints.some((joint) => context.readiness.painJoints.includes(joint));
+  for (const { exercise } of candidates) {
+    const alternate = planWorkItem(slot, exercise.id, context);
+    if (fits(alternate.exerciseId)) {
+      return {
+        ...alternate,
+        reason: `Block variety · ${alternate.reason}`,
+        ruleIds: [...alternate.ruleIds, "block_variety"],
+      };
+    }
+  }
+  return item;
 }
 
 /** Replace a colliding move with another valid one; keeps the original if none fit. */
@@ -264,14 +320,27 @@ function swapAwayDuplicate(
   return item;
 }
 
+function neverLoggedContextFrom(context: SlotContext): NeverLoggedContext {
+  return {
+    memories: context.memories,
+    jointHistory: context.jointHistory,
+    equipment: context.equipment,
+    excluded: context.excluded,
+    readiness: context.readiness,
+  };
+}
+
 function planWarmup(
   program: StarterProgram,
   memories: Record<string, ExerciseMemory>,
   options: PlanSessionOptions,
+  workExerciseIds: readonly string[],
 ): { warmup: WarmupStep[]; warmupLevel: WarmupLevel } {
   const warmupLevel = pickWarmupLevel(program, memories, options.warmupLevel);
-  const excluded = options.excluded ?? [];
-  const stations = resolveWarmupStations(warmupStationsFor(program, warmupLevel), excluded);
+  const stations = resolveWarmupStations(warmupStationsFor(program, warmupLevel), {
+    excluded: options.excluded ?? [],
+    avoidExerciseIds: workExerciseIds,
+  });
   if (stations.length === 0) {
     throw new Error(`Warm-up for ${program.id} resolved empty after exclusions`);
   }
@@ -294,19 +363,28 @@ export function planSession(
       ? lastConsecutiveSameZone(options.history, focus)
       : null;
   const deloadActive = options.deloadActive === true;
-  const work = planWorkWithVariety(
-    program,
-    {
-      readiness,
-      memories,
-      deloadActive,
-      jointHistory: options.jointHistory ?? [],
-      equipment: options.equipment,
-      excluded: options.excluded ?? [],
-    },
-    previous?.exerciseIds ?? null,
+  const slotContext: SlotContext = {
+    readiness,
+    memories,
+    deloadActive,
+    jointHistory: options.jointHistory ?? [],
+    equipment: options.equipment,
+    excluded: options.excluded ?? [],
+    planLevel: options.planLevel,
+    blockVariety: options.blockVariety,
+  };
+  const work = ensureNeverLoggedWorkMove(
+    program.slots,
+    planWorkWithVariety(program, slotContext, previous?.exerciseIds ?? null),
+    neverLoggedContextFrom(slotContext),
+    (slot, exerciseId, reason) => planWorkItem(slot, exerciseId, slotContext, reason),
   );
-  const { warmup, warmupLevel } = planWarmup(program, memories, options);
+  const { warmup, warmupLevel } = planWarmup(
+    program,
+    memories,
+    options,
+    work.map((item) => item.exerciseId),
+  );
   const cooldown = buildCooldownView(cooldownStationsFor(program));
   return {
     programId: program.id,

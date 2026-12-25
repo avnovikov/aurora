@@ -41,6 +41,7 @@ async function loadRecords(): Promise<WgerExerciseRecord[]> {
   } catch {
     const slim = slimWgerApiResults(await fetchAllPages());
     await mkdir(path.dirname(rawPath), { recursive: true });
+    // codeql[js/http-to-file-access] Maintainer import: fixed HTTPS URL into data/raw; not shipped (#200).
     await writeFile(rawPath, JSON.stringify(slim, null, 1) + "\n", "utf8");
     return slim;
   }

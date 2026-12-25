@@ -9,6 +9,7 @@ import type {
   Dose,
   Exercise,
   ExerciseMemory,
+  ExerciseStandards,
   SkillTier,
 } from "../domain/types";
 import { evidenceTier } from "../progress/levelEvidence";
@@ -33,29 +34,80 @@ export function effectiveSkillTier(
   return tier;
 }
 
+export type ApplySkillDoseOptions = {
+  /** Advance only: never dose below proven bestReps on the target move (#342). */
+  provenBestFloor?: boolean;
+  /** Use this tier instead of `effectiveSkillTier` (#373 easier-step). */
+  forceTier?: SkillTier;
+  /** Skip REP_CAP / hold dose caps (#373 easier-step, #429 cousin first-dose). */
+  skipDoseCap?: boolean;
+  /** Cousin first-dose: work from mapped capacity instead of the tier table (#429). */
+  capacityReps?: number;
+};
+
+/** Working units from a mapped cousin capacity (#429). */
+function workingRepsFromCapacity(capacity: number, targetRir: number): number {
+  if (!Number.isFinite(capacity)) {
+    throw new Error(`capacity must be finite; got ${capacity}`);
+  }
+  return Math.max(1, Math.round(capacity) - targetRir);
+}
+
+/**
+ * Tier table − RIR, then optional proven-best floor and dose cap.
+ * Easier-step (`skipDoseCap`) skips both floor and cap (#373 / #376 Bugbot).
+ */
+function workingRepsForDose(
+  standards: ExerciseStandards,
+  tier: SkillTier,
+  targetRir: number,
+  exercise: Exercise,
+  memory: ExerciseMemory,
+  options: ApplySkillDoseOptions | undefined,
+): number {
+  const fromTier =
+    options?.capacityReps !== undefined
+      ? workingRepsFromCapacity(options.capacityReps, targetRir)
+      : workingRepsForTier(standards, tier, targetRir);
+  const useCaps = !options?.skipDoseCap;
+  let working =
+    useCaps && options?.provenBestFloor && memory.bestReps !== undefined
+      ? Math.max(fromTier, memory.bestReps)
+      : fromTier;
+  if (useCaps) {
+    working = capDose(working, exercise, tier);
+  }
+  if (exercise.prescription) {
+    working = clampToPrescription(working, exercise.prescription);
+  }
+  return working;
+}
+
 /**
  * Scale template dose toward the athlete’s tier standard, at no less than the
- * tier's RIR and never above its rep or hold cap (`doseCaps`).
+ * tier's RIR and never above its rep or hold cap (`doseCaps`), unless
+ * `skipDoseCap` (easier-than-working-step path #373, cousin first-dose #429).
  */
 export function applySkillDose(
   dose: Dose,
   exercise: Exercise,
   memory: ExerciseMemory,
+  options?: ApplySkillDoseOptions,
 ): { dose: Dose; tier: SkillTier; applied: boolean } {
+  const tier = options?.forceTier ?? effectiveSkillTier(memory, exercise);
   const standards = standardsFor(exercise);
   if (!standards) {
-    return {
-      dose: { ...dose },
-      tier: effectiveSkillTier(memory, exercise),
-      applied: false,
-    };
+    return { dose: { ...dose }, tier, applied: false };
   }
-  const tier = effectiveSkillTier(memory, exercise);
   const targetRir = rirForTier(dose.targetRir, tier);
-  let working = capDose(workingRepsForTier(standards, tier, targetRir), exercise, tier);
-  if (exercise.prescription) {
-    working = clampToPrescription(working, exercise.prescription);
-  }
+  const working = workingRepsForDose(
+    standards,
+    tier,
+    targetRir,
+    exercise,
+    memory,
+    options,
+  );
   return {
     dose: { ...dose, reps: working, targetRir },
     tier,
@@ -66,10 +118,7 @@ export function applySkillDose(
 /** Sessions at the standard before a move is ready for its harder step. */
 export const SESSIONS_AT_STANDARD_TO_ADVANCE = 2;
 
-/**
- * Fast path onto the harder progression when performance already proves readiness.
- */
-
+/** Fast path onto the harder progression when performance already proves readiness. */
 export function shouldAdvanceProgression(
   exercise: Exercise,
   memory: ExerciseMemory,

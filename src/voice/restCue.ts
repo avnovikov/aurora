@@ -23,7 +23,7 @@ export interface CueScheduleOptions {
 /** Banter only when initial rest is strictly longer than this (fires at halfway). */
 export const REST_BANTER_AFTER_SECONDS = 30;
 
-/** Extra seconds added while the pulse stays above steady. */
+/** Extra seconds added while the pulse stays above light. */
 export const REST_ADD_SECONDS = 30;
 
 /** Seconds left when "Get ready" is spoken (when rest is at least this long). */

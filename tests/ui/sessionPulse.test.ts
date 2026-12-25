@@ -56,11 +56,16 @@ function bareState(): ViewState {
     warmupIndex: 0,
     workIndex: 0,
     cooldownIndex: 0,
+    cooldownLeadIn: false,
     setIndex: 1,
     log: createEmptyLog(),
     workState: null,
     restLeft: 0,
     holdLeft: 0,
+    holdLiveSeconds: 0,
+    holdClockStopped: false,
+    holdPaused: false,
+    stationPaused: false,
     sideSwitchLeft: 0,
     pulse: { ...INITIAL_PULSE },
     bpm: null,
@@ -90,15 +95,17 @@ describe("sessionHeartRateZone", () => {
     const state = bareState();
     const now = 10_000;
     state.bpm = 100;
-    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null };
-    expect(sessionHeartRateZone(state, now)).toBe("easy");
+    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null,
+      shoutedThisSet: false };
+    expect(sessionHeartRateZone(state, now)).toBe("very_light");
   });
 
   it("returns nothing when the strap is lost", () => {
     const state = bareState();
     const now = 10_000;
     state.bpm = 100;
-    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null };
+    state.pulse = { connected: true, lastValidAtMs: now, lastShoutAtMs: null,
+      shoutedThisSet: false };
     expect(sessionHeartRateZone(state, now + PULSE_LOST_UI_MS)).toBeNull();
   });
 });
@@ -111,6 +118,7 @@ describe("isPulseLost", () => {
       connected: true,
       lastValidAtMs,
       lastShoutAtMs: null,
+      shoutedThisSet: false,
     };
     return state;
   }
@@ -270,28 +278,31 @@ describe("pulse band colour", () => {
     } as unknown as HTMLElement;
   }
 
-  it("marks the live reading with its Karvonen band", () => {
+  it("marks the live reading with its Polar band", () => {
     saveProfile({ ...loadProfile(), restingHeartRateBpm: 60, maxHeartRateBpm: 180 });
     const state = bareState();
     state.bpm = 150;
-    state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null };
-    expect(pulseChipHtml(state)).toContain('data-hr-zone="work"');
-    expect(pulseChipHtml(state)).toContain("Pulse 150");
+    state.pulse = { connected: true, lastValidAtMs: Date.now(), lastShoutAtMs: null,
+      shoutedThisSet: false };
+    expect(pulseChipHtml(state)).toContain('data-hr-zone="hard"');
+    expect(pulseChipHtml(state)).toContain("150");
+    expect(pulseChipHtml(state)).not.toContain("Pulse 150");
 
     const chip = pulseChipStub();
     paintPulseReading(rootFor(chip), state);
-    expect(chip.textContent).toBe("Pulse 150");
-    expect(chip.zone).toBe("work");
+    expect(chip.textContent).toBe("150");
+    expect(chip.zone).toBe("hard");
   });
 
   it("drops the band colour when the strap has gone quiet", () => {
     const state = bareState();
     state.bpm = 150;
-    state.pulse = { connected: true, lastValidAtMs: Date.now() - PULSE_LOST_UI_MS, lastShoutAtMs: null };
+    state.pulse = { connected: true, lastValidAtMs: Date.now() - PULSE_LOST_UI_MS, lastShoutAtMs: null,
+      shoutedThisSet: false };
     expect(pulseChipHtml(state)).not.toContain("data-hr-zone");
 
     const chip = pulseChipStub();
-    chip.zone = "work";
+    chip.zone = "hard";
     paintPulseReading(rootFor(chip), state);
     expect(chip.zone).toBeNull();
   });

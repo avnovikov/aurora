@@ -62,6 +62,35 @@ describe("replaceWorkMove", () => {
     expect(next.exerciseName.toLowerCase()).toContain("squat");
     expect(next.dose.sets).toBeGreaterThan(0);
   });
+
+  it("doses a first-time easier ladder move from a fresh elite cousin (#429)", () => {
+    const planned = planLegs();
+    const item = { ...planned.work[0]!, dose: { ...planned.work[0]!.dose, targetRir: 2 } };
+    const now = new Date();
+    const tipAt = new Date(now.getTime() - 86_400_000).toISOString();
+    const next = replaceWorkMove(item, "ntc_glute_bridge_march", {
+      planned,
+      workIndex: 0,
+      athlete: athlete({
+        level: "intermediate",
+        memories: {
+          hf_87: {
+            exerciseId: "hf_87",
+            sessionsAtStandard: 0,
+            sessionsBelowFloor: 0,
+            lastAddedLoadKg: 0,
+            weakLinkSessionsRemaining: 0,
+            bestReps: 50,
+            loggedTier: "elite",
+            lastSessionAt: tipAt,
+          },
+        },
+      }),
+    });
+    expect(next.exerciseId).toBe("ntc_glute_bridge_march");
+    // Cousin fraction 50/54 mapped onto march elite 83, minus RIR 2, uncapped.
+    expect(next.dose.reps).toBe(75);
+  });
 });
 
 describe("applyEasierWork", () => {

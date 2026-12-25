@@ -172,6 +172,36 @@ export function standardsFor(query: StandardsQuery): StandardsPick {
   }
   return {
     standards: (effort === "hold" ? HOLDS : REPS)[difficulty],
-    source: { kind: "generic", label: "Generic by difficulty" },
+    source: { kind: "generic", label: genericBandLabel(id) },
   };
+}
+
+/** Placeholder skills kept on the generic table by user decision (#262 / #271). */
+const GENERIC_PLACEHOLDER_SKILLS = new Set(["hf_107", "hf_66", "hf_64"]);
+
+/**
+ * Other moves still on the generic table after research: no sourced norms, or
+ * skill push-ups with no rep-move parent (#271 housekeeping).
+ */
+const GENERIC_NO_SOURCED_NORMS = new Set([
+  "wger_1605",
+  "wger_1101",
+  "ntc_archer_push_up_hold",
+  "hf_93",
+  "hf_31",
+  "hf_16",
+  "hf_35",
+  "fedb_alternating_hang_clean",
+  "fedb_double_kettlebell_alternating_hang_clean",
+  "fedb_kettlebell_hang_clean",
+]);
+
+function genericBandLabel(id: string): string {
+  if (GENERIC_PLACEHOLDER_SKILLS.has(id)) {
+    return "Generic by difficulty — placeholder skill (no sourced norms)";
+  }
+  if (GENERIC_NO_SOURCED_NORMS.has(id)) {
+    return "Generic by difficulty — no sourced norms";
+  }
+  return "Generic by difficulty";
 }

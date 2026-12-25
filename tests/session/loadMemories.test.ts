@@ -75,3 +75,26 @@ describe("loadMemories PB → loggedTier (#289)", () => {
     });
   });
 });
+
+describe("loadMemories cousin tier sync (#327)", () => {
+  describe("weighted step-up PB backfills unweighted Step-up", () => {
+    useMemoryStorage(() => ({
+      [MEMORY_V2_KEY]: JSON.stringify({
+        wger_722: {
+          ...emptyMemory("wger_722"),
+          bestReps: 30,
+          loggedTier: "elite",
+          skillTier: "elite",
+        },
+      }),
+    }));
+
+    it("raises step_up loggedTier to elite without copying bestReps", () => {
+      const memories = loadMemories(NOW);
+      expect(memories.step_up?.loggedTier).toBe("elite");
+      expect(memories.step_up?.skillTier).toBe("elite");
+      expect(memories.step_up?.bestReps).toBeUndefined();
+      expect(memories.wger_722?.loggedTier).toBe("elite");
+    });
+  });
+});

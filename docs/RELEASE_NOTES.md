@@ -1,5 +1,37 @@
 # Aurora release notes
 
+## v0.1.5 (2026-12-25)
+
+App id unchanged: **`com.aurora.alvorada`**. `versionCode` **6**.
+
+Promote from `dev` onto the `release/0.1.5` line.
+
+### Functionality
+
+- **Session holds** — timed work holds stay on the attempt at 0. **Stop** pastes elapsed into the log; **Pause** / **Restart** reset the attempt; Log / Couldn't finish / swipe paste a running clock when needed (#370, #384, #392, #409, #415).
+- **Warm-up and cool-down** — stations can **Pause** / **Unpause**; cool-down **Start** opens a 10s **Get ready** (#372, #388). Warm-up substitutes avoid moves already in today’s work slots (#387). Consecutive repeats of the same warm-up station are split across the phase (#428).
+- **New work move** — when every planned work slot is already logged, Aurora swaps one unpinned slot to a never-logged same-pattern move that is usable, not painful, and not harder (#428).
+- **First-time dose** — a first-time work move with no own log borrows level and capacity from Body-fresh same-ladder cousins, then subtracts RIR. Own log still wins. No cousins keeps the previous first-time path (#429).
+- **Easier-step dose** — B-day dosing stays one skill tier below the athlete without the beginner REP_CAP squash (#376). Queued days re-dose upward from new PBs without lowering (#368).
+- **Rest go-on** — offer go-on only after 3/4 of the current rest, still once per rest, still blocked in Get ready, and only in Polar **very light** or **light** (#430).
+- **Heart rate** — bands are Polar percent of max (very light under 60%, light 60–70%, moderate 70–80%, hard 80–90%, maximum 90%+) (#427). One shout per set, with an adaptive gap (#413).
+- **Progress** — level profile **+/−** since the last training day (#378); tip maturity so soft higher rungs need enough training days (#396); declared-only rungs do not steal “current” (#375).
+- **Library** — Logged sets capped at five recent sessions (#382); Generate builds a 3-day skill block and the planche ladder chain is fixed (#380).
+
+### Download
+
+Install **`aurora-0.1.5.apk`** from GitHub Releases. Same package id as v0.1.4 — Obtainium / sideload update replaces in place; local data is kept.
+
+### Verify
+
+```bash
+apksigner verify --print-certs path/to/aurora-0.1.5.apk
+```
+
+Certificate SHA-256: `ff5e2dd6fd5ba34b3baca196a7e442a6492a5a22d786dc040e9850ac8529f3a6` (same signing key as prior 0.1.x).
+
+---
+
 ## v0.1.4 (2026-11-28)
 
 App id unchanged: **`com.aurora.alvorada`**. `versionCode` **5**.

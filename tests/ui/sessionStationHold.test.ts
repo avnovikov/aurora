@@ -29,13 +29,19 @@ function blankState(): ViewState {
     workIndex: 0,
     setIndex: 1,
     cooldownIndex: 0,
+    cooldownLeadIn: false,
     restLeft: 0,
     holdLeft: 0,
+    holdLiveSeconds: 0,
+    holdClockStopped: false,
+    holdPaused: false,
+    stationPaused: false,
     sideSwitchLeft: 0,
     workState: null,
     log: { entries: [] },
     bpm: null,
-    pulse: { connected: false, lastValidAtMs: null, lastShoutAtMs: null },
+    pulse: { connected: false, lastValidAtMs: null, lastShoutAtMs: null,
+      shoutedThisSet: false },
     pulseStatus: null,
     startedAtMs: Date.now(),
     plannedTotalSeconds: 0,
@@ -203,5 +209,33 @@ describe("startStationHold halfway cue", () => {
     vi.advanceTimersByTime(12_000);
     expect(onAdvance).not.toHaveBeenCalled();
     expect(speakExactLine).not.toHaveBeenCalled();
+  });
+
+  it("pause freezes the countdown; resume continues from the same second", () => {
+    const { root, left } = fakeRoot();
+    const state = blankState();
+    const onPaint = vi.fn();
+    const onAdvance = vi.fn();
+    const handle = startStationHold(root, step(20), state, "warmup", {
+      onRestGap: vi.fn(),
+      onAdvance,
+      onPaint,
+    });
+    vi.advanceTimersByTime(5000);
+    expect(left.textContent).toBe("15");
+
+    handle?.pause();
+    expect(state.stationPaused).toBe(true);
+    expect(onPaint).toHaveBeenCalled();
+    vi.advanceTimersByTime(5000);
+    expect(left.textContent).toBe("15");
+    expect(speakExactLine).not.toHaveBeenCalled();
+
+    handle?.resume();
+    expect(state.stationPaused).toBe(false);
+    vi.advanceTimersByTime(2000);
+    expect(left.textContent).toBe("13");
+    expect(onAdvance).not.toHaveBeenCalled();
+    handle?.clear();
   });
 });

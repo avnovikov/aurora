@@ -213,17 +213,35 @@
   box-shadow: inset 0 0 0 2px var(--surface);
 }
 
-.today-act .today-start {
+.today-starts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-act .today-start,
+.today-act .today-start-quiet {
   display: block;
   width: 100%;
-  min-height: 56px;
-  border: 2px solid color-mix(in srgb, var(--accent) 60%, var(--surface));
-  background: transparent;
-  color: color-mix(in srgb, var(--accent) 70%, var(--surface));
   font-weight: 600;
 }
 
-.today-act .today-start:disabled {
+.today-act .today-start {
+  min-height: 64px;
+  border: 2px solid color-mix(in srgb, var(--accent) 60%, var(--surface));
+  background: transparent;
+  color: color-mix(in srgb, var(--accent) 70%, var(--surface));
+}
+
+.today-act .today-start-quiet {
+  min-height: 48px;
+  border: 1px solid var(--control-edge);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.today-act .today-start:disabled,
+.today-act .today-start-quiet:disabled {
   opacity: 1;
   cursor: not-allowed;
 }
@@ -235,8 +253,26 @@
   cursor: pointer;
 }
 
+.today-act .today-start-quiet:not(:disabled) {
+  cursor: pointer;
+}
+
 .today-hints {
   margin-top: 8px;
+}
+
+.today-letter-legend {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.today-letter-legend p {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 18px;
+  color: var(--muted);
 }
 
 .today-hints .hint {

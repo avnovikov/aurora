@@ -108,6 +108,43 @@ describe("resolveSlot", () => {
     expect(result.ruleIds).toContain("advance");
   });
 
+  it("doses the harder move from its own memory and proven bestReps (#342)", () => {
+    const squat = exercise({
+      id: "squat",
+      name: "Bodyweight squat",
+      harderId: "pistol",
+      easierId: "sit_squat",
+      standards: { novice: 5, beginner: 8, intermediate: 12, advanced: 20, elite: 30 },
+    });
+    const pistol = exercise({
+      id: "pistol",
+      name: "Pistol squat",
+      easierId: "squat",
+      standards: { novice: 1, beginner: 2, intermediate: 5, advanced: 10, elite: 15 },
+    });
+    const sit = exercise({ id: "sit_squat", name: "Sit squat", harderId: "squat" });
+    const pistolMemory = memory({
+      exerciseId: "pistol",
+      bestReps: 12,
+      loggedTier: "advanced",
+      declaredTier: "advanced",
+    });
+    const result = resolveSlot(
+      baseInput({
+        exercise: squat,
+        memory: memory({ exerciseId: "squat", sessionsAtStandard: 2, bestReps: 25 }),
+        memories: { pistol: pistolMemory },
+        graph: { squat, pistol, sit_squat: sit },
+        dose: { sets: 4, reps: 20, targetRir: 2, addedLoadKg: 0 },
+      }),
+    );
+    expect(result.exerciseId).toBe("pistol");
+    expect(result.ruleIds).toContain("advance");
+    // Must not keep the emptyMemory + min(3) baby starter.
+    expect(result.dose.reps).toBeGreaterThanOrEqual(10);
+    expect(result.dose.reps).toBe(12);
+  });
+
   it("pain beats a good pulse and swaps pattern mate without that joint", () => {
     const result = resolveSlot(
       baseInput({

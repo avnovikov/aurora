@@ -313,8 +313,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Ab Wheel Rollout
   //   StrengthLevel Ab Wheel Rollout <https://strengthlevel.com/strength-standards/ab-wheel-rollout>
   //   FitnessVolt Ab Wheel Rollout standards <https://fitnessvolt.com/strength-standards/ab-wheel-rollout/>
-  //   AOL / Brewer coaching guidance on ab wheel <https://www.aol.com/why-ab-wheel-challenging-effective-130000654.html>
-  "hf_113": { kind: "sourced", standards: { novice: 3, beginner: 5, intermediate: 10, advanced: 14, elite: 22 }, source: "Sourced: StrengthLevel, FitnessVolt, AOL (Brewer)" },
+  "hf_113": { kind: "sourced", standards: { novice: 3, beginner: 5, intermediate: 10, advanced: 14, elite: 22 }, source: "Sourced: StrengthLevel, FitnessVolt" },
   // Russian Twist
   //   StrengthLevel Russian twist <https://strengthlevel.com/strength-standards/russian-twist>
   //   FitnessVolt Russian twist standards <https://fitnessvolt.com/strength-standards/russian-twist>
@@ -646,8 +645,7 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   //   Strength Level - Ab Wheel Rollout standards (older snapshot) <https://strengthlevel.com/strength-standards/ab-wheel-rollout>
   //   Strength Level - Ab Wheel Rollout (current table) <https://strengthlevel.com/strength-standards/ab-wheel-rollout/lb>
   //   FitnessVolt - Ab wheel strength standards <https://fitnessvolt.com/strength-standards/ab-wheel-rollout/>
-  //   AOL citing Brewer - ab wheel coaching targets <https://www.aol.com/why-ab-wheel-challenging-effective-130000654.html>
-  "wger_1573": { kind: "sourced", standards: { novice: 3, beginner: 4, intermediate: 8, advanced: 14, elite: 25 }, source: "Sourced: StrengthLevel, FitnessVolt, AOL (Brewer)" },
+  "wger_1573": { kind: "sourced", standards: { novice: 3, beginner: 4, intermediate: 8, advanced: 14, elite: 25 }, source: "Sourced: StrengthLevel, FitnessVolt" },
   // Snap Down
   "wger_1576": { kind: "not_max_test", source: "Not a max-rep test" },
   // Bodyweight Biceps Curl

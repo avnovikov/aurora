@@ -23,7 +23,7 @@ export const MAX_RESTING_HEART_RATE_BPM = 100;
 
 /**
  * Whole bpm Settings accepts for a max pulse.
- * The floor sits 40 above the highest resting value, so the five bands cannot collapse.
+ * Polar zones are percents of this max, so the floor keeps the five bands apart.
  */
 export const MIN_MAX_HEART_RATE_BPM = 140;
 export const MAX_MAX_HEART_RATE_BPM = 220;

@@ -5,7 +5,7 @@ import { useMemoryStorage } from "../helpers/storage";
 
 useMemoryStorage();
 
-const bounds = { restingBpm: 60, maxBpm: 185 };
+const maxBpm = 185;
 const readiness = { painJoints: [] as string[], sleepQuality: "good" as const };
 
 describe("decideWarmupLightenGate", () => {
@@ -21,7 +21,7 @@ describe("decideWarmupLightenGate", () => {
         { bpm: 152, atMs: endAtMs - 1_000 },
       ],
       endAtMs,
-      bounds,
+      maxBpm,
     });
     expect(result.shouldAsk).toBe(true);
     expect(result.features.hr).toBe(1);
@@ -42,7 +42,7 @@ describe("decideWarmupLightenGate", () => {
         { bpm: 109, atMs: endAtMs - 5_000 },
       ],
       endAtMs,
-      bounds,
+      maxBpm,
     });
     expect(result.shouldAsk).toBe(false);
   });

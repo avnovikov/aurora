@@ -6,14 +6,14 @@ export interface PulseWatchState {
   connected: boolean;
   lastValidAtMs: number | null;
   lastShoutAtMs: number | null;
+  /** True after a pulse-lost shout in this work set (or until BPM returns off-work). */
+  shoutedThisSet: boolean;
 }
 
 /** Coral on the session bar after this much silence. */
 export const PULSE_LOST_UI_MS = 5_000;
-/** Coach shout after this much silence (longer than coral — room movement is noisy). */
+/** Minimum shout silence; adaptive threshold never goes below this. */
 export const PULSE_LOST_SHOUT_MS = 15_000;
-/** Minimum gap between shout repeats while the strap stays silent. */
-export const PULSE_LOST_REPEAT_MS = 15_000;
 
 function isSilentFor(
   state: PulseWatchState,
@@ -34,17 +34,20 @@ export function shouldShowPulseLost(
   return isSilentFor(state, nowMs, PULSE_LOST_UI_MS);
 }
 
+/**
+ * Shout when silence ≥ threshold and this set/segment has not shouted yet.
+ * `thresholdMs` defaults to the 15s floor (cold start / tests).
+ * Callers may pass a lower value; the 15s floor still applies.
+ */
 export function shouldShoutPulseLost(
   state: PulseWatchState,
   nowMs: number,
+  thresholdMs: number = PULSE_LOST_SHOUT_MS,
 ): boolean {
-  if (!isSilentFor(state, nowMs, PULSE_LOST_SHOUT_MS)) {
+  if (state.shoutedThisSet) {
     return false;
   }
-  return (
-    state.lastShoutAtMs === null ||
-    nowMs - state.lastShoutAtMs >= PULSE_LOST_REPEAT_MS
-  );
+  return isSilentFor(state, nowMs, Math.max(thresholdMs, PULSE_LOST_SHOUT_MS));
 }
 
 export function shoutPulseNotReadable(): void {

@@ -46,6 +46,8 @@ CI also runs `npm run test:ui` (Playwright, phone-sized Chromium with touch) on 
 
 Run `test`, `smell`, and `build` before opening a PR into **`dev`**. A failing smell check fails CI the same way a failing test does: the job exits non-zero and the PR should not merge until it is fixed.
 
+**Cursor Bugbot** (when GitHub is connected and the repo is enabled in Cursor Automations) reviews PRs for bugs and maintainability using `.cursor/BUGBOT.md`. Mechanical smell stays in CI; Bugbot is judgment, not a substitute for `npm run smell`. Settings live in `.cursor/config/bugbot.yaml` on the PR **base** branch. Autofix is enabled (`existingBranch`) so Bugbot may push fix commits onto the PR branch (Cloud Agent credits). Automatic **PR Summary** issue comments are off (`prSummary.mode: disabled`).
+
 ## Architecture
 
 | Piece | Where / what |
@@ -75,14 +77,14 @@ Rulesets require a PR (no direct pushes; no delete / force-push) on `main`, `mvp
 
 | Target | Required checks before merge |
 |--------|------------------------------|
-| **`dev`** | `test-and-smell`, `ui` |
+| **`dev`** | `test-and-smell`, `ui` (Bugbot reviews human-authored PRs; not a merge gate — individual Bugbot plans skip Dependabot/bot PRs) |
 | **`main`**, **`mvp`**, **`release/**`** | `test-and-smell`, `ui`, `SAST + Dependencies + Secrets` |
 
 Full security (CodeQL, npm audit high+, Trivy HIGH+, Gitleaks) is a merge gate only on release lines and `main`. It still runs on push to `dev` (informational) and on a weekly schedule. Dependabot and secret scanning stay enabled at the repo level.
 
 Release APKs are signed on a developer machine. The keystore stays out of Git and out of CI (`android/keystore.properties.example`). Confirm a downloaded APK’s certificate SHA-256 as described in the README Install details.
 
-The README states the latest GitHub Release (**0.1.4**). Day-to-day work lands on `dev`; cut `release/x.y.z` from `dev` when publishing, and update the README version in that release.
+The README states the latest GitHub Release (**0.1.5**). `package.json` / Android `versionName` are **0.1.5** (`versionCode` **6**). Product changes in this cut are summarised under [What's new in 0.1.5](../README.md#whats-new-in-015).
 
 ## Device snapshots
 

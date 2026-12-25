@@ -11,7 +11,7 @@ import {
 } from "./skillPresent";
 import type { SkillTier } from "../domain/types";
 import type { TierSuggestion } from "../progress/suggestTiers";
-import { RETEST_AFTER_DAYS } from "../progress/levelEvidence";
+import { RETEST_AFTER_DAYS, testedTier } from "../progress/levelEvidence";
 import { describeMoveLevel, describeStandardsSource, type LevelSourceView } from "./levelSource";
 import { toggleHtml } from "./chips";
 import { displayExerciseName } from "./displayName";
@@ -29,11 +29,9 @@ import { personalBestHeroHtml, personalBestUnit } from "./personalBest";
 import { isTemplateTarget } from "./targets";
 import { scrollViewportToTop } from "./detailScroll";
 import { backOnly, wireSwipe } from "../ui/sessionSwipe";
-import type { HistoryFeedRow } from "../progress/historyFeed";
-import {
-  historyFeedListHtml,
-  legacyHistoryBannerHtml,
-} from "../progress/historyFeedPresent";
+import type { ExerciseLoggedSession } from "../progress/exerciseLoggedSessions";
+import { exerciseLoggedSessionsListHtml } from "../progress/exerciseLoggedSessionsPresent";
+import { legacyHistoryBannerHtml } from "../progress/historyFeedPresent";
 import "../styles/exercise.css";
 
 const RETEST_WEEKS = Math.floor(RETEST_AFTER_DAYS / 7);
@@ -51,6 +49,8 @@ export interface DetailActions {
 export interface DetailMemoryView {
   skillTier?: SkillTier;
   declaredTier?: SkillTier;
+  /** Log-derived tier; when set, Your level follows evidence (#303). */
+  loggedTier?: SkillTier;
   bestReps?: number;
   source?: LevelSourceView;
   suggestion?: TierSuggestion;
@@ -69,10 +69,8 @@ export interface DetailView {
   inferenceHint?: string | null;
   /** The user excluded this move ("not for me"). */
   excluded?: boolean;
-  /** Logged sets for this exercise (same feed as History). */
-  loggedSets?: readonly HistoryFeedRow[];
-  /** True when any of those rows are legacy session summaries. */
-  loggedSetsHaveLegacy?: boolean;
+  /** Recent sessions for this move (History-style reps by set, capped). */
+  loggedSets?: readonly ExerciseLoggedSession[];
   /** Where Back goes ("History", a move name); default "list" (#219). */
   backLabel?: string;
 }
@@ -178,7 +176,7 @@ export function detailHtml(exercise: SeedExercise, view: DetailView = {}): strin
         ${excludedHtml(resolved.excluded)}
       </div>
       ${sourcesHtml(exercise)}
-      ${loggedSetsSectionHtml(resolved.loggedSets, resolved.loggedSetsHaveLegacy)}
+      ${loggedSetsSectionHtml(resolved.loggedSets)}
     </main>
   `;
 }
@@ -191,8 +189,7 @@ interface ResolvedDetailView {
   planStatus: string | null;
   inferenceHint: string | null;
   excluded: boolean;
-  loggedSets: readonly HistoryFeedRow[];
-  loggedSetsHaveLegacy: boolean;
+  loggedSets: readonly ExerciseLoggedSession[];
 }
 
 function resolveDetailView(view: DetailView): ResolvedDetailView {
@@ -205,44 +202,48 @@ function resolveDetailView(view: DetailView): ResolvedDetailView {
     inferenceHint: view.inferenceHint ?? null,
     excluded: view.excluded ?? false,
     loggedSets: view.loggedSets ?? [],
-    loggedSetsHaveLegacy: view.loggedSetsHaveLegacy ?? false,
   };
 }
 
-function loggedSetsSectionHtml(
-  rows: readonly HistoryFeedRow[],
-  hasLegacy: boolean,
-): string {
+function loggedSetsSectionHtml(sessions: readonly ExerciseLoggedSession[]): string {
+  const hasLegacy = sessions.some((session) => session.legacy);
   return `
     <section class="ex-section ex-logged-sets">
       <p class="eyebrow">Logged sets</p>
-      <h2 class="chain-title">From your sessions</h2>
-      ${legacyHistoryBannerHtml(hasLegacy, rows.length)}
-      ${historyFeedListHtml(rows)}
+      <h2 class="chain-title">Recent sessions</h2>
+      ${legacyHistoryBannerHtml(hasLegacy, sessions.length)}
+      ${exerciseLoggedSessionsListHtml(sessions)}
     </section>
   `;
 }
 
-/** The level select: only the athlete's own pick (#116), never inferred/plan. */
-function pickerTier(memory: DetailMemoryView): SkillTier {
-  return memory.declaredTier ?? "beginner";
-}
-
 /** Effective level for standards mark and the "Effective level" hint. */
 function effectiveTier(memory: DetailMemoryView): SkillTier {
-  return memory.skillTier ?? memory.declaredTier ?? "beginner";
+  return memory.skillTier ?? testedTier(memory) ?? "beginner";
+}
+
+/**
+ * Visible Your level control. With a log, follow effective skill so raised
+ * evidence wins over a stale declare (#303). Inferred/plan alone never
+ * pre-selects (#116).
+ */
+function pickerTier(memory: DetailMemoryView): SkillTier {
+  if (memory.loggedTier !== undefined) {
+    return effectiveTier(memory);
+  }
+  return memory.declaredTier ?? "beginner";
 }
 
 /** True when inferred/plan skill differs from what the picker shows. */
 function effectiveDiffersFromPicker(memory: DetailMemoryView): boolean {
-  return memory.skillTier !== undefined && memory.skillTier !== memory.declaredTier;
+  return memory.skillTier !== undefined && memory.skillTier !== pickerTier(memory);
 }
 
 function levelHintHtml(memory: DetailMemoryView): string {
   if (effectiveDiffersFromPicker(memory)) {
     return `<p class="hint" data-effective-level>Effective level · ${escapeHtml(effectiveLabel(effectiveTier(memory)))}</p>`;
   }
-  if (memory.declaredTier === undefined) {
+  if (testedTier(memory) === undefined) {
     return `<p class="hint">Set your starting level; logged sets refine it.</p>`;
   }
   return "";
@@ -290,7 +291,7 @@ function planActionsHtml(exercise: SeedExercise, planStatus: string | null): str
         <button type="button" class="cta" data-generate-plan>Generate plan</button>
         <button type="button" data-add-to-plan>Add to the plan</button>
       </div>
-      <p class="hint">Generate builds a whole day toward this skill. Add inserts your current-level step into an existing day until you outgrow it.</p>
+      <p class="hint">Generate adds a three-day skill block (A / B / C) toward this move. Add inserts your current-level step into an existing day until you outgrow it.</p>
       ${planStatusHtml(planStatus)}
     </section>
   `;

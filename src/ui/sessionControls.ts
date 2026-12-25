@@ -1,11 +1,12 @@
+import { EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { resolveExerciseTiming } from "../domain/timing";
 import type { StopReason } from "../domain/types";
 import {
-  appendSet,
-  editNextReps,
-  prescribedForNextSet,
-  workStateAfterLoggedSet,
-  type ActiveWorkState,
-} from "../session/setLog";
+  connectHeartRate,
+  disconnectHeartRate,
+  PULSE_STRAP_DISCONNECTED,
+} from "../pulse/hrMonitor";
+import type { PlannedSession } from "../rules/planSession";
 import {
   loadMemories,
   recordBestReps,
@@ -14,19 +15,20 @@ import {
 } from "../session/history";
 import { loggedSetDurationSeconds, shouldArmSlowSetCue } from "../session/setDuration";
 import {
-  connectHeartRate,
-  disconnectHeartRate,
-  PULSE_STRAP_DISCONNECTED,
-} from "../pulse/hrMonitor";
-import type { PlannedSession } from "../rules/planSession";
+  appendSet,
+  editNextReps,
+  prescribedForNextSet,
+  workStateAfterLoggedSet,
+  type ActiveWorkState,
+} from "../session/setLog";
 import { speakCoachLine } from "../voice/coachVoice";
-import { pulseConnectedAt, pulseLostSim } from "./pulseState";
-import { applyConnectHeartRateResult } from "./sessionPulse";
 import { loadAthleteState } from "./athleteState";
 import { applyAddedLoadChange } from "./sessionLoadCousin";
-import type { ViewState } from "./sessionTypes";
+import { pulseConnectedAt, pulseLostSim } from "./pulseState";
+import { applyConnectHeartRateResult } from "./sessionPulse";
 import { currentWork } from "./sessionState";
 import { wireSwipe } from "./sessionSwipe";
+import type { ViewState } from "./sessionTypes";
 
 /** Stop reasons the session UI can log from buttons. */
 export type SetStopReason = Extract<
@@ -37,6 +39,8 @@ export type SetStopReason = Extract<
 export interface SessionControlHandlers {
   onPaint: () => void;
   onStartRest: (withVoice: boolean, onDone: () => void) => void;
+  /** Next work set is starting — clear the once-per-set pulse shout latch. */
+  onBeginWorkSet: () => void;
   /**
    * Leave the current exercise. When `restBeforeNext` is set, rest that many
    * seconds on the next exercise before the first set (same as between sets).
@@ -65,6 +69,12 @@ export interface SessionControlHandlers {
    * exercise if the athlete finished before it fired.
    */
   onWorkSetEnding: (exerciseId: string) => void;
+  /** Work hold: freeze the live clock and paste elapsed into the log stepper. */
+  onHoldStop: () => void;
+  /** Work hold: Pause ↔ Restart (reset to full hold). */
+  onHoldPauseToggle: () => void;
+  /** Warm-up / cool-down: toggle Pause ↔ Unpause on the station timer. */
+  onStationPauseToggle: () => void;
   /** A rep set ran past two minutes — nudge mid-way through the next set. */
   onSlowSetArmed: (exerciseId: string) => void;
   onFinishAll: () => void;
@@ -88,9 +98,11 @@ export function wireSessionControls(
 ): void {
   const clicks: Record<string, () => void> = {
     "[data-log-set]": () => completeSet(planned, state, "completed", handlers),
-    "[data-fail-set]": () =>
-      completeSet(planned, state, "muscular_failure", handlers),
+    "[data-fail-set]": () => failSet(planned, state, handlers),
     "[data-skip]": () => completeSet(planned, state, "skipped", handlers),
+    "[data-hold-stop]": () => handlers.onHoldStop(),
+    "[data-hold-pause]": () => handlers.onHoldPauseToggle(),
+    "[data-station-pause]": () => handlers.onStationPauseToggle(),
     "[data-reps-minus]": () => adjustNextReps(state, -1, handlers),
     "[data-reps-plus]": () => adjustNextReps(state, 1, handlers),
     "[data-add-weight]": () => adjustAddedLoad(planned, state, state.addWeightKg, handlers),
@@ -133,7 +145,7 @@ function wireWorkAdjustControls(root: HTMLElement, handlers: SessionControlHandl
     "[data-work-undo]": () => handlers.onWorkUndo(),
   };
   for (const [selector, onClick] of Object.entries(clicks)) {
-    // Easier appears twice (scrollable toolbar + sticky bar); wire every match.
+    // querySelectorAll: Undo (and peers) can appear in the pending notice off-stage.
     root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
       el.addEventListener("click", () => onClick(el));
     });
@@ -167,6 +179,8 @@ function wireStageSwipe(
       wireSwipe(stage, onForward);
     }
   });
+  // The same step as the rest swipe, as a button (WCAG 2.5.1).
+  root.querySelector("[data-rest-skip]")?.addEventListener("click", () => handlers.onSkipRest());
 }
 
 function wirePulseConnectButtons(
@@ -264,7 +278,22 @@ export interface CompleteSetOptions {
   skipSetLoggedVoice?: boolean;
 }
 
-/** Exported for unit tests; session wiring calls this from Log set / Failed / Skip and the forward swipe. */
+/**
+ * Couldn't finish: Stop+paste a running hold, then log muscular_failure.
+ */
+export function failSet(
+  planned: PlannedSession,
+  state: ViewState,
+  handlers: SessionControlHandlers,
+): void {
+  completeSet(planned, state, "muscular_failure", handlers);
+}
+
+/**
+ * Exported for unit tests; session wiring calls this from Log set / Failed /
+ * Skip and the forward swipe. On a hold, Log and Failed Stop-paste elapsed
+ * into the log when the clock is still running (#369 / #391).
+ */
 export function completeSet(
   planned: PlannedSession,
   state: ViewState,
@@ -273,14 +302,21 @@ export function completeSet(
   options: CompleteSetOptions = {},
 ): void {
   const item = currentWork(planned, state);
-  const work = state.workState;
-  if (!item || !work) {
+  if (!item || !state.workState) {
     return;
   }
-  const prescribed = prescribedForNextSet(work);
-  const completed = completedRepsForStop(stopReason, prescribed);
+  // Running or paused hold: Stop-paste elapsed before Log / Failed (#391 / #384).
+  if (stopReason === "completed" || stopReason === "muscular_failure") {
+    stopPasteHoldIfRunning(planned, state, handlers);
+  }
+  const work = state.workState;
+  if (!work) {
+    return;
+  }
+  const logValue = prescribedForNextSet(work);
   handlers.onWorkSetEnding(item.exerciseId);
   const durationSeconds = loggedSetDurationSeconds(work.setStartedAtMs, stopReason);
+  const completed = completedRepsForStop(stopReason, logValue);
   const averageBpm = averageBpmForLoggedSet(
     stopReason,
     work.setStartedAtMs,
@@ -292,7 +328,7 @@ export function completeSet(
       slotId: item.slotId,
       exerciseId: item.exerciseId,
       setIndex: state.setIndex,
-      prescribedReps: prescribed,
+      prescribedReps: work.prescribedReps,
       completedReps: completed,
       addedLoadKg: work.addedLoadKg,
       stopReason,
@@ -302,6 +338,8 @@ export function completeSet(
   );
   persistSetMemory(item.exerciseId, completed, durationSeconds, handlers);
   announceSetLoggedIfCompleted(stopReason, options.skipSetLoggedVoice === true);
+  state.holdClockStopped = false;
+  state.holdLiveSeconds = 0;
   if (isLastSetOrSkipped(state.setIndex, item.dose.sets, stopReason)) {
     handlers.onFinishExercise(
       restBeforeNextExercise(stopReason, state.workIndex, planned.work.length, item.restSeconds),
@@ -309,15 +347,33 @@ export function completeSet(
     return;
   }
   state.setIndex += 1;
-  state.workState = workStateAfterLoggedSet(work, state.setIndex, prescribed);
+  state.workState = workStateAfterLoggedSet(work, state.setIndex, logValue);
   beginRest(state, handlers, item.restSeconds);
 }
 
-function completedRepsForStop(stopReason: SetStopReason, prescribed: number): number {
+/** How many reps/seconds to store. Skip → 0; otherwise the on-screen log value. */
+function completedRepsForStop(stopReason: SetStopReason, logValue: number): number {
   if (stopReason === "skipped") {
     return 0;
   }
-  return prescribed;
+  return logValue;
+}
+
+function isHoldEffort(exerciseId: string): boolean {
+  const exercise = EXERCISE_GRAPH[exerciseId];
+  return exercise !== undefined && resolveExerciseTiming(exercise).effort === "hold";
+}
+
+/** Freeze a running work hold and paste elapsed into the log stepper. */
+function stopPasteHoldIfRunning(
+  planned: PlannedSession,
+  state: ViewState,
+  handlers: SessionControlHandlers,
+): void {
+  const item = currentWork(planned, state);
+  if (item && isHoldEffort(item.exerciseId) && !state.holdClockStopped) {
+    handlers.onHoldStop();
+  }
 }
 
 function averageBpmForLoggedSet(
@@ -421,6 +477,7 @@ function beginRest(
   state.restLeft = restSeconds;
   handlers.onPaint();
   handlers.onStartRest(true, () => {
+    handlers.onBeginWorkSet();
     state.phase = "work";
     handlers.onPaint();
   });

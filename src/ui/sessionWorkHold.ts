@@ -3,30 +3,36 @@ import { paintHoldCountdown, speakDueHoldCue } from "./holdCuePlayback";
 import type { ViewState } from "./sessionTypes";
 
 export interface WorkHoldTimerHandle {
-  /** Stop the clock without auto-completing (manual log / leave phase). */
+  /** Stop the clock without pasting (leave phase / skip). */
   clear: () => void;
-}
-
-export interface WorkHoldCallbacks {
-  /** Clock hit 0 after hold_done was spoken. */
-  onComplete: () => void;
+  /** Freeze the clock; returns elapsed seconds held (≥ 1). */
+  stop: () => number;
+  /** Freeze countdown and cues until restart. */
+  pause: () => void;
+  /** Reset to the full prescribed hold and run again. */
+  restart: () => void;
+  /** Hero value: remaining while counting down, total elapsed after 0 / when stopped. */
+  displaySeconds: () => number;
+  /** Seconds held since start (or since last restart). */
+  elapsedSeconds: () => number;
+  isStopped: () => boolean;
+  isPaused: () => boolean;
 }
 
 /**
- * Auto countdown for a work hold set: halfway (when scheduled), 5–1, hold_done,
- * then onComplete. clear() skips remaining cues and does not complete.
+ * Work-hold countdown: halfway / 5–1 / hold_done at 0, then count up.
+ * Does not auto-complete the set — athlete Stop / Log / Failed.
+ * Pause freezes; Restart resets to the full hold (#383).
  */
 export function startWorkHold(
   root: HTMLElement,
   state: ViewState,
   holdSeconds: number,
-  callbacks: WorkHoldCallbacks,
 ): WorkHoldTimerHandle {
-  if (!Number.isInteger(holdSeconds) || holdSeconds < 0) {
-    throw new Error(`holdSeconds must be a non-negative integer; got ${holdSeconds}`);
+  if (!Number.isInteger(holdSeconds) || holdSeconds < 1) {
+    throw new Error(`holdSeconds must be a positive integer; got ${holdSeconds}`);
   }
 
-  let left = holdSeconds;
   const schedule = holdCueSchedule(holdSeconds, {
     random: Math.random,
     effort: "hold",
@@ -34,32 +40,86 @@ export function startWorkHold(
     includeHoldDone: true,
   });
   const spoken = new Set<number>();
-  syncAndPaint(root, state, left);
-
+  let elapsed = 0;
+  let stopped = false;
+  let paused = false;
   let finished = false;
-  const stop = (): void => {
+
+  const displaySeconds = (): number =>
+    elapsed >= holdSeconds ? Math.max(elapsed, holdSeconds) : holdSeconds - elapsed;
+
+  const sync = (): void => {
+    const display = displaySeconds();
+    const remaining = Math.max(0, holdSeconds - elapsed);
+    state.holdLeft = remaining;
+    state.holdLiveSeconds = display;
+    state.holdPaused = paused;
+    paintHoldCountdown(root, "[data-work-hold-left]", display);
+  };
+
+  sync();
+
+  const stopClock = (): void => {
     if (finished) {
       return;
     }
     finished = true;
     window.clearInterval(timerId);
-    state.holdLeft = 0;
   };
 
   const timerId = window.setInterval(() => {
-    left -= 1;
-    syncAndPaint(root, state, left);
-    speakDueHoldCue(left, schedule, spoken);
-    if (left <= 0) {
-      stop();
-      callbacks.onComplete();
+    if (stopped || paused) {
+      return;
+    }
+    elapsed += 1;
+    const remaining = Math.max(0, holdSeconds - elapsed);
+    sync();
+    if (elapsed <= holdSeconds) {
+      speakDueHoldCue(remaining, schedule, spoken);
     }
   }, 1000);
 
-  return { clear: stop };
-}
-
-function syncAndPaint(root: HTMLElement, state: ViewState, left: number): void {
-  state.holdLeft = Math.max(left, 0);
-  paintHoldCountdown(root, "[data-work-hold-left]", left);
+  return {
+    clear: () => {
+      stopClock();
+      paused = false;
+      state.holdPaused = false;
+      state.holdLeft = 0;
+    },
+    stop: () => {
+      if (stopped) {
+        return Math.max(1, elapsed);
+      }
+      stopped = true;
+      paused = false;
+      state.holdPaused = false;
+      stopClock();
+      const held = Math.max(1, elapsed);
+      elapsed = held;
+      state.holdLeft = 0;
+      state.holdLiveSeconds = held;
+      paintHoldCountdown(root, "[data-work-hold-left]", held);
+      return held;
+    },
+    pause: () => {
+      if (stopped || finished || paused) {
+        return;
+      }
+      paused = true;
+      state.holdPaused = true;
+    },
+    restart: () => {
+      if (stopped || finished) {
+        return;
+      }
+      elapsed = 0;
+      paused = false;
+      spoken.clear();
+      sync();
+    },
+    displaySeconds,
+    elapsedSeconds: () => elapsed,
+    isStopped: () => stopped,
+    isPaused: () => paused,
+  };
 }

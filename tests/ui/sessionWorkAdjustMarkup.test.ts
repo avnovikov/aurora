@@ -43,28 +43,35 @@ const adjust: WorkAdjustUi = {
 };
 
 describe("work adjust toolbar markup", () => {
-  it("shows Swap, Easier, Skip today, Never again after the read section", () => {
+  it("shows Swap, Easier, Skip today, Never again, Couldn't finish, Skip set after the read section", () => {
     const planned = planLegs();
     const html = shellHtml(planned, workState(planned), adjust);
     expect(html).toContain("data-work-swap");
     expect(html).toContain("data-work-easier");
     expect(html).toContain("data-work-skip-today");
     expect(html).toContain("data-work-never");
+    expect(html).toContain("data-fail-set");
+    expect(html).toContain("data-skip");
     expect(html.indexOf("session-move")).toBeLessThan(html.indexOf("data-work-swap"));
     expect(html.indexOf("session-read")).toBeLessThan(html.indexOf("data-work-swap"));
   });
 
-  it("puts Easier in the sticky bar before Couldn't finish and Skip set", () => {
+  it("keeps Easier, Couldn't finish and Skip set in the exercise row, not the sticky bar (#408)", () => {
     const planned = planLegs();
     const html = shellHtml(planned, workState(planned), adjust);
     const bar = html.slice(html.indexOf('<footer class="session-bar'));
-    const easier = bar.indexOf("data-work-easier");
-    const fail = bar.indexOf("data-fail-set");
-    const skip = bar.indexOf("data-skip");
+    const body = html.slice(0, html.indexOf('<footer class="session-bar'));
+    expect(bar).toContain("data-log-set");
+    expect(bar).not.toContain("data-work-easier");
+    expect(bar).not.toContain("data-fail-set");
+    expect(bar).not.toContain("data-skip");
+    expect(bar).not.toContain("data-work-swap");
+    const easier = body.indexOf("data-work-easier");
+    const fail = body.indexOf("data-fail-set");
+    const skip = body.indexOf("data-skip");
     expect(easier).toBeGreaterThan(-1);
     expect(easier).toBeLessThan(fail);
     expect(fail).toBeLessThan(skip);
-    expect(bar).not.toContain("data-work-swap");
   });
 
   it("disables Easier when unavailable", () => {
@@ -72,7 +79,6 @@ describe("work adjust toolbar markup", () => {
     const html = shellHtml(planned, workState(planned), { ...adjust, easierAvailable: false });
     expect(html).toMatch(/data-work-easier[^>]*aria-disabled="true"/);
     expect(html).toContain('id="work-no-easier"');
-    expect(html).toContain('id="work-bar-no-easier"');
   });
 
   it("lists swap picks when open", () => {
@@ -108,11 +114,5 @@ describe("work adjust toolbar markup", () => {
     expect(html).toContain("data-work-undo");
     expect(html).toContain("data-work-adjust-status");
     expect(html).not.toContain("data-work-swap");
-  });
-
-  it("dims disabled Easier", () => {
-    const planned = planLegs();
-    const html = shellHtml(planned, workState(planned), { ...adjust, easierAvailable: false });
-    expect(html).toMatch(/data-work-easier[^>]*aria-disabled="true"/);
   });
 });

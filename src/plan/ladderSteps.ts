@@ -1,6 +1,6 @@
 import { EXERCISE_GRAPH, isPlannable, sourceRank } from "../data/exerciseGraph";
 import type { SeedExercise } from "../data/seed";
-import type { EquipmentId, JointHistoryEntry } from "../domain/program";
+import type { EquipmentId, HistoryEntry, JointHistoryEntry } from "../domain/program";
 import { tierIndex } from "../domain/skillTier";
 import type { ExerciseMemory, SkillTier } from "../domain/types";
 import { libraryFamilyLadderIndex, type FamilyLadderIndex } from "../progress/familyLadderIndex";
@@ -13,6 +13,7 @@ import { FAMILY_AREA } from "./recipes";
 /** Everything that decides which ladder members this athlete can be given. */
 export interface StepContext {
   memories: Readonly<Record<string, ExerciseMemory>>;
+  history?: readonly HistoryEntry[];
   equipment?: readonly EquipmentId[];
   jointHistory: readonly JointHistoryEntry[];
   excluded: readonly string[];
@@ -111,12 +112,23 @@ function difficultyIndex(member: LadderMember): number {
   return tierIndex(member.exercise.difficulty ?? DEFAULT_TIER);
 }
 
+/** First unused member in preference order; soft-fallback to the first (#344). */
+function firstUnusedOrFallback(
+  ordered: readonly LadderMember[],
+  avoid: ReadonlySet<string>,
+): LadderMember | undefined {
+  if (ordered.length === 0) {
+    return undefined;
+  }
+  return ordered.find((member) => !avoid.has(member.exercise.id)) ?? ordered[0];
+}
+
 /**
  * Where to start this athlete on a ladder: the same rule as the Library's
  * "Generate plan" (`pickLevelAppropriateStep`): the first move at their tier,
  * else the move nearest their tier (the easier one on a tie). The planner
  * advances or regresses it from there. `avoid` steers a block's other days
- * to different moves at that level.
+ * to different moves at that level (widen across the ladder, then soft fallback).
  */
 export function workingStep(
   familyId: string,
@@ -128,9 +140,10 @@ export function workingStep(
     return undefined;
   }
   const want = tierIndex(familyTier(familyId, ctx));
-  const nearest = Math.min(...members.map((member) => Math.abs(difficultyIndex(member) - want)));
-  const pool = members.filter((member) => Math.abs(difficultyIndex(member) - want) === nearest);
-  return pool.find((member) => !avoid.has(member.exercise.id)) ?? pool[0];
+  const byDistance = [...members].sort(
+    (a, b) => Math.abs(difficultyIndex(a) - want) - Math.abs(difficultyIndex(b) - want),
+  );
+  return firstUnusedOrFallback(byDistance, avoid);
 }
 
 /** The move one rank below `from` on the ladder, if there is one. */
@@ -144,9 +157,8 @@ export function easierStep(
   if (lower.length === 0) {
     return undefined;
   }
-  const top = Math.max(...lower.map((member) => member.rank));
-  const pool = lower.filter((member) => member.rank === top);
-  return pool.find((member) => !avoid.has(member.exercise.id)) ?? pool[0];
+  const byRank = [...lower].sort((a, b) => b.rank - a.rank);
+  return firstUnusedOrFallback(byRank, avoid);
 }
 
 /** The ladder a move sits on, if it sits on one. */

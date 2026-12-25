@@ -1,5 +1,5 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
-import { SKILL_TIER_LABELS } from "../domain/skillTier";
+import { SKILL_TIER_BLURBS, SKILL_TIERS, SKILL_TIER_LABELS } from "../domain/skillTier";
 import type { Pattern } from "../domain/types";
 import { escapeHtml } from "../library/present";
 import { loadPlanLevel, type PlanLevel } from "../plan/planLevel";
@@ -14,11 +14,12 @@ import {
   type PatternProfileRow,
 } from "../progress/levelProfile";
 import { isPattern, patternLabel } from "../progress/patternLabels";
+import { localDayKey, withProfileDayDeltas } from "../progress/profileDayDelta";
 import {
   buildWeakLinkBoard,
   type WeakLinkCard,
 } from "../progress/weakLinkBoard";
-import { loadMemories } from "../session/history";
+import { loadHistory, loadMemories } from "../session/history";
 import type { AppTab } from "./shell";
 
 export interface ProgressViewOptions {
@@ -31,10 +32,15 @@ export function renderProgressView(
   options: ProgressViewOptions = {},
 ): void {
   const memories = loadMemories();
+  const history = loadHistory();
   const graph = EXERCISE_GRAPH;
   const templates = listResolvedTemplates();
   const planLevel = loadPlanLevel();
-  const profile = buildLevelProfile({ graph, memories });
+  const profileInput = { graph, memories, history, dayKeyOf: localDayKey };
+  const profileRows = withProfileDayDeltas(
+    buildLevelProfile(profileInput).rows,
+    profileInput,
+  );
   const weak = buildWeakLinkBoard({ graph, memories, planLevel });
   const readiness = buildCurrentReadiness({ templates, graph, memories });
 
@@ -42,9 +48,11 @@ export function renderProgressView(
     <main class="shell progress-shell">
       <p class="eyebrow">Progress</p>
       <h1>Where you stand</h1>
-      ${profileSection(profile.rows)}
+      ${normsNoteHtml()}
+      ${profileSection(profileRows)}
       ${weakSection(weak.cards, planLevel)}
       ${readinessSection(readiness.rows)}
+      ${tierLegendHtml()}
       <p class="hint">Tap a row to open History for that thread.</p>
     </main>
   `;
@@ -115,6 +123,26 @@ function assertNonEmpty(
   }
 }
 
+/** Endura population used for bodyweight bars (#271). */
+function normsNoteHtml(): string {
+  return `<p class="hint progress-norms" data-progress-norms>Rep and hold bars use Endura bodyweight norms for men aged 20–29 — the same reference for everyone for now.</p>`;
+}
+
+/** Plain-language Novice → Elite (#271). */
+function tierLegendHtml(): string {
+  const items = SKILL_TIERS.map(
+    (tier) =>
+      `<li><span class="tier-legend-name">${escapeHtml(SKILL_TIER_LABELS[tier])}</span> <span class="hint">${escapeHtml(SKILL_TIER_BLURBS[tier])}</span></li>`,
+  ).join("");
+  return `
+    <section class="progress-card progress-tier-legend" data-tier-legend>
+      <p class="eyebrow">Tiers</p>
+      <h2 class="chain-title">What each level means</h2>
+      <ul class="tier-legend-list">${items}</ul>
+    </section>
+  `;
+}
+
 function profileSection(rows: readonly PatternProfileRow[]): string {
   if (rows.length === 0) {
     return emptyProgressCard({
@@ -133,14 +161,14 @@ function profileSection(rows: readonly PatternProfileRow[]): string {
     <section class="progress-card">
       <p class="eyebrow">Level profile</p>
       <h2 class="chain-title">By pattern</h2>
-      <p class="tagline">Each line is its own tier on novice → elite</p>
+      <p class="tagline">Current ladder tips, fading like Body when you stop</p>
       <div class="profile-list">${list}</div>
     </section>
   `;
 }
 
 function profileRowHtml(row: PatternProfileRow): string {
-  const label = `${patternLabel(row.pattern)} · ${row.tierLabel} ${row.withinPercent}%`;
+  const label = `${patternLabel(row.pattern)} · ${formatProfilePercent(row)}`;
   const ids = escapeHtml(row.exerciseIds.join(","));
   return `
     <button type="button" class="profile-row" data-history-kind="pattern" data-history-pattern="${escapeHtml(row.pattern)}" data-history-ids="${ids}">
@@ -148,6 +176,19 @@ function profileRowHtml(row: PatternProfileRow): string {
       ${continuumBarHtml(row.continuumPercent, true)}
     </button>
   `;
+}
+
+/** `Beginner 58(+2)%` when continuum day-delta is set; otherwise `Beginner 58%`. */
+export function formatProfilePercent(
+  row: Pick<PatternProfileRow, "tierLabel" | "withinPercent" | "deltaPercent">,
+): string {
+  const base = `${row.tierLabel} ${row.withinPercent}`;
+  const delta = row.deltaPercent;
+  if (delta === undefined || delta === 0) {
+    return `${base}%`;
+  }
+  const signed = delta > 0 ? `+${delta}` : String(delta);
+  return `${base}(${signed})%`;
 }
 
 function weakSection(

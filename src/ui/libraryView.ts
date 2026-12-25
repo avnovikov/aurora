@@ -31,8 +31,9 @@ import {
   loadMemories,
   saveMemories,
 } from "../session/history";
-import { buildHistoryFeed } from "../progress/historyFeed";
+import { buildExerciseLoggedSessions } from "../progress/exerciseLoggedSessions";
 import { loadProfile } from "../settings/profile";
+import { loadAthleteState } from "./athleteState";
 import type { Navigation } from "./navigation";
 
 export interface LibraryViewOptions {
@@ -113,6 +114,7 @@ export function renderLibraryView(
           templateId,
           exercise,
           memory,
+          context: loadAthleteState(),
         });
         planStatus = result.message;
         pickingPlanForId = null;
@@ -137,18 +139,17 @@ export function renderLibraryView(
     const now = new Date();
     const memories = loadMemories(now);
     const memory = memories[exerciseId] ?? emptyMemory(exerciseId);
-    const logged = buildHistoryFeed({
+    const { sessions: loggedSets } = buildExerciseLoggedSessions({
       history: loadHistory(),
       graph: EXERCISE_GRAPH,
-      filter: { kind: "exercise", exerciseId },
+      exerciseId,
     });
     mountLibraryDetail(root, {
       exercise,
       targetIds,
       catalogueById: CATALOGUE_BY_ID,
       scrollToTop,
-      loggedSets: logged.rows,
-      loggedSetsHaveLegacy: logged.hasLegacyOnly,
+      loggedSets,
       backLabel: nav?.peek()?.label ?? "list",
       actions: {
         onBack: () => {
@@ -177,6 +178,7 @@ export function renderLibraryView(
           const result = generatePlanTowardExercise({
             exercise,
             queue: loadPlanQueue(),
+            context: loadAthleteState(),
             memory,
           });
           savePlanQueue(result.queue);
@@ -201,6 +203,7 @@ export function renderLibraryView(
       memory: {
         skillTier: memory.skillTier,
         declaredTier: memory.declaredTier,
+        loggedTier: memory.loggedTier,
         bestReps: memory.bestReps,
         source: describeLevelSource(memory, now, (id) => EXERCISE_GRAPH[id]?.name ?? id),
         suggestion: suggestionFor(exerciseId, memories, (id) => EXERCISE_GRAPH[id]?.pattern, undefined, now),

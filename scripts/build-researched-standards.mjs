@@ -379,11 +379,8 @@ const PUBLISHERS = [
   [/kettlebellweight/i, "KettlebellWeight"],
   [/coaching composite/i, "coaching composite"],
   [/H[eé]bert-Losier/i, "Hébert-Losier"],
-  // Two entries (not AOL|Brewer): CodeQL flags unanchored alternation as a URL-host risk (#331).
-  [/AOL/i, "AOL (Brewer)"],
-  [/Brewer/, "AOL (Brewer)"],
-  // Avoid `bodybuilding.com`-shaped URL host regex (CodeQL js/regex/missing-regexp-anchor #331).
-  [/bodybuilding/i, "Bodybuilding.com"],
+  // Anchored: CodeQL reads an unanchored host-like pattern as a URL check (#315).
+  [/^bodybuilding\.com\b/i, "Bodybuilding.com"],
   [/eat ?this/i, "Eat This"],
   [/fittux/i, "Fittux"],
   [/fitwill/i, "Fitwill"],
@@ -473,6 +470,11 @@ function keepResearchedAnchor(row, entry) {
 }
 
 for (const row of rows) {
+  // A rejected or no-data row carries no band, so a fixed band shadows nothing (#319).
+  if (row.status === "no_data" || row.verdict === "reject") {
+    dropped.push({ row, reason: row.status === "no_data" ? "no_data" : "rejected" });
+    continue;
+  }
   const shadow = byId.get(row.id)?.standardsSource?.kind;
   if (OUTSIDE_ANCHOR_KINDS.has(shadow) && !COVERED_BY_COACHING[row.id]) {
     throw new Error(`${row.id} (${row.name}) is researched but gets a ${shadow} band first`);
@@ -483,10 +485,6 @@ for (const row of rows) {
   }
   if (COVERED_BY_COACHING[row.id]) {
     dropped.push({ row, reason: `coaching list: ${COVERED_BY_COACHING[row.id]}` });
-    continue;
-  }
-  if (row.status === "no_data" || row.verdict === "reject") {
-    dropped.push({ row, reason: row.status === "no_data" ? "no_data" : "rejected" });
     continue;
   }
   // A family member takes the family band whatever its research said (user decisions, 2026-11-21).

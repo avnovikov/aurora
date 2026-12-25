@@ -45,8 +45,8 @@ describe("warm-up → work transition", () => {
     expect(isWarmupSurface(planned, state)).toBe(false);
     expect(persistPhase(planned, state)).toBe("work");
     const html = shellHtml(planned, state);
-    expect(html).toMatch(/<p class="eyebrow session-phase">Get ready<\/p>/);
-    expect(html).toContain('class="rest-next-line"');
+    expect(html).toMatch(/<h1 class="eyebrow session-phase">Get ready<\/h1>/);
+    expect(html).toContain('class="rest-next-move"');
   });
 
   it("goes straight to work after a warm-up with no ramp (Mobility)", () => {
@@ -64,8 +64,8 @@ describe("warm-up → work transition", () => {
     state.setIndex = 2;
     expect(isGetReadyRest(state)).toBe(false);
     const html = shellHtml(planned, state);
-    expect(html).toMatch(/<p class="eyebrow session-phase">Rest<\/p>/);
-    expect(html).toContain('class="rest-next-line"');
+    expect(html).toMatch(/<h1 class="eyebrow session-phase">Rest<\/h1>/);
+    expect(html).toContain('class="rest-next-move"');
   });
 
   it("counts the Get ready rest in the planned session estimate", () => {

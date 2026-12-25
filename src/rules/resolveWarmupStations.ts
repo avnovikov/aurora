@@ -9,39 +9,52 @@ import {
 import { chooseSuitableExercise } from "../safety/suitableExercise";
 import {
   expandWarmupStations,
+  splitConsecutiveStationRepeats,
   warmupStepExerciseId,
   withWarmupGaps,
   type WarmupStep,
 } from "./warmupPlan";
 
+/** Extra filters when resolving a warm-up template into concrete stations. */
+export interface ResolveWarmupOptions {
+  /** Permanent "Not for me" exclusions. */
+  excluded?: readonly string[];
+  /** Today's work-slot moves: substitute rather than repeat in the warm-up (#385). */
+  avoidExerciseIds?: readonly string[];
+  catalogue?: readonly WarmupStation[];
+}
+
 /**
- * Replace excluded warm-up stations with similar ones (same RAMP phase first,
- * then the work exclusion ladder). Drop a station when nothing fits; keep the
- * warm-up non-empty when the catalogue still has a usable Raise.
+ * Replace excluded / work-overlapping warm-up stations with similar ones (same
+ * RAMP phase first, then the work exclusion ladder). Drop a station when
+ * nothing fits; keep the warm-up non-empty when the catalogue still has a
+ * usable Raise.
  */
 export function resolveWarmupStations(
   stations: readonly WarmupStation[],
-  excluded: readonly string[],
-  catalogue: readonly WarmupStation[] = WARMUP_STATIONS,
+  options: ResolveWarmupOptions = {},
 ): WarmupStation[] {
   if (stations.length === 0) {
     return [];
   }
-  if (excluded.length === 0) {
+  const excluded = options.excluded ?? [];
+  const avoidExerciseIds = options.avoidExerciseIds ?? [];
+  const catalogue = options.catalogue ?? WARMUP_STATIONS;
+  const skipIds = new Set([...excluded, ...avoidExerciseIds]);
+  if (skipIds.size === 0) {
     return [...stations];
   }
 
-  const excludedIds = new Set(excluded);
   const resolved: WarmupStation[] = [];
   for (let index = 0; index < stations.length; index += 1) {
     const slot = stations[index]!;
-    if (!excludedIds.has(slot.exerciseId)) {
+    if (!skipIds.has(slot.exerciseId)) {
       resolved.push(slot);
       continue;
     }
     const replacement = substituteFor(
       slot,
-      blockedExerciseIds(stations, index, resolved, excludedIds),
+      blockedExerciseIds(stations, index, resolved, skipIds),
       excluded,
       catalogue,
     );
@@ -50,7 +63,7 @@ export function resolveWarmupStations(
     }
   }
 
-  return ensureNonEmpty(resolved, excludedIds, catalogue);
+  return ensureNonEmpty(resolved, skipIds, catalogue);
 }
 
 /**
@@ -72,22 +85,33 @@ export function rewriteWarmupStepsAfterExclude(
   if (tailSource.length === 0) {
     return withWarmupGaps(head);
   }
-  return withWarmupGaps([...head, ...rebuildWarmupTail(head, tailSource, excluded)]);
+  const rebuiltTail = rebuildWarmupTail(head, tailSource, excluded);
+  return withWarmupGaps([...head, ...splitConsecutiveStationRepeats(rebuiltTail)]);
 }
 
-/** Expanded steps from one station share an exercise id; treat each once. */
+function exerciseIdOfGroup(group: readonly WarmupStep[]): string {
+  const first = group[0];
+  if (!first) {
+    throw new Error("Warm-up exercise group must contain at least one step");
+  }
+  return warmupStepExerciseId(first);
+}
+
+/** Remaining steps of one exercise, even when rounds were split apart. */
 function groupStepsByExercise(steps: readonly WarmupStep[]): WarmupStep[][] {
-  const groups: WarmupStep[][] = [];
+  const order: string[] = [];
+  const grouped = new Map<string, WarmupStep[]>();
   for (const step of steps) {
     const exerciseId = warmupStepExerciseId(step);
-    const last = groups[groups.length - 1];
-    if (last && warmupStepExerciseId(last[0]!) === exerciseId) {
-      last.push(step);
+    const existing = grouped.get(exerciseId);
+    if (existing) {
+      existing.push(step);
       continue;
     }
-    groups.push([step]);
+    order.push(exerciseId);
+    grouped.set(exerciseId, [step]);
   }
-  return groups;
+  return order.map((exerciseId) => grouped.get(exerciseId)!);
 }
 
 function rebuildWarmupTail(
@@ -101,16 +125,20 @@ function rebuildWarmupTail(
   const rebuilt: WarmupStep[] = [];
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index]!;
-    const exerciseId = warmupStepExerciseId(group[0]!);
+    const first = group[0];
+    const exerciseId = exerciseIdOfGroup(group);
     if (!excludedIds.has(exerciseId)) {
       used.add(exerciseId);
       rebuilt.push(...group);
       continue;
     }
-    const upcoming = groups.slice(index + 1).map((next) => warmupStepExerciseId(next[0]!));
+    if (!first) {
+      throw new Error("Warm-up exercise group must contain at least one step");
+    }
+    const upcoming = groups.slice(index + 1).map((next) => exerciseIdOfGroup(next));
     const blocked = new Set([...used, ...excludedIds, ...upcoming]);
     const replacement = substituteFor(
-      stationFromStep(group[0]!),
+      stationFromStep(first),
       blocked,
       excluded,
       WARMUP_STATIONS,
@@ -129,9 +157,9 @@ function blockedExerciseIds(
   stations: readonly WarmupStation[],
   index: number,
   resolved: readonly WarmupStation[],
-  excludedIds: ReadonlySet<string>,
+  skipIds: ReadonlySet<string>,
 ): ReadonlySet<string> {
-  const blocked = new Set(excludedIds);
+  const blocked = new Set(skipIds);
   for (const station of resolved) {
     blocked.add(station.exerciseId);
   }
@@ -232,18 +260,18 @@ function stationFromExercise(exercise: SeedExercise, slot: WarmupStation): Warmu
 
 function ensureNonEmpty(
   resolved: WarmupStation[],
-  excludedIds: ReadonlySet<string>,
+  skipIds: ReadonlySet<string>,
   catalogue: readonly WarmupStation[],
 ): WarmupStation[] {
   if (resolved.length > 0) {
     return resolved;
   }
   const raise = catalogue.find(
-    (station) => station.phase === "raise" && !excludedIds.has(station.exerciseId),
+    (station) => station.phase === "raise" && !skipIds.has(station.exerciseId),
   );
   if (raise) {
     return [raise];
   }
-  const any = catalogue.find((station) => !excludedIds.has(station.exerciseId));
+  const any = catalogue.find((station) => !skipIds.has(station.exerciseId));
   return any ? [any] : [];
 }

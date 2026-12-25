@@ -11,8 +11,6 @@ const FRAME_MS = 16;
 const SETTLE_MS = Math.max(SWIPE_EXIT_MS, SWIPE_BACK_MS) + 140;
 /** More swipes than any warm-up has stations and gaps. */
 const MAX_WARMUP_SWIPES = 40;
-/** Station-gap next line starts with this, then the next station's name. */
-export const GAP_PREFIX = "next ";
 
 export interface StartSessionOptions {
   /** Plan block kind to add (`core` for abs holds). Default: first Add-days chip. */
@@ -70,14 +68,24 @@ export function setLine(page: Page): Locator {
   return page.locator(".session-set");
 }
 
-/** Rest next-move line (`next Name…`) above the countdown. */
-export function restNextLine(page: Page): Locator {
-  return page.locator(".rest-next-line");
+/** Rest: the next move's name, the caption beside its doodle under the seconds. */
+export function restNextMove(page: Page): Locator {
+  return page.locator(".rest-next-move");
 }
 
-/** Next-move doodle on the rest dose row (right of the seconds). */
+/** Rest: "Set 2 of 4" under the next move's name (work rest only). */
+export function restNextSet(page: Page): Locator {
+  return page.locator(".rest-next-set");
+}
+
+/** Rest: the next-set stepper in the bottom bar (rest between sets only). */
+export function restRepsRow(page: Page): Locator {
+  return page.locator(".rest-reps-row");
+}
+
+/** Next-move doodle on the rest screen (right of its name). */
 export function restNextDoodle(page: Page): Locator {
-  return page.locator(".session-dose--rest .rest-next-doodle .doodle");
+  return page.locator(".rest-next-row .rest-next-doodle .doodle");
 }
 
 /**

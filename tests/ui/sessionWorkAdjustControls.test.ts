@@ -45,6 +45,7 @@ function handlers(over: Partial<SessionControlHandlers> = {}): SessionControlHan
   return {
     onPaint: vi.fn(),
     onStartRest: vi.fn(),
+    onBeginWorkSet: vi.fn(),
     onFinishExercise: vi.fn(),
     onSkipRest: vi.fn(),
     onFinishStation: vi.fn(),
@@ -56,6 +57,9 @@ function handlers(over: Partial<SessionControlHandlers> = {}): SessionControlHan
     onWorkSwapPick: vi.fn(),
     onWorkUndo: vi.fn(),
     onWorkSetEnding: vi.fn(),
+    onHoldStop: vi.fn(),
+    onHoldPauseToggle: vi.fn(),
+    onStationPauseToggle: vi.fn(),
     onSlowSetArmed: vi.fn(),
     onFinishAll: vi.fn(),
     onStartCooldown: vi.fn(),
@@ -92,13 +96,12 @@ describe("work adjust controls", () => {
     expect(h.onWorkEasier).not.toHaveBeenCalled();
   });
 
-  it("sticky-bar Easier calls the same handler as the toolbar", () => {
+  it("Easier in the exercise row calls its handler (#408)", () => {
     const planned = planLegs();
     const h = handlers();
     const root = mount(planned, { easierAvailable: true, swapOpen: false, swapOptions: [] }, h);
-    const barEasier = root.querySelector<HTMLElement>("footer.session-bar [data-work-easier]");
-    expect(barEasier).not.toBeNull();
-    barEasier!.click();
+    expect(root.querySelector("footer.session-bar [data-work-easier]")).toBeNull();
+    root.querySelector<HTMLElement>(".session-work-adjust [data-work-easier]")!.click();
     expect(h.onWorkEasier).toHaveBeenCalledOnce();
   });
 
