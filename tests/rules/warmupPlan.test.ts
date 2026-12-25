@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WarmupStation } from "../../src/data/warmupStations";
 import { holdDose } from "../../src/data/warmupStations";
 import {
+  buildCooldownView,
   buildWarmupView,
   warmupViewSeconds,
   WARMUP_GAPS,
@@ -116,5 +117,111 @@ describe("buildWarmupView", () => {
     ]);
     // 10 + sameArea gap + 10 + final gap 0
     expect(warmupViewSeconds(steps)).toBe(10 + WARMUP_GAPS.sameArea + 10);
+  });
+});
+
+describe("split consecutive station repeats (#428)", () => {
+  it("places round 2 of a station after another station in the same phase", () => {
+    const steps = buildWarmupView([
+      station({
+        id: "plank",
+        name: "Plank",
+        prescription: holdDose(2, 20),
+        phase: "activate",
+      }),
+      station({ id: "bridge", name: "Bridge", holdSeconds: 20, phase: "activate" }),
+    ]);
+    expect(steps.map((step) => step.stationId)).toEqual(["plank", "bridge", "plank"]);
+  });
+
+  it("keeps left then right of one per-side round adjacent", () => {
+    const steps = buildWarmupView([
+      station({
+        id: "side",
+        name: "Side plank",
+        prescription: holdDose(2, 20, "perSide"),
+        phase: "activate",
+      }),
+      station({ id: "bridge", name: "Bridge", holdSeconds: 20, phase: "activate" }),
+    ]);
+    expect(steps.map((step) => `${step.stationId}:${step.side ?? ""}`)).toEqual([
+      "side:left",
+      "side:right",
+      "bridge:",
+      "side:left",
+      "side:right",
+    ]);
+  });
+
+  it("does not mix a later RAMP phase between rounds of an earlier phase", () => {
+    const steps = buildWarmupView([
+      station({
+        id: "raise-hold",
+        name: "Raise hold",
+        prescription: holdDose(2, 15),
+        phase: "raise",
+      }),
+      station({ id: "mobilise", name: "Mobilise", holdSeconds: 20, phase: "mobilise" }),
+    ]);
+    expect(steps.map((step) => step.stationId)).toEqual([
+      "raise-hold",
+      "raise-hold",
+      "mobilise",
+    ]);
+    expect(steps.map((step) => step.phase)).toEqual(["raise", "raise", "mobilise"]);
+  });
+
+  it("keeps a lone multi-round station consecutive when nothing can sit between", () => {
+    const steps = buildWarmupView([
+      station({
+        id: "plank",
+        name: "Plank",
+        prescription: holdDose(2, 20),
+        phase: "activate",
+      }),
+    ]);
+    expect(steps.map((step) => step.stationId)).toEqual(["plank", "plank"]);
+  });
+
+  it("recalculates gaps after splitting repeats", () => {
+    const steps = buildWarmupView([
+      station({
+        id: "plank",
+        name: "Plank",
+        prescription: holdDose(2, 20),
+        phase: "activate",
+        regions: ["core"],
+      }),
+      station({
+        id: "bridge",
+        name: "Bridge",
+        holdSeconds: 20,
+        phase: "activate",
+        regions: ["legs"],
+      }),
+    ]);
+    expect(steps.map((step) => step.gapSecondsAfter)).toEqual([
+      WARMUP_GAPS.crossArea,
+      WARMUP_GAPS.crossArea,
+      0,
+    ]);
+  });
+
+  it("splits consecutive cool-down rounds the same way", () => {
+    const steps = buildCooldownView([
+      station({
+        id: "child",
+        name: "Child pose",
+        prescription: holdDose(2, 30),
+        phase: "cooldown",
+      }),
+      station({
+        id: "cobra",
+        name: "Cobra",
+        holdSeconds: 30,
+        phase: "cooldown",
+      }),
+    ]);
+    expect(steps.map((step) => step.stationId)).toEqual(["child", "cobra", "child"]);
   });
 });

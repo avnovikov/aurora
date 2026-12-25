@@ -89,11 +89,13 @@ describe("filter gear before advance (#285)", () => {
 
     expect(session.work).toHaveLength(1);
     const item = session.work[0]!;
-    expect(item.exerciseId).toBe("wger_2557");
+    // #428 may swap the logged slot to a never-logged squat; gear care must
+    // still keep the session off Bodyweight squat at the 1-rep advance dose.
     expect(item.exerciseId).not.toBe("bodyweight_squat");
     expect(item.ruleIds).not.toContain("equipment");
     expect(item.ruleIds).not.toContain("advance");
     expect(item.dose.reps).toBeGreaterThan(1);
     expect(item.reason).not.toMatch(/Needs suspension/i);
+    expect(EXERCISE_GRAPH[item.exerciseId]?.requires ?? []).not.toContain("suspension");
   });
 });

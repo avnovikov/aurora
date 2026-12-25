@@ -9,6 +9,7 @@ import {
 import { chooseSuitableExercise } from "../safety/suitableExercise";
 import {
   expandWarmupStations,
+  splitConsecutiveStationRepeats,
   warmupStepExerciseId,
   withWarmupGaps,
   type WarmupStep,
@@ -84,22 +85,33 @@ export function rewriteWarmupStepsAfterExclude(
   if (tailSource.length === 0) {
     return withWarmupGaps(head);
   }
-  return withWarmupGaps([...head, ...rebuildWarmupTail(head, tailSource, excluded)]);
+  const rebuiltTail = rebuildWarmupTail(head, tailSource, excluded);
+  return withWarmupGaps([...head, ...splitConsecutiveStationRepeats(rebuiltTail)]);
 }
 
-/** Expanded steps from one station share an exercise id; treat each once. */
+function exerciseIdOfGroup(group: readonly WarmupStep[]): string {
+  const first = group[0];
+  if (!first) {
+    throw new Error("Warm-up exercise group must contain at least one step");
+  }
+  return warmupStepExerciseId(first);
+}
+
+/** Remaining steps of one exercise, even when rounds were split apart. */
 function groupStepsByExercise(steps: readonly WarmupStep[]): WarmupStep[][] {
-  const groups: WarmupStep[][] = [];
+  const order: string[] = [];
+  const grouped = new Map<string, WarmupStep[]>();
   for (const step of steps) {
     const exerciseId = warmupStepExerciseId(step);
-    const last = groups[groups.length - 1];
-    if (last && warmupStepExerciseId(last[0]!) === exerciseId) {
-      last.push(step);
+    const existing = grouped.get(exerciseId);
+    if (existing) {
+      existing.push(step);
       continue;
     }
-    groups.push([step]);
+    order.push(exerciseId);
+    grouped.set(exerciseId, [step]);
   }
-  return groups;
+  return order.map((exerciseId) => grouped.get(exerciseId)!);
 }
 
 function rebuildWarmupTail(
@@ -113,16 +125,20 @@ function rebuildWarmupTail(
   const rebuilt: WarmupStep[] = [];
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index]!;
-    const exerciseId = warmupStepExerciseId(group[0]!);
+    const first = group[0];
+    const exerciseId = exerciseIdOfGroup(group);
     if (!excludedIds.has(exerciseId)) {
       used.add(exerciseId);
       rebuilt.push(...group);
       continue;
     }
-    const upcoming = groups.slice(index + 1).map((next) => warmupStepExerciseId(next[0]!));
+    if (!first) {
+      throw new Error("Warm-up exercise group must contain at least one step");
+    }
+    const upcoming = groups.slice(index + 1).map((next) => exerciseIdOfGroup(next));
     const blocked = new Set([...used, ...excludedIds, ...upcoming]);
     const replacement = substituteFor(
-      stationFromStep(group[0]!),
+      stationFromStep(first),
       blocked,
       excluded,
       WARMUP_STATIONS,

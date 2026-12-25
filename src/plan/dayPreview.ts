@@ -48,10 +48,11 @@ const SWAP_RULES: ReadonlySet<string> = new Set([
   "pain",
   "same_day_duplicate",
   "block_variety",
+  "new_exercise",
 ]);
 
 /** The parts of the planner's reason that say a move was changed (not its dose bookkeeping). */
-const CHANGE_WORDS = /swapped|Advanced|Regressed|Same-day duplicate|Block variety/;
+const CHANGE_WORDS = /swapped|Advanced|Regressed|Same-day duplicate|Block variety|Never-logged/;
 
 function changeNote(item: PlannedWorkItem): string | undefined {
   if (!item.ruleIds.some((rule) => SWAP_RULES.has(rule))) {
