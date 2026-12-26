@@ -15,7 +15,8 @@ export type StationPhase = (typeof STATION_PHASES)[number];
 
 /**
  * One timed station in the warm-up or cool-down view (not a planner prescription).
- * Name, cues and doodle come from the Library exercise it references.
+ * Name, form cues and doodle come from the Library exercise it references.
+ * Extra dose recommendations stay on `extraCues`.
  */
 export interface WarmupStation {
   id: string;
@@ -34,7 +35,13 @@ export interface WarmupStation {
    */
   difficulty: Difficulty;
   doodlePath?: string;
+  /** Library or hand-written form cues shown under Pay attention to. */
   cues: string[];
+  /**
+   * Authored dose recommendations (easy effort, rest, split holds) shown
+   * beside the station timer. Empty when the station has none.
+   */
+  extraCues: string[];
   /**
    * One side then the other: the hold pauses halfway to change side.
    * Ignored when `prescription` expands into separate per-side steps.
@@ -59,7 +66,7 @@ interface StationSpec {
   difficulty?: Difficulty;
   /** Hand-written cues that replace the Library cues. */
   cues?: string[];
-  /** Extra cues appended to the Library cues (e.g. how to split a hold). */
+  /** Authored dose recommendations kept off the Library form cues. */
   extraCues?: string[];
   /** One side then the other (not alternating reps): pause halfway to change side. */
   perSide?: boolean;
@@ -534,7 +541,8 @@ function resolveStation(spec: StationSpec): WarmupStation {
     source: spec.source,
     difficulty: spec.difficulty ?? libraryDifficulty(exercise.difficulty),
     doodlePath: doodleFor(exerciseId, exercise.doodlePath),
-    cues: [...baseCues, ...(spec.extraCues ?? [])],
+    cues: [...baseCues],
+    extraCues: [...(spec.extraCues ?? [])],
     perSide: spec.perSide === true,
     prescription: spec.prescription,
   };

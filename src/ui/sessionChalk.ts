@@ -377,6 +377,15 @@ const STATION_EFFORT: Record<EffortKind, { label: string; note: string }> = {
   hold: { label: "hold", note: "Keep still in the position until the time is up" },
 };
 
+/** Authored dose lines shown under the station hold / reps-for note. */
+function stationDoseRecsHtml(extraCues: readonly string[] | undefined): string {
+  if (!extraCues?.length) {
+    return "";
+  }
+  const items = extraCues.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+  return `<ul class="station-dose-recs" data-station-dose-recs>${items}</ul>`;
+}
+
 /** One timed station (warm-up or cool-down) with its evidence citation in small text. */
 function stationHtml(
   eyebrow: string,
@@ -390,6 +399,7 @@ function stationHtml(
   const dose = `
       <p class="session-dose"><span class="session-dose-q">${escapeHtml(step.region)} <span aria-hidden="true">·</span> ${STATION_EFFORT[effort].label}</span> ${doseFigureHtml(`<span data-warmup-left>${step.holdSeconds}</span>`, SECONDS_UNIT_HTML)}</p>
       <p class="dose-note" data-station-effort="${effort}">${STATION_EFFORT[effort].note}</p>
+      ${stationDoseRecsHtml(step.extraCues)}
       <p class="rest-cue" data-hold-cue aria-live="polite"></p>
       ${sideSwitchHtml(step)}`;
   const move = displayExerciseName(step.name);

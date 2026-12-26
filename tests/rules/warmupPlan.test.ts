@@ -14,7 +14,16 @@ function station(
     Partial<
       Pick<
         WarmupStation,
-        "regions" | "holdSeconds" | "cues" | "perSide" | "prescription" | "exerciseId" | "phase" | "source" | "difficulty"
+        | "regions"
+        | "holdSeconds"
+        | "cues"
+        | "extraCues"
+        | "perSide"
+        | "prescription"
+        | "exerciseId"
+        | "phase"
+        | "source"
+        | "difficulty"
       >
     >,
 ): WarmupStation {
@@ -26,6 +35,7 @@ function station(
     regions: partial.regions ?? ["legs"],
     holdSeconds: partial.holdSeconds ?? 12,
     cues: partial.cues ?? ["Cue"],
+    extraCues: partial.extraCues ?? [],
     perSide: partial.perSide ?? false,
     ...partial,
   };
@@ -108,6 +118,35 @@ describe("buildWarmupView", () => {
     const steps = buildWarmupView(stations);
     expect(steps[0]?.gapSecondsAfter).toBe(WARMUP_GAPS.crossArea);
     expect(steps[1]?.gapSecondsAfter).toBe(0);
+  });
+
+  it("copies extra recommendations onto each expanded step, separate from form cues", () => {
+    const steps = buildWarmupView([
+      station({
+        id: "pullup_ramp_sets",
+        name: "Pull-up",
+        exerciseId: "pullup",
+        cues: ["Chest to bar path", "No kip for strength sets"],
+        extraCues: [
+          "Easy, submaximal: 2+ reps in reserve",
+          "2 easy sets at ≤50% of your max reps",
+          "Rest 20 s between",
+        ],
+        holdSeconds: 60,
+      }),
+    ]);
+    expect(steps).toHaveLength(1);
+    expect(steps[0]?.cues).toEqual(["Chest to bar path", "No kip for strength sets"]);
+    expect(steps[0]?.extraCues).toEqual([
+      "Easy, submaximal: 2+ reps in reserve",
+      "2 easy sets at ≤50% of your max reps",
+      "Rest 20 s between",
+    ]);
+  });
+
+  it("leaves extra recommendations empty when a station has none", () => {
+    const [step] = buildWarmupView([station({ id: "a", name: "A" })]);
+    expect(step?.extraCues).toEqual([]);
   });
 
   it("sums wall-clock seconds for the view", () => {
