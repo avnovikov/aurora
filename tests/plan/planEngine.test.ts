@@ -188,7 +188,7 @@ describe("generateBlock", () => {
 
   it("puts a named skill's ladder first on every day", () => {
     for (const day of block("skill")) {
-      expect(day.slots[0]!.label).toBe("Freestanding handstand attempt");
+      expect(day.slots[0]!.label).toBe("Toward Freestanding handstand attempt");
       expect(day.targetExerciseIds).toEqual(["freestanding_hs"]);
     }
     expect(() => generateBlock({ kind: "skill", context: ctx() })).toThrow(/named move/);

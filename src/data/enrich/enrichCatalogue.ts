@@ -10,6 +10,7 @@ import { doodleFor } from "../doodles";
 import { weightedIdByUnweightedId } from "../weightedCousins";
 import { bandFamilyFor } from "./bandFamilies";
 import { cautionsFor } from "./cautions";
+import { linksFromChains, SKILL_CHAINS } from "./curatedLinks";
 import { placeOnLadder, type LadderPlacement } from "./ladder";
 import { pathPreviousBand, SKILL_LADDERS } from "./pathPrevious";
 import { wireLadderProgressions, type Placed } from "./progressions";
@@ -83,6 +84,7 @@ export function enrichCatalogue(catalogue: SeedExercise[]): SeedExercise[] {
     }
   }
   const links = wireLadderProgressions(placed);
+  const curated = linksFromChains(SKILL_CHAINS);
   const difficulties = new Map(
     catalogue.map((exercise) => [exercise.id, difficultyOf(exercise, placements.get(exercise.id))]),
   );
@@ -91,8 +93,10 @@ export function enrichCatalogue(catalogue: SeedExercise[]): SeedExercise[] {
     exercise: SeedExercise,
     difficulty: Difficulty,
     direction: "easier" | "harder",
-    ...candidates: Array<string | undefined>
   ): string | undefined => {
+    const key = direction === "easier" ? "easierId" : "harderId";
+    // Curated skill order first (#443), then the source's own link, then the ladder.
+    const candidates = [curated.get(exercise.id), exercise, links.get(exercise.id)].map((step) => step?.[key]);
     // Hand-curated seed chains are trusted; every other link must respect difficulty.
     if (isSeedId(exercise.id)) {
       return candidates.find(Boolean);
@@ -108,14 +112,13 @@ export function enrichCatalogue(catalogue: SeedExercise[]): SeedExercise[] {
   const withBands = catalogue.map((exercise) => {
     const placement = placements.get(exercise.id);
     const difficulty = difficulties.get(exercise.id) ?? "beginner";
-    const ladder = links.get(exercise.id);
     const cautions = cautionsFor(exercise, placement);
     const weightedId = weightedLinks[exercise.id];
     const enriched: SeedExercise = {
       ...exercise,
       difficulty,
-      easierId: pickLink(exercise, difficulty, "easier", exercise.easierId, ladder?.easierId),
-      harderId: pickLink(exercise, difficulty, "harder", exercise.harderId, ladder?.harderId),
+      easierId: pickLink(exercise, difficulty, "easier"),
+      harderId: pickLink(exercise, difficulty, "harder"),
       ...(weightedId ? { weightedId } : {}),
     };
     if (cautions.length > 0) {
