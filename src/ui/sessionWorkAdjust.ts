@@ -28,6 +28,8 @@ export interface WorkAdjustResult {
   planned: PlannedSession;
   status: string;
   finishExercise: boolean;
+  /** Only a status to show: the move, set count and hold clock stay as they are. */
+  unchanged?: boolean;
   undo?: ExcludeUndo;
   /** Live item before Never again, for session Undo when still on this slot. */
   previousItem?: PlannedWorkItem;
@@ -169,6 +171,7 @@ export function applyEasierWork(input: WorkAdjustInput): WorkAdjustResult {
       planned: input.planned,
       status: noEasierStepMessage(displayExerciseName(item.exerciseName)),
       finishExercise: false,
+      unchanged: true,
     };
   }
   const names = easierInDay(dayEditArgs(input, item));

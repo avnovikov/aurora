@@ -121,6 +121,7 @@ describe("applyEasierWork", () => {
     const before = planned.work[index]!;
     const result = applyEasierWork({ planned, workIndex: index, athlete: state });
     expect(result.finishExercise).toBe(false);
+    expect(result.unchanged).toBe(true);
     expect(result.status).toBe(
       `No easier step for ${displayExerciseName(requireExercise(before.exerciseId).name)}`,
     );

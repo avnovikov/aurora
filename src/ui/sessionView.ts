@@ -273,6 +273,11 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
   };
 
   const adoptAdjustResult = (result: WorkAdjustResult): void => {
+    if (result.unchanged) {
+      workAdjust = { ...workAdjust, swapOpen: false, status: result.status };
+      paint();
+      return;
+    }
     options.planned.work = result.planned.work;
     workAdjust = {
       swapOpen: false,
