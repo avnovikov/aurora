@@ -1,13 +1,19 @@
-import type { DoodleSpec, Keyframe, Point, Pose, Prop, Side } from "./rig";
+import type { DoodleSpec, Keyframe, Point, Pose, Prop, Side, Sideways } from "./rig";
+import type { Point3 } from "./rig3d";
+import { chain, dirs, flat, LEG as LEG_BONES, type Plan } from "./limbs3";
+import { TOP_VIEWS, TWO_VIEWS } from "./sideways";
 import { along, angle, chestOf, FLOOR_PROP, round, shoulderOf } from "./geom";
 import { flag, POLE } from "./specsBatchBP";
 
 /**
  * Batch BT (#443): the steps on the way to the human flag, the iron cross, the
  * manna, the dragon flag and the dragon squat, each drawn in the geometry of
- * the move it leads to (hf_112, hf_130 / hf_133, hf_106 / hf_107, hf_108,
+ * the move it leads to (hf_112, hf_130, hf_106 / hf_107, hf_108,
  * hf_71). Floor at y = 0, up is negative, the side-view figure faces +x. Never
  * import ./specs (circular).
+ *
+ * Left out: ntc_rings_turned_out_support. The turn-out is the hands and rings
+ * rotating about the arm, which a straight arm and a round ring can't show.
  */
 
 const THIGH = 88;
@@ -38,28 +44,76 @@ function flagLegs(drop: number, near: LegDirs, far: LegDirs = near): Pose {
   };
 }
 
-/** Hands on the pole, body leaning away from it, both feet still on the floor, up on the toes to lift off. */
-function flagStand(): Pose {
-  const base = flag(50, 0, 125.9);
-  const pelvis = base.pelvis as Point;
-  const spine = angle(pelvis, base.chest as Point);
-  const across = spine + 90;
-  // The head tips a little away from the top arm.
-  const head = along(along(pelvis, spine, 100), spine - 12, 36);
-  // Each leg nearly straight from its own hip, the near foot stepped in towards the pole.
-  const foot = (offset: number): Point => {
-    const [x, y] = along(pelvis, across, offset);
-    return [round(x - Math.sqrt(Math.max(0, 172.5 ** 2 - (-19 - y) ** 2))), -19];
-  };
-  return { ...base, head, knees: { near: { bend: 1 }, far: { bend: 1 } }, feet: { near: foot(-8), far: foot(8) }, toes: { near: 72, far: 72 } };
+// ---------------------------------------------------------------- tucked flags (side + top)
+//
+// The chest faces the viewer, so tucked knees come towards the viewer. The whole
+// body is rolled 90 degrees to that side: the far shoulder and hip on top, the near ones
+// under them, and the thighs fold forward out of the page, which the view from above shows.
+
+const FACING: Sideways = { twist: 90, hipTwist: 90, hands: { near: 0, far: 0 } };
+/** The pole as thick from above as from the side. */
+const ROUND_POLE: Prop = { ...POLE, frontHalf: 6 } as Prop;
+
+interface TuckLegs {
+  /** Hips flexed forward of the body line, and knees bent (degrees). */
+  hip: number;
+  knee: number;
 }
 
-/** Knees drawn in under the body towards the chest, heels by the hips. */
-const TUCK: LegDirs = [142, -6];
-/** Hips opened to a right angle, knees still bent. */
-const OPEN_TUCK: LegDirs = [90, 0];
+/** Thighs folded in to the chest, heels back by the hips. */
+const TUCKED: TuckLegs = { hip: 138, knee: 157 };
+/** Thighs at a right angle to the body, shins level with it. */
+const OPENED: TuckLegs = { hip: 90, knee: 90 };
 
-// ---------------------------------------------------------------- ring steps (front view, as hf_130 / hf_133)
+/** The flag of hf_112 at `drop` degrees below level, seen by its chest, with both legs placed in 3D by `leg` from each hip. */
+function facingFlag(hold: number, drop: number, leg: (hip: Point3, away: Point) => Plan & { toe: number; turn: number }): Keyframe {
+  const base = flag(drop, 0, 125.9);
+  const [pelvis, chest] = [base.pelvis as Point, base.chest as Point];
+  const up = angle(pelvis, chest);
+  // Away from the pole along the body line.
+  const away = along([0, 0], up + 180, 1000).map((v) => v / 1000) as unknown as Point;
+  const at = (side: Side): Point3 => [...along(pelvis, up + 90, side === "near" ? -8 : 8), 0];
+  const [n, f] = [leg(at("near"), away), leg(at("far"), away)];
+  return {
+    hold,
+    pose: {
+      ...base,
+      // Tipped a little away from the top arm, which comes close when the body hangs low.
+      head: along(along(pelvis, up, 100), up - 0.24 * drop, 36),
+      knees: { near: { at: flat(n.mid) }, far: { at: flat(f.mid) } },
+      feet: { near: flat(n.end), far: flat(f.end) },
+      toes: { near: n.toe, far: f.toe },
+    },
+    sideways: {
+      ...FACING,
+      knees: { near: { at: round(n.mid[2]) }, far: { at: round(f.mid[2]) } },
+      feet: { near: round(n.end[2]), far: round(f.end[2]) },
+      toes: { near: n.turn, far: f.turn },
+    },
+  };
+}
+
+/** `degrees` forward (towards the viewer, -z) of the body line `away`. */
+function forward([x, y]: Point, degrees: number): Point3 {
+  const r = (degrees * Math.PI) / 180;
+  return [x * Math.cos(r), y * Math.cos(r), -Math.sin(r)];
+}
+
+const tuckedFlag = (hold: number, drop: number, { hip, knee }: TuckLegs): Keyframe =>
+  facingFlag(hold, drop, (root, away) => ({
+    ...dirs(root, LEG_BONES, forward(away, hip), forward(away, hip - knee)),
+    toe: round(angle([0, 0], away)),
+    turn: round(knee - hip),
+  }));
+
+/** Hands on the pole, leaning towards it, both feet still on the floor and up on the toes to lift off. */
+const standingFlag = (hold: number): Keyframe =>
+  facingFlag(hold, 50, (root) => {
+    const foot: Point3 = [root[0], -19, 4];
+    return { ...chain(root, LEG_BONES, foot, [root[0], -90, -200]), toe: 90, turn: -18 };
+  });
+
+// ---------------------------------------------------------------- foot-assisted cross (front view, as hf_130)
 
 const ARM = 125.97;
 /** Shoulder's distance from the centre line. */
@@ -97,7 +151,6 @@ function onRings(rings: Rings, x: number, floor = false): Pose {
   };
 }
 
-const SUPPORT: Rings = { anchorY: -560, strap: 300 };
 /** Low rings: level arms leave the hips low enough for the feet to stand on the floor. */
 const LOW: Rings = { anchorY: -446, strap: 220 };
 const LEVEL = SHOULDER + 125.8;
@@ -173,55 +226,66 @@ const lowerAndLift = (long: boolean): Keyframe[] => [
 // ---------------------------------------------------------------- elevated dragon squat (side view, as hf_71)
 
 const BOX_TOP = -70;
-/** The standing heel is at the box's back edge, so the free leg has room behind and below it. */
-const STEP: Prop = { kind: "box", x: -10, y: BOX_TOP, w: 130, h: -BOX_TOP };
+/** The standing heel is at the box's back edge; narrow, so the free foot shows past its side from the front. */
+const STEP: Prop = { kind: "box", x: -10, y: BOX_TOP, w: 130, h: -BOX_TOP, frontHalf: 34 };
+/** Hands reach out to the sides and a little forward. */
+const HAND_OUT = 117;
+const HAND_AHEAD = 46.6;
 
-/** Standing on the near leg (`t` 0) to the bottom (`t` 1): the pale free leg passes behind and reaches out below the box's edge. */
-function dragonSquat(t: number): Pose {
+interface FreeLeg {
+  dir: number;
+  length: number;
+  z: number;
+  toe: number;
+}
+
+/** Standing on the near leg, `t` 0 tall to 1 at the bottom; the free (far) leg passes behind it and out past it on the other side. */
+function dragonSquat(hold: number, t: number, free: FreeLeg): Keyframe {
   const pelvis: Point = [round(-44 * t), round(BOX_TOP - 170 + 112 * t)];
   const spine = -88 + 30 * t;
-  const shoulder = shoulderOf(pelvis, spine);
-  // The free leg straightens towards the bottom.
-  const free = along(pelvis, 100 + 52 * t, t === 1 ? LEG - 0.4 : 140 + 20 * t);
+  const [sx, sy] = shoulderOf(pelvis, spine);
+  const hand: Point = [round(sx + HAND_AHEAD), sy];
+  const z = -4 * t;
   return {
-    pelvis,
-    chest: chestOf(pelvis, spine),
-    hands: { near: along(shoulder, -6, 125), far: along(shoulder, -3, 125) },
-    elbows: { near: { bend: 1 }, far: { bend: 1 } },
-    knees: { far: { bend: -1 } },
-    feet: { near: [8, BOX_TOP], far: free },
-    toes: { near: 0, far: round(60 + 90 * t) },
+    hold,
+    pose: {
+      pelvis,
+      chest: chestOf(pelvis, spine),
+      hands: { near: hand, far: hand },
+      feet: { near: [8, BOX_TOP], far: { dir: free.dir, length: free.length } },
+      toes: { near: 0, far: free.toe },
+    },
+    sideways: {
+      pelvis: z,
+      hands: { near: round(z - 22 - HAND_OUT), far: round(z + 22 + HAND_OUT) },
+      feet: { near: -10, far: free.z },
+    },
   };
 }
+
+const PASSING: FreeLeg = { dir: 122, length: 150, z: -48, toe: 105 };
 
 export const BATCH_BT_SPECS: DoodleSpec[] = [
   {
     id: "ntc_tuck_human_flag",
     slug: "tuck-human-flag",
     title: "Tuck Human Flag",
-    view: "front",
-    props: [POLE, FLOOR_PROP],
+    views: TOP_VIEWS,
+    props: [ROUND_POLE, FLOOR_PROP],
     transition: 0.6,
-    frames: [
-      { hold: 0.4, pose: flagStand() },
-      { hold: 0, pose: flagLegs(24, TUCK) },
-      { hold: 1.6, pose: flagLegs(0, TUCK) },
-      { hold: 0, pose: flagLegs(24, TUCK) },
-    ],
+    frames: [standingFlag(0.4), tuckedFlag(0, 24, TUCKED), tuckedFlag(1.6, 0, TUCKED), tuckedFlag(0, 24, TUCKED)],
   },
   {
     id: "ntc_advanced_tuck_human_flag",
     slug: "advanced-tuck-human-flag",
     title: "Advanced Tuck Human Flag",
-    view: "front",
-    props: [POLE, FLOOR_PROP],
+    views: TOP_VIEWS,
+    props: [ROUND_POLE, FLOOR_PROP],
     transition: 0.8,
-    frames: [
-      { hold: 0.4, pose: flagLegs(0, TUCK) },
-      { hold: 1.8, pose: flagLegs(0, OPEN_TUCK) },
-    ],
+    frames: [tuckedFlag(0.4, 0, TUCKED), tuckedFlag(1.8, 0, OPENED)],
   },
   {
+    // Kicked up with the legs long and together, then opened: a tuck comes towards the viewer, which this view can't show.
     id: "ntc_straddle_human_flag",
     slug: "straddle-human-flag",
     title: "Straddle Human Flag",
@@ -229,21 +293,8 @@ export const BATCH_BT_SPECS: DoodleSpec[] = [
     props: [POLE, FLOOR_PROP],
     transition: 0.8,
     frames: [
-      { hold: 0.3, pose: flagLegs(14, TUCK) },
+      { hold: 0.3, pose: flagLegs(28, [28, 28]) },
       { hold: 1.8, pose: flagLegs(0, [36, 36], [-36, -36]) },
-    ],
-  },
-  {
-    // Rings against the hips and the arms along the straps, then turned out: the arms come off the straps.
-    id: "ntc_rings_turned_out_support",
-    slug: "rings-turned-out-support-hold",
-    title: "Rings-Turned-Out Support Hold",
-    view: "front",
-    straps: { anchor: [0, SUPPORT.anchorY], end: "ring", width: RING_HALF },
-    transition: 0.8,
-    frames: [
-      { hold: 0.5, pose: onRings(SUPPORT, 25) },
-      { hold: 1.6, pose: onRings(SUPPORT, 48) },
     ],
   },
   {
@@ -290,18 +341,19 @@ export const BATCH_BT_SPECS: DoodleSpec[] = [
     frames: lowerAndLift(true),
   },
   {
-    // One view: the side shows the depth and the free leg passing behind, below
-    // the box's edge; its crossing to the other side is towards the viewer.
+    // Two views: the side shows the depth and the free leg passing behind; the front
+    // shows it crossing out past the standing leg, the foot below the box top.
     id: "ntc_elevated_dragon_squat",
     slug: "elevated-dragon-squat",
     title: "Elevated Dragon Squat",
+    views: TWO_VIEWS,
     props: [STEP, FLOOR_PROP],
     transition: 0.7,
     frames: [
-      { hold: 0.4, pose: dragonSquat(0) },
-      { hold: 0, pose: dragonSquat(0.5) },
-      { hold: 0.6, pose: dragonSquat(1) },
-      { hold: 0, pose: dragonSquat(0.5) },
+      dragonSquat(0.4, 0, { dir: 100, length: 140, z: 12, toe: 60 }),
+      dragonSquat(0, 0.5, PASSING),
+      dragonSquat(0.6, 1, { dir: 135, length: 173.8, z: -104, toe: 150 }),
+      dragonSquat(0, 0.5, PASSING),
     ],
   },
 ];

@@ -704,7 +704,6 @@ export const GENERATED_DOODLES: Record<string, string> = {
   "ntc_tuck_human_flag": "/doodles/doodle-tuck-human-flag.svg",
   "ntc_advanced_tuck_human_flag": "/doodles/doodle-advanced-tuck-human-flag.svg",
   "ntc_straddle_human_flag": "/doodles/doodle-straddle-human-flag.svg",
-  "ntc_rings_turned_out_support": "/doodles/doodle-rings-turned-out-support-hold.svg",
   "ntc_foot_assisted_iron_cross": "/doodles/doodle-foot-assisted-iron-cross.svg",
   "ntc_high_v_sit": "/doodles/doodle-high-v-sit.svg",
   "ntc_tuck_dragon_flag": "/doodles/doodle-tuck-dragon-flag.svg",
