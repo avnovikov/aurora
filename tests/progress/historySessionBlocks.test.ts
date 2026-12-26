@@ -280,6 +280,12 @@ describe("buildHistorySessionBlocks", () => {
     expect(blocks[0]?.exercises[0]?.completedRepsBySet).toEqual([20]);
   });
 
+  it("drops a session saved with no sets because every move was skipped", () => {
+    const session: HistoryEntry = { ...olderSession, setCount: 0, sets: [] };
+    const { blocks } = buildHistorySessionBlocks({ history: [session], graph });
+    expect(blocks).toHaveLength(0);
+  });
+
   it("drops a session whose recorded sets are all skipped or 0", () => {
     const session: HistoryEntry = {
       ...olderSession,

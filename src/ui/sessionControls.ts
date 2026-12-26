@@ -20,6 +20,7 @@ import {
   prescribedForNextSet,
   workStateAfterLoggedSet,
   type ActiveWorkState,
+  markSkipped,
 } from "../session/setLog";
 import { speakCoachLine } from "../voice/coachVoice";
 import { loadAthleteState } from "./athleteState";
@@ -315,6 +316,7 @@ export function completeSet(
   }
   handlers.onWorkSetEnding(item.exerciseId);
   if (stopReason === "skipped") {
+    state.log = markSkipped(state.log, item.exerciseId);
     finishSkippedExercise(planned, state, handlers, item.restSeconds);
     return;
   }
@@ -353,7 +355,7 @@ export function completeSet(
   beginRest(state, handlers, item.restSeconds);
 }
 
-/** Skip leaves the session log unchanged, then advances like a finished exercise. */
+/** A skip adds no set to the log, then advances like a finished exercise. */
 function finishSkippedExercise(
   planned: PlannedSession,
   state: ViewState,

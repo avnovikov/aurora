@@ -141,6 +141,7 @@ describe("completeSet sticky reps", () => {
     completeSet(planned, state, "skipped", h);
 
     expect(state.log.entries).toHaveLength(1);
+    expect(state.log.skippedExerciseIds).toEqual([item.exerciseId]);
     expect(state.log.entries[0]?.stopReason).toBe("completed");
     expect(state.log.entries[0]?.completedReps).toBe(item.dose.reps);
     expect(h.onFinishExercise).toHaveBeenCalledWith(undefined);

@@ -162,7 +162,7 @@ export function applySetLogToMemory(
   const next = { ...memories };
   const outcomes = new Map<string, Exclude<ExerciseSessionOutcome, "untouched">>();
   for (const [exerciseId, entries] of byExercise) {
-    const outcome = outcomeForExercise(entries);
+    const outcome = outcomeForExercise(entries, log.skippedExerciseIds?.includes(exerciseId) === true);
     if (outcome === "untouched") {
       continue;
     }
@@ -312,7 +312,10 @@ function groupEntriesByExercise(
   return byExercise;
 }
 
-function outcomeForExercise(entries: readonly SetLogEntry[]): ExerciseSessionOutcome {
+function outcomeForExercise(
+  entries: readonly SetLogEntry[],
+  skippedASet: boolean,
+): ExerciseSessionOutcome {
   if (entries.length === 0) {
     throw new Error("outcomeForExercise requires at least one log entry");
   }
@@ -326,7 +329,7 @@ function outcomeForExercise(entries: readonly SetLogEntry[]): ExerciseSessionOut
   const allAtPrescribed = worked.every(
     (entry) => entry.completedReps >= entry.prescribedReps,
   );
-  const hadSkip = entries.some((entry) => entry.stopReason === "skipped");
+  const hadSkip = skippedASet || entries.some((entry) => entry.stopReason === "skipped");
   if (allAtPrescribed && !hadSkip) {
     return "at_standard";
   }

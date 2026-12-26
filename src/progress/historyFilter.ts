@@ -31,8 +31,9 @@ export function isLegacyHistorySession(session: {
   setCount: number;
 }): boolean {
   const sets = session.sets;
-  if (sets && sets.length > 0) {
-    return false;
+  if (sets) {
+    // An empty list with a zero count means every move was skipped.
+    return sets.length === 0 && session.setCount > 0;
   }
   return session.exerciseIds.length > 0 || session.setCount > 0;
 }

@@ -35,6 +35,8 @@ export interface ActiveWorkState {
 
 export interface WorkoutLog {
   entries: readonly SetLogEntry[];
+  /** Exercises the athlete skipped a set of; a skip adds no entry. */
+  skippedExerciseIds?: readonly string[];
 }
 
 export function createEmptyLog(): WorkoutLog {
@@ -52,7 +54,11 @@ export function appendSet(
     id: id ?? `set_${log.entries.length + 1}_${entry.slotId}`,
     loggedAt: loggedAt ?? new Date().toISOString(),
   });
-  return { entries: [...log.entries, next] };
+  return { ...log, entries: [...log.entries, next] };
+}
+
+export function markSkipped(log: WorkoutLog, exerciseId: string): WorkoutLog {
+  return { ...log, skippedExerciseIds: [...(log.skippedExerciseIds ?? []), exerciseId] };
 }
 
 export function editNextReps(state: ActiveWorkState, reps: number): ActiveWorkState {
