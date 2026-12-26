@@ -118,7 +118,10 @@ export function applySkillDose(
 /** Sessions at the standard before a move is ready for its harder step. */
 export const SESSIONS_AT_STANDARD_TO_ADVANCE = 2;
 
-/** Fast path onto the harder progression when performance already proves readiness. */
+/**
+ * Fast path onto the harder progression when performance already proves
+ * readiness. The plan level is only a dose default, so it never counts (#443).
+ */
 export function shouldAdvanceProgression(
   exercise: Exercise,
   memory: ExerciseMemory,
@@ -129,7 +132,7 @@ export function shouldAdvanceProgression(
   if (memory.sessionsAtStandard >= SESSIONS_AT_STANDARD_TO_ADVANCE) {
     return true;
   }
-  const tier = effectiveSkillTier(memory, exercise);
+  const tier = effectiveSkillTier({ ...memory, planTier: undefined }, exercise);
   if (tier === "advanced" || tier === "elite") {
     return true;
   }

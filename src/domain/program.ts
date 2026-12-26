@@ -49,6 +49,8 @@ export interface TemplateSlot {
    * runs back-to-back (e.g. Legs squat). All other slots rotate.
    */
   allowConsecutiveRepeat?: boolean;
+  /** The goal move this slot works toward; its label follows the move really given (#443). */
+  goalId?: string;
 }
 
 export interface SessionDurationTarget {

@@ -52,6 +52,7 @@ export interface SeedSlot {
   restSeconds: number;
   pinned: boolean;
   allowConsecutiveRepeat?: boolean;
+  goalId?: string;
 }
 
 export interface StarterProgram {
