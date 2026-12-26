@@ -718,7 +718,17 @@ export const GENERATED_DOODLES: Record<string, string> = {
   "ntc_high_v_sit": "/doodles/doodle-high-v-sit.svg",
   "ntc_tuck_dragon_flag": "/doodles/doodle-tuck-dragon-flag.svg",
   "ntc_one_leg_dragon_flag": "/doodles/doodle-one-leg-dragon-flag.svg",
-  "ntc_elevated_dragon_squat": "/doodles/doodle-elevated-dragon-squat.svg"
+  "ntc_elevated_dragon_squat": "/doodles/doodle-elevated-dragon-squat.svg",
+  "ntc_straight_arm_frog_stand": "/doodles/doodle-straight-arm-frog-stand.svg",
+  "ntc_advanced_tuck_planche": "/doodles/doodle-advanced-tuck-planche.svg",
+  "ntc_half_lay_planche": "/doodles/doodle-half-lay-planche.svg",
+  "ntc_tuck_planche_push_up": "/doodles/doodle-tuck-planche-push-up.svg",
+  "ntc_advanced_tuck_planche_push_up": "/doodles/doodle-advanced-tuck-planche-push-up.svg",
+  "ntc_straddle_planche_push_up": "/doodles/doodle-straddle-planche-push-up.svg",
+  "ntc_incline_one_arm_push_up": "/doodles/doodle-incline-one-arm-push-up.svg",
+  "ntc_wall_hspu_negative": "/doodles/doodle-wall-handstand-push-up-negative.svg",
+  "ntc_wall_press_handstand_negative": "/doodles/doodle-wall-press-to-handstand-negative.svg",
+  "ntc_elevated_straddle_press": "/doodles/doodle-elevated-straddle-press.svg"
 };
 
 /** Ids whose animation replaces a hand-drawn doodle (spec `replaces: true`). */
