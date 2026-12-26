@@ -1,5 +1,7 @@
 import { along, angle, lerp, round } from "./geom";
+import { BONES, HIP_SIDE } from "./rig";
 import type { DoodleSpec, Keyframe, Point, Pose, Prop } from "./rig";
+import { TOP_VIEWS } from "./sideways";
 import { elbowFor } from "./specsBatchAP";
 import { tuckedAround } from "./specsBatchJ";
 import { elbowBetween, leftmost, oneArm, oneArmHangShoulder, rightmost, SHOULDER_SIDE } from "./specsBatchV";
@@ -13,7 +15,8 @@ import { BAR_Y, END_BAR, lowElbow, straightAround } from "./specsBatchW";
  * Same geometry as the tuck and full levers (batches J and W): a front lever
  * lies face up with the head at -x, a back lever face down with the head at
  * +x. The bar is seen end-on, so the thighs can rise past it in the rows.
- * Straddled legs are edge-on in the side view and lie on the body line.
+ * The straddles are drawn from the side and from above: the V shows from above,
+ * and the side view sees the legs foreshortened on the body line.
  */
 
 const LEG = 173.6;
@@ -65,6 +68,32 @@ const tucked = (theta: number, shoulder: Point = PLUMB_SHOULDER, headInLine = fa
 /** Straight body turned `theta` around the shoulder. */
 const straight = (theta: number, shoulder: Point): Pose => ({ ...straightAround(theta, shoulder), hands: HANDS });
 
+/** The bar end-on, a hair thick, so the top panel draws it as a line across the hands. */
+const TOP_BAR: Prop = { kind: "bar", y: BAR_Y, x1: 1.5, x2: 2.5, grips: [2] };
+
+/** Straddle: each foot this far out to its side (about 38 degrees a leg). */
+const STRADDLE_Z = 115;
+const STRADDLE_SPLAY = (Math.asin((STRADDLE_Z - HIP_SIDE) / LEG) * 180) / Math.PI;
+const STRADDLE_KNEE_Z = round(HIP_SIDE + ((STRADDLE_Z - HIP_SIDE) * BONES.thigh) / LEG);
+
+/** A straight-body keyframe with the legs opened into a wide, level V (straight knees, toes pointed along the legs). */
+function straddled(body: Pose, theta: number, hold: number): Keyframe {
+  return {
+    hold,
+    pose: {
+      ...body,
+      knees: { near: { dir: theta }, far: { dir: theta } },
+      feet: { near: { dir: theta, length: LEG - BONES.thigh }, far: { dir: theta, length: LEG - BONES.thigh } },
+      toes: { near: theta, far: theta },
+    },
+    sideways: {
+      knees: { near: { at: -STRADDLE_KNEE_Z }, far: { at: STRADDLE_KNEE_Z } },
+      feet: { near: -STRADDLE_Z, far: STRADDLE_Z },
+      toes: { near: -STRADDLE_SPLAY, far: STRADDLE_SPLAY },
+    },
+  };
+}
+
 const hang = (): Pose => ({ ...tuckedAround(90, PLUMB_SHOULDER, 89), hands: HANDS });
 const tuckLever = (): Pose => tucked(0, FRONT_SHOULDER, true);
 
@@ -83,8 +112,44 @@ const tuckDown: Keyframe[] = [
   { hold: 0.05, pose: tucked(90) },
 ];
 
-/** Tucked, turning over backwards from the hang to upside down, and on to face down behind. */
-const skinTheCat = (thetas: number[]): Keyframe[] => thetas.map((theta) => ({ hold: 0, pose: tucked(theta) }));
+/** Shoulder to pelvis with the lower back rounded (98 when straight). */
+const ROUNDED = 94;
+
+/**
+ * Turning upside down with the feet passing under the bar between the arms:
+ * back rounded, thighs on the chest, shins folded onto the thighs and the feet
+ * drawn in, so ankles and toes stay well below the bar.
+ */
+function passUnder(theta: number): Pose {
+  const pelvis = along(PLUMB_SHOULDER, theta, ROUNDED);
+  // Pelvis to waist (40) and waist to shoulder (58) meet at the waist, bowed out to the back.
+  const lower = BONES.pelvisWaist;
+  const upper = 98 - lower;
+  const bow = (Math.acos((upper ** 2 + ROUNDED ** 2 - lower ** 2) / (2 * upper * ROUNDED)) * 180) / Math.PI;
+  const waist = along(PLUMB_SHOULDER, theta + bow, upper);
+  const spine = theta + bow + 180;
+  const chest = along(waist, spine, BONES.waistChest);
+  const thigh = theta - 162;
+  const near = along(pelvis, thigh, BONES.thigh);
+  const far = along(pelvis, thigh + 1, BONES.thigh);
+  return {
+    pelvis,
+    chest,
+    head: along(along(chest, spine, BONES.chestNeck), spine - 20, BONES.neckHead),
+    hands: HANDS,
+    knees: { near: { at: near }, far: { at: far } },
+    feet: { near: along(near, thigh + 157, BONES.shin), far: along(far, thigh + 158, BONES.shin) },
+    toes: { near: theta - 115, far: theta - 114 },
+  };
+}
+
+/** Tucked, turning over backwards from the hang to upside down and past it, feet passing under the bar. */
+const turnOver: Pose[] = [
+  ...[90, 60, 30, 0, -30].map((theta) => tucked(theta)),
+  ...[-55, -75, -95].map(passUnder),
+  tucked(-118),
+];
+const swing = (poses: Pose[]): Keyframe[] => poses.map((pose) => ({ hold: 0, pose }));
 const tuckBehind = (): Pose => tucked(-140, lockedShoulder(83), true);
 const tuckBackLever = (): Pose => tucked(180, BACK_SHOULDER, true);
 
@@ -251,12 +316,13 @@ export const BATCH_BS_SPECS: DoodleSpec[] = [
     id: "ntc_straddle_front_lever",
     slug: "straddle-front-lever",
     title: "Straddle front lever",
-    props: [END_BAR],
+    views: TOP_VIEWS,
+    props: [TOP_BAR],
     transition: 0.45,
     frames: [
       ...tuckUp.slice(0, -1),
       { hold: 0.3, pose: advancedTuck(0, FRONT_SHOULDER) },
-      { hold: 1.8, pose: straight(0, FRONT_SHOULDER) },
+      straddled(straight(0, FRONT_SHOULDER), 0, 1.8),
       ...tuckDown,
     ],
   },
@@ -299,11 +365,12 @@ export const BATCH_BS_SPECS: DoodleSpec[] = [
     id: "ntc_straddle_front_lever_row",
     slug: "straddle-front-lever-row",
     title: "Straddle front lever row",
-    props: [END_BAR],
+    views: TOP_VIEWS,
+    props: [TOP_BAR],
     transition: 0.9,
     frames: [
-      { hold: 0.6, pose: straight(0, FRONT_SHOULDER) },
-      { hold: 0.5, pose: rowed(straight(0, ROW_TOP), ROW_TOP) },
+      straddled(straight(0, FRONT_SHOULDER), 0, 0.6),
+      straddled(rowed(straight(0, ROW_TOP), ROW_TOP), 0, 0.5),
     ],
   },
   {
@@ -314,27 +381,31 @@ export const BATCH_BS_SPECS: DoodleSpec[] = [
     transition: 0.35,
     frames: [
       { hold: 0.4, pose: hang() },
-      ...skinTheCat([90, 60, 30, 0, -30, -60, -90, -115]),
+      ...swing(turnOver),
       { hold: 0, pose: tuckBehind() },
       { hold: 0.3, pose: tuckBackLever() },
       { hold: 1.8, pose: advancedTuck(180, BACK_SHOULDER) },
       { hold: 0.1, pose: tuckBackLever() },
       { hold: 0, pose: tuckBehind() },
-      ...skinTheCat([-115, -90, -60, -30, 0, 30, 60, 90]),
+      ...swing([...turnOver].reverse()),
     ],
   },
   {
     id: "ntc_straddle_back_lever",
     slug: "straddle-back-lever",
     title: "Straddle back lever",
-    props: [END_BAR],
+    views: TOP_VIEWS,
+    props: [TOP_BAR],
     transition: 0.7,
     frames: [
-      { hold: 0.6, pose: straight(-95, PLUMB_SHOULDER) },
-      { hold: 0, pose: straight(-125, lockedShoulder(86)) },
-      { hold: 0, pose: straight(-155, lockedShoulder(81)) },
-      { hold: 1.8, pose: straight(180, BACK_SHOULDER) },
-      { hold: 0, pose: straight(-138, lockedShoulder(84)) },
+      // Inverted hang, legs together, then opened wide before lowering.
+      { hold: 0.3, pose: straight(-95, PLUMB_SHOULDER) },
+      straddled(straight(-95, PLUMB_SHOULDER), -95, 0.3),
+      straddled(straight(-125, lockedShoulder(86)), -125, 0),
+      straddled(straight(-155, lockedShoulder(81)), -155, 0),
+      straddled(straight(180, BACK_SHOULDER), 180, 1.8),
+      straddled(straight(-138, lockedShoulder(84)), -138, 0),
+      straddled(straight(-95, PLUMB_SHOULDER), -95, 0),
     ],
   },
   {
