@@ -1,23 +1,23 @@
-import { blendPose, dist, solvePose } from "./rig";
-import type { DoodleSpec, Keyframe, Point, Pose, Prop } from "./rig";
+import { HIP_SIDE, blendPose, dist, solvePose } from "./rig";
+import type { DoodleSpec, Keyframe, Point, Pose, Prop, Sideways } from "./rig";
 import { FLOOR_PROP, along, angle, lerp, round } from "./geom";
 import { LOCKED, lockedShoulderY, rep, straightBody } from "./specsBatchC";
 
 /**
  * Batch BR (#443): the planche and press steps of the elite goal paths. Floor at
- * y = 0, up is negative, the figure faces +x. All one view (side); the family
- * shares the geometry of the tuck, straddle and full planche (hands at x 0,
+ * y = 0, up is negative, the figure faces +x. One view (side) except the
+ * three straddles, whose legs open sideways (side + front). The family shares the geometry of the tuck, straddle and full planche (hands at x 0,
  * locked arms leaning forward) and of the press to handstand (hands at x 52).
  *
  *   straight-arm frog stand       elbows locked, knees resting on the upper arms (Crow Pose bends the arms)
  *   advanced tuck planche         back flat, thighs straight down (tuck: back round, knees at the chest)
  *   half-lay planche              hips straight, knees bent, shins up
  *   tuck / advanced tuck /        the same shapes on parallettes, so the knees have room at the bottom
- *   straddle planche push-up
+ *   straddle planche push-up      (straddle: two views)
  *   incline one-arm push-up       near hand on a bench, free hand behind the back
  *   wall HSPU negative            slow lower to the mat, feet down, kick up again
- *   wall press negative           slow pike lower with locked arms, stand, kick up again
- *   elevated straddle press       press to handstand from a low box
+ *   wall press negative           slow straddle lower with locked arms, stand, kick up again (two views)
+ *   elevated straddle press       press to handstand from a low box, legs wide (two views)
  */
 
 const LEG = 173.6;
@@ -25,6 +25,11 @@ const SPINE = 98;
 const BENT = { near: { bend: 1 }, far: { bend: 1 } } as const;
 const both = <T>(value: T): { near: T; far: T } => ({ near: value, far: value });
 const still = (pose: Pose, hold = 0): Keyframe => ({ pose, hold });
+const TWO_VIEWS = ["side", "front"] as const;
+/** Feet `z` out to each side (two views). */
+const feetOut = (z: number): Sideways => ({ feet: { near: -z, far: z } });
+/** Side-view length of a straight leg whose foot is `z` out to the side. */
+const legFlat = (z: number): number => Math.sqrt(LEG ** 2 - (z - HIP_SIDE) ** 2);
 /** Shares strictly between 0 and 1, so `n` transitions join two poses. */
 const between = (n: number): number[] => Array.from({ length: n - 1 }, (_, i) => (i + 1) / n);
 
@@ -155,7 +160,7 @@ function lowPlanche(shoulder: Point, pelvis: Point, chord: number, legs: Pick<Po
 const TUCK_LOW: Point = [-34, PB_Y - 52];
 const ADVANCED_LOW: Point = [PB_BOTTOM[0] - SPINE, PB_BOTTOM[1]];
 
-/** Straddle planche, straight from shoulders to feet, `tilt` degrees feet-up. */
+/** Straddle planche, straight from shoulders to feet, legs wide (shorter in the side view), `tilt` degrees feet-up. */
 function straddle(shoulder: Point, tilt: number): Pose {
   const pelvis = along(shoulder, 180 + tilt, SPINE);
   const chest = along(pelvis, tilt, 80);
@@ -165,11 +170,13 @@ function straddle(shoulder: Point, tilt: number): Pose {
     head: along(along(chest, tilt, 20), 30, 36),
     hands: both(PB_HAND),
     elbows: BENT,
-    feet: both(along(pelvis, 180 + tilt, LEG)),
+    feet: both(along(pelvis, 180 + tilt, legFlat(STRADDLE_Z))),
     toes: both(180 + tilt),
   };
 }
 
+/** Feet well past the shoulders, as the straddle planche (hf_33). */
+const STRADDLE_Z = 78;
 const STRADDLE_TOP = along(PB_HAND, -62, LOCKED);
 
 const pushUp = (top: Pose, bottom: Pose): Keyframe[] => [still(top, 0.5), still(bottom, 0.3)];
@@ -257,9 +264,11 @@ interface Press {
   torso: number;
   near: number;
   far: number;
+  /** How far out to each side the feet are (two views); together at `HIP_SIDE`. */
+  spread: number;
 }
 
-const press = (lean: number, torso: number, legs: number): Press => ({ lean, torso, near: legs, far: legs });
+const press = (lean: number, torso: number, legs: number, spread: number = HIP_SIDE): Press => ({ lean, torso, near: legs, far: legs, spread });
 
 /** Unrounded: a 0.1 step at the shoulder kinks a locked elbow. */
 function exact(from: Point, degrees: number, length: number): Point {
@@ -271,6 +280,7 @@ function exact(from: Point, degrees: number, length: number): Point {
 function pressPose(p: Press, toe?: number): Pose {
   const shoulder = exact(HS_HAND, -90 + p.lean, LOCKED);
   const pelvis = exact(shoulder, p.torso, SPINE);
+  const leg = legFlat(p.spread);
   return {
     pelvis,
     chest: exact(shoulder, p.torso, 18),
@@ -278,16 +288,19 @@ function pressPose(p: Press, toe?: number): Pose {
     head: exact(shoulder, p.torso + 138, 37),
     hands: both(HS_HAND),
     elbows: BENT,
-    feet: { near: exact(pelvis, p.near, LEG), far: exact(pelvis, p.far, LEG) },
+    feet: { near: exact(pelvis, p.near, leg), far: exact(pelvis, p.far, leg) },
     toes: { near: toe ?? p.near, far: toe ?? p.far },
   };
 }
 
+/** A press shape as a two-view keyframe. */
+const pressFrame = (p: Press, hold = 0, toe?: number): Keyframe => ({ ...still(pressPose(p, toe), hold), sideways: feetOut(p.spread) });
+
 /** The press shape with the feet standing at `ankle`: the hips sit where the straight legs and the torso meet. */
-function standAt(lean: number, ankle: Point): Press {
+function standAt(lean: number, ankle: Point, spread: number = HIP_SIDE): Press {
   const shoulder = exact(HS_HAND, -90 + lean, LOCKED);
-  const pelvis = apex(ankle, LEG, shoulder, SPINE);
-  return press(lean, angle(shoulder, pelvis), angle(pelvis, ankle) - 360);
+  const pelvis = apex(ankle, legFlat(spread), shoulder, SPINE);
+  return press(lean, angle(shoulder, pelvis), angle(pelvis, ankle) - 360, spread);
 }
 
 /** Shapes joined through halfway ones, so the shoulders travel round the hands and the elbows stay locked. */
@@ -295,7 +308,8 @@ function halved(path: Press[]): Press[] {
   const half = (a: number, b: number): number => (a + b) / 2;
   return path.flatMap((p, i) => {
     const q = path[i + 1];
-    return q ? [p, { lean: half(p.lean, q.lean), torso: half(p.torso, q.torso), near: half(p.near, q.near), far: half(p.far, q.far) }] : [p];
+    if (!q) return [p];
+    return [p, { lean: half(p.lean, q.lean), torso: half(p.torso, q.torso), near: half(p.near, q.near), far: half(p.far, q.far), spread: half(p.spread, q.spread) }];
   });
 }
 
@@ -313,7 +327,7 @@ function wallLine(face: number): Press {
 /** Kick up as in the freestanding handstand: the far leg swings up first, the near leg pushes off and follows to the wall at `face`. */
 function kickUp(face: number): Keyframe[] {
   const swing: Press = { ...FEET_DOWN, far: -164 };
-  const split: Press = { lean: 10, torso: -92, near: -165, far: -95 };
+  const split: Press = { lean: 10, torso: -92, near: -165, far: -95, spread: HIP_SIDE };
   const planted: Pose = { ...pressPose(swing), toes: { near: 55, far: -164 } };
   const quarter = [...halved(halved([swing, split])).slice(1), ...halved([split, wallLine(face)]).slice(1, -1)];
   return [...slow(feetDown(), planted, 2), still(planted), ...quarter.map((p) => still(pressPose(p)))];
@@ -331,30 +345,39 @@ function standing(): Pose {
   };
 }
 
-/** Handstand to feet: the shoulders lean past the hands as the straight legs come down, slowest near the floor. */
+/** Straddle of the presses: each straight leg about 32 degrees out, the feet landing wide of the hands. */
+const WIDE = 100;
+/** From the front the wall runs well outside the wide feet. */
+const PRESS_WALL: Prop = { kind: "box", x: PRESS_WALL_FACE, y: -430, w: 14, h: 430, frontHalf: 150 };
+
+/** Wall handstand to feet: the legs open wide overhead, then fold down past the hips as the shoulders lean past the hands. */
 const PRESS_DOWN: Press[] = [
-  press(10, -90, -112),
-  press(12, -92, -142),
-  press(13, -94, -170),
-  press(14, -97, -196),
-  press(14, -104, -216),
-  press(14, -116, -234),
-  standAt(14, ANKLE),
+  press(12, -82, -84, 56),
+  press(10, -89, -94, WIDE),
+  press(10, -90, -114, WIDE),
+  press(12, -92, -142, WIDE),
+  press(13, -94, -170, WIDE),
+  press(14, -97, -196, WIDE),
+  press(14, -104, -216, WIDE),
+  press(14, -116, -234, WIDE),
+  standAt(14, ANKLE, WIDE),
 ];
 
 function pressNegative(): Keyframe[] {
   const down = halved([wallLine(PRESS_WALL_FACE), ...PRESS_DOWN]);
-  const landed = pressPose(down[down.length - 1], 60);
+  const last = down[down.length - 1];
+  const landed = pressPose(last, 60);
+  const together = feetOut(HIP_SIDE);
+  const rise = 4;
   return [
     // Heels on the wall, toes up and away from it.
-    still(pressPose(down[0], -115), 0.7),
-    ...down.slice(1, -1).map((p) => still(pressPose(p))),
-    still(landed, 0.3),
-    ...slow(landed, standing(), 3),
-    still(standing(), 0.4),
-    ...slow(standing(), feetDown(), 3),
-    still(feetDown()),
-    ...kickUp(PRESS_WALL_FACE),
+    pressFrame(down[0], 0.7, -115),
+    ...down.slice(1, -1).map((p) => pressFrame(p)),
+    pressFrame(last, 0.3, 60),
+    // The feet come in under the hips as the body stands up.
+    ...slow(landed, standing(), rise).map((f, i) => ({ ...f, sideways: feetOut(lerp(WIDE, HIP_SIDE, (i + 1) / rise)) })),
+    { ...still(standing(), 0.4), sideways: together },
+    ...[...slow(standing(), feetDown(), 3), still(feetDown()), ...kickUp(PRESS_WALL_FACE)].map((f) => ({ ...f, sideways: together })),
   ];
 }
 
@@ -375,19 +398,19 @@ function hspuNegative(): Keyframe[] {
 
 // ---------------------------------------------------------------- elevated straddle press
 
-const PRESS_BOX: Prop = { kind: "box", x: -92, y: -44, w: 84, h: 44 };
+const PRESS_BOX: Prop = { kind: "box", x: -92, y: -44, w: 84, h: 44, frontHalf: 130 };
 
-/** Feet on the box, lean, hips over the hands, feet float, legs up; then back down the same way. */
+/** Feet wide on the box, lean, hips over the hands, feet float, wide legs up and together only overhead; then back down the same way. */
 function elevatedPress(): Keyframe[] {
-  const lean = halved([standAt(2, [-38, -46]), standAt(9, [-38, -51]), standAt(16, [-38, -60])]);
+  const lean = halved([standAt(2, [-38, -46], WIDE), standAt(9, [-38, -51], WIDE), standAt(16, [-38, -60], WIDE)]);
   // Heels lift as the weight goes forward, the toes staying on the box.
   const onBox = lean.map((p, i) => {
     const lift = -44 - (pressPose(p).feet?.near?.[1] ?? -44);
-    return still(pressPose(p, (Math.asin(Math.max(0, lift - 1.5) / 20) * 180) / Math.PI), i === 0 ? 0.5 : 0);
+    return pressFrame(p, i === 0 ? 0.5 : 0, (Math.asin(Math.max(0, lift - 1.5) / 20) * 180) / Math.PI);
   });
-  const lift = halved([lean[lean.length - 1], press(15, -100, -224), press(12, -93, -195), press(8, -90, -155), press(4, -92, -120), press(1, -94, -91)]);
-  const up = lift.slice(1, -1).map((p) => still(pressPose(p)));
-  const top = still(pressPose(lift[lift.length - 1]), 1);
+  const lift = halved([lean[lean.length - 1], press(15, -100, -224, WIDE), press(12, -93, -195, WIDE), press(8, -90, -155, WIDE), press(4, -92, -115, WIDE), press(1, -94, -91)]);
+  const up = lift.slice(1, -1).map((p) => pressFrame(p));
+  const top = pressFrame(lift[lift.length - 1], 1);
   return [...onBox, ...up, top, ...[...up].reverse(), ...onBox.slice(1).reverse()];
 }
 
@@ -443,9 +466,10 @@ export const BATCH_BR_SPECS: DoodleSpec[] = [
     id: "ntc_straddle_planche_push_up",
     slug: "straddle-planche-push-up",
     title: "Straddle Planche Push-Up",
+    views: TWO_VIEWS,
     props: [FLOOR_PROP, PARALLETTES],
     transition: 0.8,
-    frames: pushUp(straddle(STRADDLE_TOP, 1), straddle(PB_BOTTOM, 1)),
+    frames: pushUp(straddle(STRADDLE_TOP, 1), straddle(PB_BOTTOM, 1)).map((f) => ({ ...f, sideways: feetOut(STRADDLE_Z) })),
   },
   {
     id: "ntc_incline_one_arm_push_up",
@@ -467,7 +491,8 @@ export const BATCH_BR_SPECS: DoodleSpec[] = [
     id: "ntc_wall_press_handstand_negative",
     slug: "wall-press-to-handstand-negative",
     title: "Wall Press-to-Handstand Negative",
-    props: [FLOOR_PROP, wallAt(PRESS_WALL_FACE)],
+    views: TWO_VIEWS,
+    props: [FLOOR_PROP, PRESS_WALL],
     transition: 0.27,
     frames: pressNegative(),
   },
@@ -475,6 +500,7 @@ export const BATCH_BR_SPECS: DoodleSpec[] = [
     id: "ntc_elevated_straddle_press",
     slug: "elevated-straddle-press",
     title: "Elevated Straddle Press to Handstand",
+    views: TWO_VIEWS,
     props: [FLOOR_PROP, PRESS_BOX],
     transition: 0.2,
     frames: elevatedPress(),
