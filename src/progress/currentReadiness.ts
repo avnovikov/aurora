@@ -3,9 +3,9 @@ import type { SessionTemplate } from "../domain/program";
 import { nextSkillTier, SKILL_TIER_LABELS } from "../domain/skillTier";
 import type { Exercise, ExerciseMemory } from "../domain/types";
 import { displayExerciseName, displayNameOf } from "../library/displayName";
+import { chainToward, goalStartId } from "../plan/goalChain";
 import { pickLevelAppropriateStep } from "../plan/pathPlacement";
 import {
-  buildChainIds,
   hasLoggedTrainingSignal,
   hasTrainingSignal,
   pickCurrentId,
@@ -151,7 +151,7 @@ function resolveTargetRung(
   memories: Record<string, ExerciseMemory>,
   planExerciseIds: readonly string[],
 ): ResolvedRung {
-  const chainIds = buildChainIds(targetId, graph as ChainGraph);
+  const chainIds = chainToward(targetId, graph as ChainGraph);
   if (chainIds.length === 0) {
     return {
       exerciseId: targetId,
@@ -187,12 +187,9 @@ function placeByDeclaredLevel(
 ): ResolvedRung {
   const athleteTier =
     memories[targetId]?.skillTier ?? memories[targetId]?.declaredTier;
-  const startId = pickLevelAppropriateStep(
-    targetId,
-    graph as Record<string, SeedExercise>,
-    athleteTier,
-    chainIds[0]!,
-  );
+  const startId =
+    goalStartId(targetId, memories) ??
+    pickLevelAppropriateStep(targetId, graph as Record<string, SeedExercise>, athleteTier, chainIds[0]!);
   return {
     exerciseId: startId,
     exercise: graph[startId] ?? graph[targetId]!,

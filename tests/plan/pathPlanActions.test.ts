@@ -95,9 +95,8 @@ describe("path plan actions", () => {
     expect(dayA?.block?.targetExerciseId).toBe("hf_34");
 
     const lead = dayA?.slots[0]?.exerciseId;
-    expect(lead).toBe("hf_31"); // Planche Lean at intermediate
-    expect(result.workingExerciseId).toBe("hf_31");
-    expect(EXERCISE_GRAPH[lead!]?.name).toMatch(/Planche Lean/i);
+    expect(lead).toBe("hf_129"); // Crow Pose: nothing logged, so the path's first step (#443)
+    expect(result.workingExerciseId).toBe("hf_129");
 
     const dayNames = daySlotNames(result.dayIds[0]!);
     expect(dayNames.join(" | ")).not.toMatch(/Wall Push-Up/i);
@@ -105,12 +104,12 @@ describe("path plan actions", () => {
 });
 
 describe("planche ladder chain (#379)", () => {
-  it("does not walk Planche Lean into the push-up chain", () => {
+  it("does not walk the planche steps into the push-up chain", () => {
     expect(EXERCISE_GRAPH.hf_31?.easierId).toBeUndefined();
     const chain = buildChainIds("hf_34", EXERCISE_GRAPH);
     expect(chain).not.toContain("hf_1");
     expect(chain).not.toContain("hf_2");
-    expect(chain).toContain("hf_31");
+    expect(chain).toContain("hf_32");
     expect(chain).toContain("hf_34");
   });
 });

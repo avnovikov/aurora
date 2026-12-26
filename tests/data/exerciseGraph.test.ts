@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXERCISE_GRAPH, PLANNABLE_EXERCISES, isPlannable } from "../../src/data/exerciseGraph";
+import { AUTO_PICK_EXERCISES, EXERCISE_GRAPH, PLANNABLE_EXERCISES, isPlannable } from "../../src/data/exerciseGraph";
 import { LIBRARY_CATALOGUE, LIBRARY_REDIRECTS } from "../../src/data/libraryCatalogue";
 import { SEED_EXERCISES, SESSION_TEMPLATES } from "../../src/data/seed";
 import { pickSlotExerciseForVariety } from "../../src/rules/consecutiveVariety";
@@ -24,7 +24,9 @@ describe("EXERCISE_GRAPH (planner graph)", () => {
 
   it("only offers dosable work moves to the planner", () => {
     expect(PLANNABLE_EXERCISES.every(isPlannable)).toBe(true);
-    expect(PLANNABLE_EXERCISES.some((item) => item.pattern === "mobility")).toBe(false);
+    // German Hang is a step toward the back lever: planned for that goal, never picked by itself (#443).
+    expect(PLANNABLE_EXERCISES.filter((item) => item.pattern === "mobility").map(({ id }) => id)).toEqual(["hf_153"]);
+    expect(AUTO_PICK_EXERCISES.some((item) => item.pattern === "mobility")).toBe(false);
   });
 
   it("swaps to a genuinely different move at the same or an easier level", () => {

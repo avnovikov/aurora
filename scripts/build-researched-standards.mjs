@@ -163,6 +163,10 @@ const PARENT_OVERRIDES = {
   fedb_flutter_kicks: "Strength Level flutter kicks table",
   fedb_hyperextensions_with_no_hyperextension_bench: "back-extension endurance study",
   hf_135: "coaching targets",
+  // The page gives one target for every feet-off planche push-up (#443):
+  ntc_tuck_planche_push_up: "coaching stage criterion",
+  ntc_advanced_tuck_planche_push_up: "coaching stage criterion",
+  ntc_straddle_planche_push_up: "coaching stage criterion",
 };
 
 /**
@@ -171,6 +175,8 @@ const PARENT_OVERRIDES = {
  * the method.
  */
 const STEP_OVERRIDES = {
+  // Between the pistol and the dragon squat, which are one step apart (#443):
+  ntc_elevated_dragon_squat: "same",
   // The band is the parent's unchanged ("kept the … anchor", "same movement", "agrees with this parent"):
   wger_500: "same",
   wger_1099: "same",
@@ -397,6 +403,13 @@ const PUBLISHERS = [
   [/Community training spreadsheet/i, "community spreadsheet"],
   [/Gymnastic Rings Support Hold/i, "rings support-hold guide"],
   [/Skill Track/i, "Skill Track"],
+  [/fitloop/i, "Fitloop"],
+  [/simple calisthenics/i, "Simple Calisthenics"],
+  [/calisthenics tracker/i, "Calisthenics Tracker"],
+  [/calisthenics hub/i, "Calisthenics Hub"],
+  [/how to calisthenics/i, "How to Calisthenics"],
+  [/gymless/i, "Gymless"],
+  [/12 minute athlete/i, "12 Minute Athlete"],
 ];
 
 /** Short publisher name for a source title; throws for an unknown one. */

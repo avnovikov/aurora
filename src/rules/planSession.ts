@@ -1,6 +1,7 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import {
   STARTER_PROGRAM,
+  type SeedExercise,
   type SeedSlot,
   type StarterProgram,
 } from "../data/seed";
@@ -22,7 +23,8 @@ import type {
 } from "../domain/types";
 import { chooseSuitableExercise, type SuitableChoice } from "../safety/suitableExercise";
 import { tierIndex } from "../domain/skillTier";
-import { goalSlotLabel } from "../plan/goalLabel";
+import { goalSlotLabel, goalStepNote } from "../plan/goalLabel";
+import { easierOnPath, goalLinks } from "../plan/goalRung";
 import { familyOf, usableMembers } from "../plan/ladderSteps";
 import { emptyMemory } from "../session/history";
 import {
@@ -133,6 +135,31 @@ function pickWarmupLevel(
 }
 
 
+/** On a goal slot the path's neighbours replace the Library's, so it advances and regresses along the path (#443). */
+function withGoalLinks(slot: SeedSlot, exercise: SeedExercise, context: SlotContext): SeedExercise {
+  const links = slot.goalId ? goalLinks(slot.goalId, exercise.id, context) : undefined;
+  if (!links) {
+    return exercise;
+  }
+  return {
+    ...exercise,
+    easierId: links.belowId,
+    harderId: slot.goalStep === "below" ? undefined : links.nextId,
+  };
+}
+
+/** Label and next-step note of a goal slot, for the move really given. */
+function goalText(slot: SeedSlot, chosenId: string, context: SlotContext): { label: string; note?: string } {
+  if (!slot.goalId) {
+    return { label: slot.label };
+  }
+  const nextId = goalLinks(slot.goalId, chosenId, context)?.nextId;
+  return {
+    label: goalSlotLabel(slot.goalId, chosenId),
+    note: slot.goalStep === "below" ? undefined : goalStepNote(nextId, context.memories[chosenId]),
+  };
+}
+
 /**
  * Pick a usable starting move, then resolve (advance only into usable harder
  * moves). Suitability is filtered before selection — never resolve into an
@@ -153,10 +180,11 @@ function planWorkItem(
     context.jointHistory,
     context.equipment,
     context.excluded,
+    slot.goalId ? easierOnPath(exercise.id, context) : undefined,
   );
   const start = EXERCISE_GRAPH[baseCare.id] ?? exercise;
   const resolved = resolveSlot({
-    exercise: start,
+    exercise: withGoalLinks(slot, start, context),
     memory: context.memories[start.id] ?? emptyMemory(start.id),
     readiness: context.readiness,
     dose: { ...slot.dose },
@@ -178,12 +206,11 @@ function planWorkItem(
     parts.push(baseCare.reason);
   }
   parts.push(resolved.reason);
-  if (varietyReason) {
-    parts.push(varietyReason);
-  }
+  const goal = goalText(slot, chosen.id, context);
+  parts.push(...[varietyReason, goal.note].filter((part) => part !== undefined));
   return {
     slotId: slot.id,
-    label: slot.goalId ? goalSlotLabel(slot.goalId, chosen.id) : slot.label,
+    label: goal.label,
     exerciseId: chosen.id,
     exerciseName: chosen.name,
     dose: resolved.dose,

@@ -3,6 +3,7 @@ import { tierIndex } from "../../domain/skillTier";
 import type { Difficulty, Pattern } from "../../domain/types";
 import type { SeedExercise } from "../seed";
 import { isSeedId } from "../sourceRank";
+import { GOAL_PATH_ONLY } from "../goalPaths";
 import { DESCRIPTION_SOURCES } from "../generated/descriptionSources";
 import { DESCRIPTIONS } from "../generated/descriptions";
 import { curatedEquipmentFor } from "../curatedEquipment";
@@ -10,7 +11,7 @@ import { doodleFor } from "../doodles";
 import { weightedIdByUnweightedId } from "../weightedCousins";
 import { bandFamilyFor } from "./bandFamilies";
 import { cautionsFor } from "./cautions";
-import { linksFromChains, SKILL_CHAINS } from "./curatedLinks";
+import { linksFromPaths } from "./curatedLinks";
 import { placeOnLadder, type LadderPlacement } from "./ladder";
 import { pathPreviousBand, SKILL_LADDERS } from "./pathPrevious";
 import { wireLadderProgressions, type Placed } from "./progressions";
@@ -40,8 +41,11 @@ function difficultyOf(exercise: SeedExercise, placement: LadderPlacement | undef
 }
 
 function wantsStandards(exercise: SeedExercise, placement: LadderPlacement | undefined): boolean {
-  if (exercise.standards || exercise.role === "warmup" || exercise.pattern === "mobility") {
+  if (exercise.standards || exercise.role === "warmup") {
     return false;
+  }
+  if (exercise.pattern === "mobility") {
+    return GOAL_PATH_ONLY.has(exercise.id);
   }
   if (exercise.pattern === "conditioning") {
     return placement !== undefined && CONDITIONING_WITH_STANDARDS.has(placement.family.id);
@@ -80,11 +84,14 @@ export function enrichCatalogue(catalogue: SeedExercise[]): SeedExercise[] {
       : placeOnLadder(exercise.name);
     if (placement) {
       placements.set(exercise.id, placement);
-      placed.push({ exercise, placement });
+      // Goal-path steps get their links from the path, and never become an ordinary move's next step.
+      if (!GOAL_PATH_ONLY.has(exercise.id)) {
+        placed.push({ exercise, placement });
+      }
     }
   }
   const links = wireLadderProgressions(placed);
-  const curated = linksFromChains(SKILL_CHAINS);
+  const curated = linksFromPaths();
   const difficulties = new Map(
     catalogue.map((exercise) => [exercise.id, difficultyOf(exercise, placements.get(exercise.id))]),
   );
@@ -95,12 +102,12 @@ export function enrichCatalogue(catalogue: SeedExercise[]): SeedExercise[] {
     direction: "easier" | "harder",
   ): string | undefined => {
     const key = direction === "easier" ? "easierId" : "harderId";
-    // Curated skill order first (#443), then the source's own link, then the ladder.
-    const candidates = [curated.get(exercise.id), exercise, links.get(exercise.id)].map((step) => step?.[key]);
     // Hand-curated seed chains are trusted; every other link must respect difficulty.
     if (isSeedId(exercise.id)) {
-      return candidates.find(Boolean);
+      return exercise[key] ?? links.get(exercise.id)?.[key];
     }
+    // The goal path's order first (#443), then the source's own link, then the ladder.
+    const candidates = [curated.get(exercise.id), exercise, links.get(exercise.id)].map((step) => step?.[key]);
     return candidates.find(
       (id) => id !== undefined && respectsDifficulty(difficulty, difficulties.get(id), direction),
     );

@@ -2,9 +2,9 @@ import type { SeedExercise } from "../data/seed";
 import type { SessionTemplate } from "../domain/program";
 import type { ExerciseMemory } from "../domain/types";
 import { displayNameOf } from "../library/displayName";
+import { chainToward, goalStartId, stepsLeft } from "../plan/goalChain";
 import { pickLevelAppropriateStep } from "../plan/pathPlacement";
 import {
-  buildChainIds,
   hasTrainingSignal,
   inferChainStatus,
   pickCurrentId,
@@ -12,7 +12,6 @@ import {
   type ChainStatus,
   type LastResolveSignal,
 } from "./chainMap";
-import { distanceToTarget } from "./targetDistance";
 
 export type PlanProgressPhase = "not_started" | "active";
 
@@ -123,7 +122,7 @@ function buildCard(
   memories: Record<string, ExerciseMemory>,
   lastResolveFor?: (exerciseId: string) => LastResolveSignal | undefined,
 ): PlanProgressCard {
-  const chainIds = buildChainIds(target.id, graph);
+  const chainIds = chainToward(target.id, graph);
   if (chainIds.length === 0) {
     return orphanTargetCard(target);
   }
@@ -143,14 +142,10 @@ function notStartedCard(
     memories[target.id]?.skillTier ??
     memories[target.id]?.declaredTier ??
     findDeclaredOnChain(chainIds, memories);
-  const startId = pickLevelAppropriateStep(
-    target.id,
-    graph as Record<string, SeedExercise>,
-    athleteTier,
-    chainIds[0]!,
-  );
-  const start = graph[startId] ?? graph[chainIds[0]!];
-  const nextId = nextOnChain(start?.harderId, chainIds);
+  const startId =
+    goalStartId(target.id, memories) ??
+    pickLevelAppropriateStep(target.id, graph as Record<string, SeedExercise>, athleteTier, chainIds[0]!);
+  const nextId = chainIds[chainIds.indexOf(startId) + 1] ?? null;
   return {
     targetId: target.id,
     targetName: target.name,
@@ -161,7 +156,7 @@ function notStartedCard(
     ...personalBestFields(startId, graph, memories),
     nextId,
     nextName: nameOrNull(graph, nextId),
-    stepsToTarget: distanceToTarget(startId, target.id).stepsToTarget,
+    stepsToTarget: stepsLeft(startId, target.id),
     pathPreview: buildPathPreview(chainIds, graph, startId, null, target.id),
     status: {
       kind: "no_history",
@@ -192,20 +187,10 @@ function activeCard(
     ...personalBestFields(currentId, graph, memories),
     nextId,
     nextName: nameOrNull(graph, nextId),
-    stepsToTarget: distanceToTarget(currentId, target.id).stepsToTarget,
+    stepsToTarget: stepsLeft(currentId, target.id),
     pathPreview: buildPathPreview(chainIds, graph, null, currentId, target.id),
     status: inferChainStatus(current, memories[currentId], graph, lastResolveFor?.(currentId)),
   };
-}
-
-function nextOnChain(
-  harderId: string | undefined,
-  chainIds: readonly string[],
-): string | null {
-  if (!harderId || !chainIds.includes(harderId)) {
-    return null;
-  }
-  return harderId;
 }
 
 function nameOrNull(graph: ChainGraph, id: string | null): string | null {

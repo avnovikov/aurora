@@ -49,9 +49,13 @@ const KNOWN_ANCHOR_CONFLICTS = [
   // Skills: not changed (user decision, 2026-11-21).
   "hf_33 > hf_34",
   "wger_1704 > hf_105",
-  "pullup > fedb_kipping_muscle_up",
   "pullup > muscle_up",
   "scapular_pull > pullup",
+  // Goal path steps (#443): each side has its own source, so neither is bent to fit.
+  "hf_59 > pullup",
+  "ntc_straddle_back_lever > hf_58",
+  "ntc_straddle_planche_push_up > hf_35",
+  "pullup > ntc_muscle_up_negative",
   // Follow-up: hip hinge against the single-leg bridge test.
   "hip_hinge > wger_1294",
   // A family band against a move outside the family.

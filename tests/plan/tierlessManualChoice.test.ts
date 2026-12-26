@@ -134,11 +134,10 @@ describe("a tierless skill-path move takes the previous level's band (#262, user
     expect(muscleUp.standardsSource?.kind).not.toBe("path_previous");
   });
 
-  it("in the catalogue: Skin the Cat, the only tierless skill-path move, starts its path and stays tierless", () => {
+  it("in the catalogue: Skin the Cat has a researched standard, so no skill-path move borrows a band (#443)", () => {
     const skinTheCat = requireExercise("hf_60");
-    expect(skinTheCat.standardsSource?.kind).toBe("none");
-    expect(skinTheCat.easierId).toBeUndefined();
-    expect(isPlannable(skinTheCat)).toBe(false);
+    expect(skinTheCat.standardsSource?.kind).toBe("sourced");
+    expect(isPlannable(skinTheCat)).toBe(true);
     expect(LIBRARY_CATALOGUE.filter((exercise) => exercise.standardsSource?.kind === "path_previous")).toEqual([]);
   });
 });

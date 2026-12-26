@@ -3816,6 +3816,615 @@ export const DESCRIPTIONS: Record<string, CuratedDescription> = {
       "Rounding forward over the load"
     ]
   },
+  "ntc_straight_arm_frog_stand": {
+    "id": "ntc_straight_arm_frog_stand",
+    "summary": "A crow-style balance with the elbows locked and the knees resting lightly on the upper arms, the first straight-arm step toward the planche.",
+    "steps": [
+      "Squat with your hands shoulder-width on the floor or parallettes, fingers spread.",
+      "Rest your knees lightly on the outside of your upper arms and lock your elbows.",
+      "Push the floor away so your upper back rounds.",
+      "Lean your shoulders past your fingertips until your toes leave the floor.",
+      "Hold with straight arms, then lean back to put your feet down."
+    ],
+    "cues": [
+      "Elbows locked",
+      "Push the floor away",
+      "Lean first, feet follow"
+    ],
+    "mistakes": [
+      "Bending the elbows to balance",
+      "Jumping the feet up instead of leaning into the hold",
+      "Sinking between the shoulder blades"
+    ]
+  },
+  "ntc_advanced_tuck_planche": {
+    "id": "ntc_advanced_tuck_planche",
+    "summary": "A tuck planche with the back flat and the hips opened to a right angle, so the legs weigh more on straight arms.",
+    "steps": [
+      "Set up a tuck planche on the floor or parallettes with your elbows locked.",
+      "Lean your shoulders further forward.",
+      "Move your knees away from your chest until your thighs are at a right angle to your body.",
+      "Flatten your back and keep your hips level with your shoulders.",
+      "Hold, then tuck again and lower your feet."
+    ],
+    "cues": [
+      "Back flat, hips level",
+      "Elbows locked",
+      "Push the shoulders forward and round"
+    ],
+    "mistakes": [
+      "Keeping a round lower back, which is still a tuck planche",
+      "Bending the elbows",
+      "Moving on from a shaky hold of a few seconds"
+    ]
+  },
+  "ntc_half_lay_planche": {
+    "id": "ntc_half_lay_planche",
+    "summary": "A planche with the hips straight and legs together but the knees bent, the last step before straightening the legs.",
+    "steps": [
+      "Start from an advanced tuck planche with your elbows locked.",
+      "Lean further forward as you open your hips.",
+      "Bring your thighs in line with your body, knees together.",
+      "Keep your knees bent so your shins point up.",
+      "Hold a straight line from shoulders to knees, then tuck and lower."
+    ],
+    "cues": [
+      "Straight line, shoulders to knees",
+      "Squeeze the glutes",
+      "Elbows locked"
+    ],
+    "mistakes": [
+      "Letting the hips bend so the thighs drop",
+      "Arching the lower back",
+      "Not leaning far enough for the longer body"
+    ]
+  },
+  "ntc_tuck_planche_push_up": {
+    "id": "ntc_tuck_planche_push_up",
+    "summary": "A push-up from the tuck planche with the feet off the floor, building the bent-arm strength for planche push-ups.",
+    "steps": [
+      "Hold a tuck planche, on parallettes if you can, with your elbows locked.",
+      "Bend your elbows and lower your chest, keeping your knees tucked and feet up.",
+      "Keep your shoulders ahead of your hands all the way down.",
+      "Stop with your chest near hand height.",
+      "Press back to straight arms without your feet touching."
+    ],
+    "cues": [
+      "Stay leaning forward",
+      "Hips level with shoulders",
+      "Lock out each rep"
+    ],
+    "mistakes": [
+      "Sitting the hips back, which takes the load off",
+      "Dropping into the bottom",
+      "Letting the feet push off the floor"
+    ]
+  },
+  "ntc_advanced_tuck_planche_push_up": {
+    "id": "ntc_advanced_tuck_planche_push_up",
+    "summary": "A planche push-up with a flat back and the thighs at a right angle to the body, between the tuck and straddle versions.",
+    "steps": [
+      "Hold an advanced tuck planche with a flat back and locked elbows.",
+      "Bend your elbows and lower your whole body level.",
+      "Keep your thighs at a right angle to your body.",
+      "Stop with your chest near hand height.",
+      "Press up to straight arms in the same shape."
+    ],
+    "cues": [
+      "Back flat throughout",
+      "Shoulders ahead of hands",
+      "Lower slowly"
+    ],
+    "mistakes": [
+      "Tucking the knees back in to press",
+      "Hips rising before the chest",
+      "Cutting the depth short"
+    ]
+  },
+  "ntc_straddle_planche_push_up": {
+    "id": "ntc_straddle_planche_push_up",
+    "summary": "A push-up from the straddle planche with straight legs wide apart, the last step before the full planche push-up.",
+    "steps": [
+      "Hold a straddle planche with straight legs wide and elbows locked.",
+      "Bend your elbows and lower your body in one line.",
+      "Keep your shoulders ahead of your hands and your legs level.",
+      "Stop with your chest near hand height.",
+      "Press back to a locked straddle planche."
+    ],
+    "cues": [
+      "One straight line",
+      "Legs wide and level",
+      "Shoulders stay forward"
+    ],
+    "mistakes": [
+      "Bending at the hips to press",
+      "Legs dropping on the way down",
+      "Pushing back instead of up"
+    ]
+  },
+  "ntc_advanced_tuck_front_lever": {
+    "id": "ntc_advanced_tuck_front_lever",
+    "summary": "A front lever with a flat back and the thighs at a right angle to the body, the step after the tuck.",
+    "steps": [
+      "Hang from a bar or rings with straight arms and pull your shoulder blades down.",
+      "Pull into a tuck front lever with your back level with the floor.",
+      "Move your knees away from your chest until your thighs point straight up.",
+      "Flatten your back and keep your knees bent at a right angle.",
+      "Hold with straight arms, then tuck and lower."
+    ],
+    "cues": [
+      "Back flat, thighs vertical",
+      "Push the bar toward your hips",
+      "Shoulder blades down and back"
+    ],
+    "mistakes": [
+      "Rounding the back, which is still a tuck",
+      "Bending the elbows",
+      "Letting the hips sink below the shoulders"
+    ]
+  },
+  "ntc_straddle_front_lever": {
+    "id": "ntc_straddle_front_lever",
+    "summary": "A front lever with straight hips and straight legs held wide apart, which shortens the lever compared with the full version.",
+    "steps": [
+      "Pull into an advanced tuck front lever with straight arms.",
+      "Open your hips and straighten your legs out wide.",
+      "Bring your hips level with your shoulders, with no bend at the hips.",
+      "Point your toes and squeeze your glutes.",
+      "Hold, then tuck and lower. Bring your legs closer as you get stronger."
+    ],
+    "cues": [
+      "Hips level with shoulders",
+      "Legs wide, knees straight",
+      "Arms straight"
+    ],
+    "mistakes": [
+      "Bending at the hips to hide a weak hold",
+      "Arching the lower back",
+      "Shrugging toward the bar"
+    ]
+  },
+  "ntc_half_lay_front_lever": {
+    "id": "ntc_half_lay_front_lever",
+    "summary": "A front lever with the hips straight and legs together but the knees bent, the last step before the full hold.",
+    "steps": [
+      "Pull into an advanced tuck front lever with straight arms.",
+      "Open your hips until your thighs are in line with your body.",
+      "Keep your knees together and bent so your shins hang down.",
+      "Squeeze your glutes and hold a straight line from shoulders to knees.",
+      "Tuck and lower with control."
+    ],
+    "cues": [
+      "Straight line, shoulders to knees",
+      "Squeeze the glutes",
+      "Push the bar toward your hips"
+    ],
+    "mistakes": [
+      "Thighs dropping below the body",
+      "Arching the lower back",
+      "Bending the elbows"
+    ]
+  },
+  "ntc_tuck_front_lever_row": {
+    "id": "ntc_tuck_front_lever_row",
+    "summary": "A row from the tuck front lever that keeps the back level while the arms bend, the first step to front lever rows.",
+    "steps": [
+      "Hang from a bar or rings and pull into a tuck front lever, back level with the floor.",
+      "Pull your hips toward the bar by driving your elbows down and back.",
+      "Keep your knees tucked and your back level.",
+      "Stop when your elbows pass your ribs or your knees meet the bar.",
+      "Lower to straight arms without losing the tuck."
+    ],
+    "cues": [
+      "Back stays level",
+      "Pull the hips to the bar",
+      "Straight arms at the bottom"
+    ],
+    "mistakes": [
+      "Tipping upright to make the pull easier",
+      "Swinging the knees",
+      "Resting in a hang between reps"
+    ]
+  },
+  "ntc_advanced_tuck_front_lever_row": {
+    "id": "ntc_advanced_tuck_front_lever_row",
+    "summary": "A front lever row with a flat back and the thighs pointing up, heavier than the tuck row.",
+    "steps": [
+      "Pull into an advanced tuck front lever with your back flat.",
+      "Drive your elbows down and back to pull your hips toward the bar.",
+      "Keep your thighs at a right angle to your body.",
+      "Pause briefly at the top.",
+      "Lower to straight arms in the same shape."
+    ],
+    "cues": [
+      "Back flat all the way",
+      "Hips and shoulders rise together",
+      "Lower slowly"
+    ],
+    "mistakes": [
+      "Tucking the knees in to finish the pull",
+      "Hips sinking on the way down",
+      "Using a swing"
+    ]
+  },
+  "ntc_straddle_front_lever_row": {
+    "id": "ntc_straddle_front_lever_row",
+    "summary": "A front lever row with straight legs held wide, the last step before the full front lever row.",
+    "steps": [
+      "Pull into a straddle front lever with straight arms and hips level.",
+      "Drive your elbows down and back to bring your body to the bar.",
+      "Keep your legs wide, straight and level.",
+      "Pause briefly at the top.",
+      "Lower to a locked straddle front lever."
+    ],
+    "cues": [
+      "Body level throughout",
+      "Legs wide and still",
+      "Straight arms at the bottom"
+    ],
+    "mistakes": [
+      "Bending at the hips to pull",
+      "Legs dropping as you lower",
+      "Cutting the range short"
+    ]
+  },
+  "ntc_advanced_tuck_back_lever": {
+    "id": "ntc_advanced_tuck_back_lever",
+    "summary": "A back lever with a flat back and the thighs at a right angle to the body, the step after the tuck.",
+    "steps": [
+      "From a hang, tuck and pass your legs between your arms into a tuck back lever, face down.",
+      "Keep your arms straight and your back level with the floor.",
+      "Move your knees away from your chest until your thighs are at a right angle to your body.",
+      "Flatten your back and keep a slight hollow.",
+      "Hold, then tuck and rotate back the way you came."
+    ],
+    "cues": [
+      "Back flat, hips level",
+      "Push the bar toward your feet",
+      "Arms straight"
+    ],
+    "mistakes": [
+      "Hips dropping below the shoulders",
+      "Arching the lower back",
+      "Dropping into the hold instead of lowering"
+    ]
+  },
+  "ntc_straddle_back_lever": {
+    "id": "ntc_straddle_back_lever",
+    "summary": "A back lever with straight hips and straight legs held wide, which shortens the lever compared with the full version.",
+    "steps": [
+      "From an inverted hang, open your straight legs wide.",
+      "Lower slowly behind you with straight arms, face down.",
+      "Stop when your body is level with the floor.",
+      "Point your toes and squeeze your glutes.",
+      "Hold, then pull back up to the inverted hang. Bring your legs closer as you get stronger."
+    ],
+    "cues": [
+      "Hips level with shoulders",
+      "Legs wide, knees straight",
+      "Lower slowly"
+    ],
+    "mistakes": [
+      "Bending at the hips",
+      "Dropping fast past level",
+      "Bending the elbows under load"
+    ]
+  },
+  "ntc_tuck_human_flag": {
+    "id": "ntc_tuck_human_flag",
+    "summary": "A sideways hold on a vertical pole with both knees tucked, the first full step toward the human flag.",
+    "steps": [
+      "Grip a vertical pole with your hands wide apart, top palm facing in and bottom hand pointing down.",
+      "Push with the straight bottom arm and pull with the top arm.",
+      "Lift your feet and tuck your knees to your chest.",
+      "Bring your hips up to shoulder height, chest facing sideways.",
+      "Hold, then lower your feet with control."
+    ],
+    "cues": [
+      "Bottom arm locked and pushing",
+      "Top arm pulling",
+      "Hips up at shoulder height"
+    ],
+    "mistakes": [
+      "Bending the bottom arm",
+      "Hips hanging below the shoulders",
+      "Twisting the chest to the floor"
+    ]
+  },
+  "ntc_advanced_tuck_human_flag": {
+    "id": "ntc_advanced_tuck_human_flag",
+    "summary": "A human flag with the hips opened so the thighs move away from the chest while the knees stay bent.",
+    "steps": [
+      "Set up a tuck human flag on a vertical pole with your bottom arm locked.",
+      "Open your hips until your thighs are at a right angle to your body.",
+      "Keep your knees bent and together.",
+      "Hold your body level and sideways.",
+      "Tuck again and lower your feet."
+    ],
+    "cues": [
+      "Bottom arm locked and pushing",
+      "Hips stay level",
+      "Chest faces sideways"
+    ],
+    "mistakes": [
+      "Hips sinking as the legs open",
+      "Bending the bottom arm",
+      "Rolling the chest toward the floor"
+    ]
+  },
+  "ntc_straddle_human_flag": {
+    "id": "ntc_straddle_human_flag",
+    "summary": "A human flag with straight legs held wide apart, the last step before bringing the legs together.",
+    "steps": [
+      "Kick or press into a flag on a vertical pole with your bottom arm locked.",
+      "Straighten both legs and open them wide, one up and one down.",
+      "Bring your hips level with your shoulders.",
+      "Push hard with the bottom arm and pull with the top arm.",
+      "Hold, then tuck and lower your feet."
+    ],
+    "cues": [
+      "Bottom arm locked and pushing",
+      "Hips level",
+      "Legs straight and wide"
+    ],
+    "mistakes": [
+      "Hips dropping below the shoulders",
+      "Bending the bottom arm",
+      "Kicking up without holding the position"
+    ]
+  },
+  "ntc_rings_turned_out_support": {
+    "id": "ntc_rings_turned_out_support",
+    "summary": "A straight-arm support on rings with the rings turned out, which loads the elbows and chest the way the cross does.",
+    "steps": [
+      "Press up to a support on the rings with your elbows locked.",
+      "Keep the rings close to your hips and your shoulders down.",
+      "Turn your hands out until your elbow pits face forward.",
+      "Lift your arms off the straps.",
+      "Hold a hollow body, then turn the rings back in and lower."
+    ],
+    "cues": [
+      "Elbow pits forward",
+      "Arms off the straps",
+      "Shoulders down"
+    ],
+    "mistakes": [
+      "Resting the arms on the straps",
+      "Bending the elbows as the rings turn",
+      "Shrugging up to the ears"
+    ]
+  },
+  "ntc_foot_assisted_iron_cross": {
+    "id": "ntc_foot_assisted_iron_cross",
+    "summary": "A cross on low rings with the feet taking part of the weight, so the straight arms learn the position at a load you choose.",
+    "steps": [
+      "Set the rings low so your feet reach the floor or a box in the cross.",
+      "Start in a turned-out support with your elbows locked.",
+      "Lower with straight arms out to the sides until they are level.",
+      "Press through your feet only as much as you need.",
+      "Hold, then push with your feet to return to support."
+    ],
+    "cues": [
+      "Elbows locked",
+      "Arms slightly in front of you",
+      "Feet help, arms work"
+    ],
+    "mistakes": [
+      "Bending the elbows",
+      "Hands drifting behind the body",
+      "Dropping into the cross instead of lowering"
+    ]
+  },
+  "ntc_muscle_up_negative": {
+    "id": "ntc_muscle_up_negative",
+    "summary": "A slow lower from the top of a muscle-up, through the turnover and down to a hang, to learn the hardest part under control.",
+    "steps": [
+      "Step or jump up to a straight-arm support above the bar or rings.",
+      "Lower to the bottom of the dip with your chest leaning forward.",
+      "Keep the bar close and roll slowly back through the turnover.",
+      "Lower the rest of the way to a straight-arm hang over 3 to 5 seconds in all.",
+      "Step up again for the next rep."
+    ],
+    "cues": [
+      "Slow through the turnover",
+      "Elbows close",
+      "Both arms even"
+    ],
+    "mistakes": [
+      "Falling through the turnover",
+      "Letting one elbow drop first",
+      "Flaring the elbows out"
+    ]
+  },
+  "ntc_one_arm_negative_pull_up": {
+    "id": "ntc_one_arm_negative_pull_up",
+    "summary": "A slow one-arm lower from the top of a pull-up, the strength step between archer pull-ups and the one-arm pull-up.",
+    "steps": [
+      "Pull up with both hands until your chin is over the bar.",
+      "Tighten your working side and let go with the other hand.",
+      "Lower slowly, keeping your shoulder pulled down.",
+      "Fight to keep the speed even all the way to a straight arm.",
+      "Put the second hand back and pull up for the next rep."
+    ],
+    "cues": [
+      "Shoulder stays down",
+      "Even speed to the bottom",
+      "Brace to stop the turn"
+    ],
+    "mistakes": [
+      "Dropping through the last third",
+      "Relaxing the shoulder at the bottom",
+      "Doing many reps on sore elbows"
+    ]
+  },
+  "ntc_incline_one_arm_push_up": {
+    "id": "ntc_incline_one_arm_push_up",
+    "summary": "A one-arm push-up with the working hand raised on a bench or table, so the load is lighter while the body stays square.",
+    "steps": [
+      "Put one hand on a sturdy bench or table, under your shoulder.",
+      "Step your feet back and wide, with your free hand behind your back.",
+      "Brace and lower your chest to your hand, elbow close to your side.",
+      "Keep your hips and shoulders square to the surface.",
+      "Press up. Use a lower surface as you get stronger."
+    ],
+    "cues": [
+      "Hips and shoulders square",
+      "Elbow close",
+      "Brace the whole body"
+    ],
+    "mistakes": [
+      "Twisting the hips open",
+      "Flaring the elbow",
+      "Lowering the surface before the reps are clean"
+    ]
+  },
+  "ntc_wall_hspu_negative": {
+    "id": "ntc_wall_hspu_negative",
+    "summary": "A slow lower from a wall handstand until the head touches lightly, building the strength for wall handstand push-ups.",
+    "steps": [
+      "Put a mat by the wall and kick up to a handstand with your heels on the wall.",
+      "Lock your elbows and brace so your body is long.",
+      "Bend your elbows and lower slowly, keeping them angled in.",
+      "Touch your head to the mat lightly, a little in front of your hands.",
+      "Bring your feet down and kick up again for the next rep."
+    ],
+    "cues": [
+      "Slow and even all the way",
+      "Elbows in, not flared",
+      "Head touches softly"
+    ],
+    "mistakes": [
+      "Dropping the last few centimetres onto the head",
+      "Flaring the elbows out",
+      "Arching the lower back"
+    ]
+  },
+  "ntc_wall_press_handstand_negative": {
+    "id": "ntc_wall_press_handstand_negative",
+    "summary": "A slow straddle lower from a wall handstand to the feet with straight arms, the press to handstand in reverse.",
+    "steps": [
+      "Kick up to a handstand with your back to the wall and settle.",
+      "Open your straight legs into a straddle.",
+      "Fold at the hips and lower your feet toward the floor over 3 to 6 seconds.",
+      "Lean your shoulders slightly past your hands and keep your elbows locked.",
+      "Set both feet down softly, then stand up and reset."
+    ],
+    "cues": [
+      "Push the floor away",
+      "Elbows locked",
+      "Slowest near the floor"
+    ],
+    "mistakes": [
+      "Holding the top, then dropping the last part",
+      "Bending the elbows",
+      "Keeping the hips open so the legs fall"
+    ]
+  },
+  "ntc_elevated_straddle_press": {
+    "id": "ntc_elevated_straddle_press",
+    "summary": "A straddle press to handstand that starts with the feet on a box, so the hips begin higher and travel less.",
+    "steps": [
+      "Stand in a wide straddle on a low box or step and put your hands on the floor in front of it.",
+      "Lock your elbows and lean your shoulders past your hands.",
+      "Push the floor away and lift your hips over your hands.",
+      "Let your feet float off the box, legs wide.",
+      "Bring your legs together overhead, then lower. Use a lower box as you get stronger."
+    ],
+    "cues": [
+      "Lean first, lift second",
+      "Hips over hands before legs move",
+      "Elbows locked"
+    ],
+    "mistakes": [
+      "Jumping off the box",
+      "Closing the legs before the hips are over the hands",
+      "Not leaning enough"
+    ]
+  },
+  "ntc_high_v_sit": {
+    "id": "ntc_high_v_sit",
+    "summary": "A V-sit with the hips pushed forward and up so the legs rise toward vertical, the step between the V-sit and the manna.",
+    "steps": [
+      "Sit with your hands beside or just behind your hips and press up into a V-sit.",
+      "Push down hard and move your hips forward and up.",
+      "Pull your straight legs toward your chest until they point nearly straight up.",
+      "Keep your elbows locked and shoulders down.",
+      "Hold, then lower to an L-sit. Keep mats behind you."
+    ],
+    "cues": [
+      "Hips forward and up",
+      "Legs to the chest",
+      "Elbows locked"
+    ],
+    "mistakes": [
+      "Leaning back without lifting the hips",
+      "Bending the knees to get the legs higher",
+      "Training it with nothing soft behind you"
+    ]
+  },
+  "ntc_tuck_dragon_flag": {
+    "id": "ntc_tuck_dragon_flag",
+    "summary": "A dragon flag with the knees tucked, which shortens the lever while the body lowers from the shoulders.",
+    "steps": [
+      "Lie on a bench and hold it firmly behind your head.",
+      "Lift your hips and tuck your knees, with your weight on your upper back.",
+      "Keep your hips straight as you lower your body slowly.",
+      "Stop just before your back touches the bench.",
+      "Pull back up without swinging your knees."
+    ],
+    "cues": [
+      "Lower as one piece",
+      "Glutes tight",
+      "Weight on the upper back, not the neck"
+    ],
+    "mistakes": [
+      "Bending at the hips, which turns it into a leg raise",
+      "Arching the lower back",
+      "Rolling onto the neck"
+    ]
+  },
+  "ntc_one_leg_dragon_flag": {
+    "id": "ntc_one_leg_dragon_flag",
+    "summary": "A dragon flag with one leg straight and the other tucked, the step between the tuck and the full version.",
+    "steps": [
+      "Lie on a bench and hold it firmly behind your head.",
+      "Lift your body onto your upper back with one leg straight and the other knee tucked.",
+      "Lower slowly in a straight line from shoulders to the straight foot.",
+      "Stop just before your back touches the bench.",
+      "Pull back up. Switch legs each set."
+    ],
+    "cues": [
+      "Straight line to the long foot",
+      "Glutes tight",
+      "Slow on the way down"
+    ],
+    "mistakes": [
+      "Bending at the hips",
+      "Arching the lower back",
+      "Training only the stronger side"
+    ]
+  },
+  "ntc_elevated_dragon_squat": {
+    "id": "ntc_elevated_dragon_squat",
+    "summary": "A dragon squat standing on a box edge, so the free leg has room to pass behind and across the standing leg.",
+    "steps": [
+      "Stand on one leg at the edge of a sturdy box or step, arms out for balance.",
+      "Bend the standing leg and pass your free leg behind it.",
+      "Let the free foot travel across and below the edge of the box.",
+      "Go as low as you can control, with the standing knee over the foot.",
+      "Straighten the free leg at the bottom, then stand back up the same way."
+    ],
+    "cues": [
+      "Knee tracks over the foot",
+      "Heel stays down",
+      "Chest forward for balance"
+    ],
+    "mistakes": [
+      "Standing knee falling inward",
+      "Heel lifting off the box",
+      "Dropping into the bottom"
+    ]
+  },
   "hf_78": {
     "id": "hf_78",
     "summary": "A seated hold with your back against a wall that builds endurance in the quadriceps and glutes.",

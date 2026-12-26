@@ -1,4 +1,4 @@
-import type { SessionTemplate } from "../domain/program";
+import type { SessionTemplate, TemplateSlot } from "../domain/program";
 import { createKeyValueStore } from "../storage/keyValueStore";
 
 const store = createKeyValueStore("aurora.poc.planDays.v1");
@@ -137,6 +137,16 @@ function heldOrReleasedSlot(
 }
 
 /** Hold or release one generated-day slot so variety cannot remap the stored move. */
+/** On a goal slot, "below" keeps the planner from advancing the move there (#443). */
+export function setDaySlotGoalStep(
+  templateId: string,
+  slotId: string,
+  goalStep: TemplateSlot["goalStep"],
+): SessionTemplate {
+  const { days, day } = requireGeneratedDay(templateId, slotId);
+  return saveGeneratedDay(days, templateId, mapDaySlot(day, slotId, (slot) => ({ ...slot, goalStep })));
+}
+
 export function setDaySlotAllowConsecutiveRepeat(
   templateId: string,
   slotId: string,

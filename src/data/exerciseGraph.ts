@@ -1,4 +1,5 @@
 import type { Pattern } from "../domain/types";
+import { GOAL_PATH_ONLY } from "./goalPaths";
 import { LIBRARY_CATALOGUE, LIBRARY_REDIRECTS } from "./libraryCatalogue";
 import type { SeedExercise } from "./seed";
 import { sourceRank } from "./sourceRank";
@@ -41,13 +42,18 @@ export function requireExercise(exerciseId: string): SeedExercise {
 export function isPlannable(exercise: SeedExercise): boolean {
   return (
     exercise.role === "work" &&
-    exercise.pattern !== "mobility" &&
+    (exercise.pattern !== "mobility" || GOAL_PATH_ONLY.has(exercise.id)) &&
     Boolean(exercise.standards) &&
     !exercise.requires?.includes("band")
   );
 }
 
 export const PLANNABLE_EXERCISES: readonly SeedExercise[] = LIBRARY_CATALOGUE.filter(isPlannable);
+
+/** What Aurora may pick or swap in by itself: goal-path steps are left to their path (#443). */
+export const AUTO_PICK_EXERCISES: readonly SeedExercise[] = PLANNABLE_EXERCISES.filter(
+  (exercise) => !GOAL_PATH_ONLY.has(exercise.id),
+);
 
 /**
  * Work moves the athlete may choose by hand (a swap pick): every plannable
@@ -67,9 +73,9 @@ export function isChoosable(exercise: SeedExercise): boolean {
 
 const CHOOSABLE_EXERCISES: readonly SeedExercise[] = LIBRARY_CATALOGUE.filter(isChoosable);
 
-/** Plannable moves grouped by pattern, curated first, then by name. */
-export function plannableByPattern(): Map<Pattern, SeedExercise[]> {
-  return byPattern(PLANNABLE_EXERCISES);
+/** Moves Aurora may substitute, grouped by pattern, curated first, then by name. */
+export function autoPickByPattern(): Map<Pattern, SeedExercise[]> {
+  return byPattern(AUTO_PICK_EXERCISES);
 }
 
 /** Moves the athlete may choose by hand, grouped by pattern, in the same order. */

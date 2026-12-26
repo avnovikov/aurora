@@ -1,8 +1,9 @@
-import { choosableByPattern, EXERCISE_GRAPH, plannableByPattern } from "../data/exerciseGraph";
+import { autoPickByPattern, choosableByPattern, EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { isFurtherOnPath } from "../data/goalPaths";
 import type { SeedExercise } from "../data/seed";
 import type { EquipmentId, GearNeeds, JointHistoryEntry } from "../domain/program";
 import { tierIndex } from "../domain/skillTier";
-import type { Pattern } from "../domain/types";
+import type { Pattern, SkillTier } from "../domain/types";
 import { libraryFamilyLadderIndex } from "../progress/familyLadderIndex";
 import { missingGear } from "./gear";
 import { assessExercise } from "./jointCare";
@@ -42,10 +43,15 @@ function labelOf(cause: SuitableChoice["cause"], missing: readonly EquipmentId[]
   return cause === "joints" ? "Joint history" : gearReason(missing);
 }
 
+function tierDelta(from: SkillTier | undefined, to: SkillTier | undefined): number {
+  return from && to ? tierIndex(to) - tierIndex(from) : 0;
+}
+
 /**
  * Substitute order for a move the athlete excluded: same ladder first, then
  * nearest difficulty, and never harder than the original when an equal or
  * easier option exists (the Library's variety rule: same level or one easier).
+ * A later step of the same goal path is harder even at the same tier (#443).
  */
 function exclusionOrder(original: Candidate, candidate: { id: string }): [number, number, number] {
   const index = libraryFamilyLadderIndex().byId;
@@ -53,8 +59,9 @@ function exclusionOrder(original: Candidate, candidate: { id: string }): [number
   const sameLadder = family !== undefined && family === index.get(candidate.id)?.familyId;
   const from = EXERCISE_GRAPH[original.id]?.difficulty;
   const to = EXERCISE_GRAPH[candidate.id]?.difficulty;
-  const delta = from && to ? tierIndex(to) - tierIndex(from) : 0;
-  return [delta > 0 ? 1 : 0, sameLadder ? 0 : 1, Math.abs(delta)];
+  const delta = tierDelta(from, to);
+  const harder = delta > 0 || isFurtherOnPath(candidate.id, original.id);
+  return [harder ? 1 : 0, sameLadder ? 0 : 1, Math.abs(delta)];
 }
 
 function compareTuples(a: readonly number[], b: readonly number[]): number {
@@ -83,7 +90,7 @@ function usableAlternatives(
   excluded: readonly string[],
   byHand = false,
 ): Scored[] {
-  const pool = (byHand ? choosableByPattern() : plannableByPattern()).get(exercise.pattern) ?? [];
+  const pool = (byHand ? choosableByPattern() : autoPickByPattern()).get(exercise.pattern) ?? [];
   return pool
     .filter((candidate) => candidate.id !== exercise.id && !excluded.includes(candidate.id))
     .filter((candidate) => missingGear(candidate, equipment).length === 0)
@@ -142,12 +149,14 @@ export function isUsableByAthlete(
  * fewest cautions). Only a move the athlete excluded uses the ladder-aware
  * order, so adding exclusions cannot change any other prescription.
  * Keeps the original, with a note, when nothing suitable exists.
+ * `stepDown`: the easier step of a goal path, used before any other move (#443).
  */
 export function chooseSuitableExercise(
   exercise: Candidate,
   history: readonly JointHistoryEntry[],
   equipment?: readonly EquipmentId[],
   excluded: readonly string[] = [],
+  stepDown?: SeedExercise,
 ): SuitableChoice {
   const own = assessExercise(exercise.name, history);
   const missing = missingGear(exercise, equipment);
@@ -157,10 +166,10 @@ export function chooseSuitableExercise(
   }
   const cause = causeOf(isExcluded, own.avoid);
   const candidates = usableAlternatives(exercise, history, equipment, excluded);
-  const safe =
-    cause === "excluded"
-      ? [...candidates].sort(byExclusionOrder(exercise))[0]
-      : [...candidates].sort(byCautions)[0];
+  const order = cause === "excluded" ? byExclusionOrder(exercise) : byCautions;
+  const safe = stepDown
+    ? { candidate: stepDown, cautions: assessExercise(stepDown.name, history).cautions }
+    : [...candidates].sort(order)[0];
   if (!safe) {
     const note = isExcluded ? ["You excluded this move and no substitute was found"] : [];
     const gear = missing.length > 0 ? [gearReason(missing)] : [];

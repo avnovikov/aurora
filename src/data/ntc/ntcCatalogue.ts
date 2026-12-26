@@ -1,60 +1,13 @@
-import type { ExerciseType, MuscleEntry, Pattern } from "../../domain/types";
-import type { LoadRegion, SeedExercise } from "../seed";
+import type { SeedExercise } from "../seed";
+import { ntc, NTC_ATTRIBUTION, p, s, st } from "./ntcMove";
+import { SKILL_PROGRESSIONS } from "./skillProgressions";
 
-/**
- * Bodyweight moves common in Nike Training Club style workouts that the seed,
- * HF and free-exercise-db catalogues do not already cover. Only the move list
- * was referenced; names are generic and every cue is written in-house.
- */
-export const NTC_ATTRIBUTION = "NTC-style bodyweight move (cues written in-house)";
-
-interface NtcMove {
-  id: string;
-  name: string;
-  pattern: Pattern;
-  type: ExerciseType;
-  muscles: MuscleEntry[];
-  joints: string[];
-  regions: LoadRegion[];
-  cues: string[];
-  role?: SeedExercise["role"];
-  /** Timed interval (seconds) instead of counted reps. */
-  timed?: boolean;
-  effort?: SeedExercise["effort"];
-  standards?: SeedExercise["standards"];
-  standardsSource?: SeedExercise["standardsSource"];
-  easierId?: string;
-  harderId?: string;
-  description?: string;
-  steps?: string[];
-  mistakes?: string[];
-  sources?: string[];
-  difficulty?: SeedExercise["difficulty"];
-}
-
-const p = (group: MuscleEntry["group"]): MuscleEntry => ({ group, role: "primary" });
-const s = (group: MuscleEntry["group"]): MuscleEntry => ({ group, role: "secondary" });
-const st = (group: MuscleEntry["group"]): MuscleEntry => ({ group, role: "stabilizer" });
+export { NTC_ATTRIBUTION };
 
 const cadenceHold = (n: number, b: number, i: number, a: number, e: number, label: string) => ({
   standards: { novice: n, beginner: b, intermediate: i, advanced: a, elite: e },
   standardsSource: { kind: "coaching" as const, label },
 });
-
-
-function ntc(move: NtcMove): SeedExercise {
-  const { timed, role, description, effort, standards, standardsSource, ...rest } = move;
-  return {
-    ...rest,
-    role: role ?? "work",
-    ...(timed || effort ? { effort: effort ?? ("hold" as const) } : {}),
-    ...(standards ? { standards } : {}),
-    ...(standardsSource ? { standardsSource } : {}),
-    description: description ?? move.cues.join(". ") + ".",
-    attribution: NTC_ATTRIBUTION,
-    sources: move.sources ?? [NTC_ATTRIBUTION],
-  };
-}
 
 const CONDITIONING: SeedExercise[] = [
   ntc({
@@ -981,10 +934,16 @@ const MOBILITY: SeedExercise[] = [
   }),
 ];
 
+/**
+ * Bodyweight moves common in Nike Training Club style workouts that the seed,
+ * HF and free-exercise-db catalogues do not already cover. Only the move list
+ * was referenced; names are generic and every cue is written in-house.
+ */
 export const NTC_CATALOGUE: SeedExercise[] = [
   ...CONDITIONING,
   ...CORE,
   ...LOWER,
   ...UPPER,
   ...MOBILITY,
+  ...SKILL_PROGRESSIONS,
 ];

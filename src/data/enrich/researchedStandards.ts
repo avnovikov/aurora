@@ -380,6 +380,10 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "hf_14": { kind: "family", standards: { novice: 11, beginner: 17, intermediate: 22, advanced: 29, elite: 36 }, source: "Push-up family band (Endura push-up)" },
   // Depth Jump
   "hf_141": { kind: "not_max_test", source: "Not a max-rep test" },
+  // German Hang
+  //   Calisthenics Hub back lever tutorial <https://www.calisthenics-hub.com/guides/back-lever-tutorial>
+  //   How to Calisthenics back lever <https://howtocalisthenics.com/en/exercises/skill/back-lever-advanced-tuck-straddle-full/>
+  "hf_153": { kind: "sourced", standards: { novice: 5, beginner: 7, intermediate: 15, advanced: 20, elite: 35 }, source: "Sourced: Calisthenics Hub, How to Calisthenics" },
   // Superman Push-Up
   "hf_18": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 6, advanced: 12, elite: 20 }, parent: { id: "hf_17", step: "harder" }, source: "Derived from clap push-up" },
   // Forward Lean Dip
@@ -431,7 +435,11 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   // Front Lever Row
   "hf_59": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 3, advanced: 5, elite: 8 }, source: "Derived from front lever" },
   // Skin the Cat
-  "hf_60": { kind: "not_max_test", source: "Not a max-rep test" },
+  //   Calisthenics Hub back lever tutorial <https://www.calisthenics-hub.com/guides/back-lever-tutorial>
+  //   Gymless back lever <https://gymless.org/back-lever/>
+  //   Fitloop back lever <https://fitloop.app/skills/back-lever>
+  //   12 Minute Athlete front lever progressions <https://www.12minuteathlete.com/front-lever-progressions/>
+  "hf_60": { kind: "sourced", standards: { novice: 1, beginner: 2, intermediate: 3, advanced: 5, elite: 8 }, source: "Sourced: Calisthenics Hub, Gymless, Fitloop, 12 Minute Athlete" },
   // Tuck Back Lever
   "hf_61": { kind: "derived", standards: { novice: 4, beginner: 6, intermediate: 15, advanced: 25, elite: 40 }, parent: { id: "hf_57", step: "easier" }, source: "Derived from tuck front lever" },
   // Full Back Lever
@@ -482,6 +490,30 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "hf_97": { kind: "not_max_test", source: "Not a max-rep test" },
   // Skater Bound
   "hf_98": { kind: "not_max_test", source: "Not a max-rep test" },
+  // Advanced Tuck Back Lever
+  //   Gymless back lever <https://gymless.org/back-lever/>
+  //   Calisthenics Hub back lever tutorial <https://www.calisthenics-hub.com/guides/back-lever-tutorial>
+  //   Fitloop back lever <https://fitloop.app/skills/back-lever>
+  //   How to Calisthenics back lever <https://howtocalisthenics.com/en/exercises/skill/back-lever-advanced-tuck-straddle-full/>
+  "ntc_advanced_tuck_back_lever": { kind: "sourced", standards: { novice: 2, beginner: 3, intermediate: 6, advanced: 10, elite: 16 }, source: "Sourced: Gymless, Calisthenics Hub, Fitloop, How to Calisthenics" },
+  // Advanced Tuck Front Lever
+  //   FitnessVolt front lever guide <https://fitnessvolt.com/front-lever-guide/>
+  //   Calisthenai front lever <https://calisthenai.duckdns.org/en/skills/front-lever>
+  //   Fitloop front lever <https://fitloop.app/skills/front-lever>
+  //   12 Minute Athlete front lever progressions <https://www.12minuteathlete.com/front-lever-progressions/>
+  "ntc_advanced_tuck_front_lever": { kind: "sourced", standards: { novice: 3, beginner: 5, intermediate: 10, advanced: 15, elite: 25 }, source: "Sourced: FitnessVolt, Calisthenai, Fitloop, 12 Minute Athlete" },
+  // Advanced Tuck Front Lever Row
+  "ntc_advanced_tuck_front_lever_row": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 5, advanced: 8, elite: 12 }, parent: { id: "ntc_straddle_front_lever_row", step: "easier" }, source: "Derived from straddle front lever row" },
+  // Advanced Tuck Human Flag
+  "ntc_advanced_tuck_human_flag": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 8, advanced: 20, elite: 25 }, parent: { id: "ntc_straddle_human_flag", step: "easier" }, source: "Derived from straddle human flag" },
+  // Advanced Tuck Planche
+  //   FitnessVolt planche progression <https://fitnessvolt.com/calisthenics/planche/>
+  //   Fitloop planche <https://fitloop.app/skills/planche>
+  //   Simple Calisthenics planche progression <https://www.simple-calisthenics.com/blog/planche-progression>
+  //   Calisthenics Tracker planche guide <https://calisthenicstracker.app/guides/planche-progression>
+  "ntc_advanced_tuck_planche": { kind: "sourced", standards: { novice: 2, beginner: 3, intermediate: 6, advanced: 10, elite: 16 }, source: "Sourced: FitnessVolt, Fitloop, Simple Calisthenics, Calisthenics Tracker" },
+  // Advanced Tuck Planche Push-Up
+  "ntc_advanced_tuck_planche_push_up": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 4, advanced: 6, elite: 10 }, source: "Derived from coaching stage criterion" },
   // Archer Dip
   "ntc_archer_dip": { kind: "derived", standards: { novice: 4, beginner: 6, intermediate: 15, advanced: 25, elite: 35 }, parent: { id: "hf_25", step: "harder" }, source: "Derived from dip" },
   // Archer Australian Pull-Up
@@ -500,24 +532,40 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "ntc_crab_toe_touch": { kind: "derived", standards: { novice: 16, beginner: 24, intermediate: 40, advanced: 60, elite: 85 }, parent: { id: "wger_1933", step: "same" }, source: "Derived from abdominal crunch" },
   // Cross-body mountain climber
   "ntc_cross_body_climber": { kind: "derived", standards: { novice: 30, beginner: 45, intermediate: 85, advanced: 135, elite: 225 }, parent: { id: "hf_99", step: "harder" }, source: "Derived from forearm plank" },
+  // Elevated Dragon Squat
+  "ntc_elevated_dragon_squat": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 5, advanced: 9, elite: 15 }, parent: { id: "pistol_squat", step: "same" }, source: "Derived from pistol squat" },
+  // Elevated Straddle Press to Handstand
+  "ntc_elevated_straddle_press": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 5, advanced: 9, elite: 15 }, parent: { id: "hf_127", step: "easier" }, source: "Derived from press to handstand" },
   // Feet-Elevated Australian Pull-Up
   "ntc_feet_elevated_australian_pull_up": { kind: "family", standards: { novice: 7, beginner: 10, intermediate: 13, advanced: 20, elite: 25 }, source: "Row family band (bent-knee row norms)" },
   // Fire hydrant
   "ntc_fire_hydrant": { kind: "not_max_test", source: "Not a max-rep test" },
   // Floor windshield wiper
   "ntc_floor_windshield_wiper": { kind: "derived", standards: { novice: 2, beginner: 6, intermediate: 10, advanced: 12, elite: 16 }, parent: { id: "hanging_knee_raise", step: "harder" }, source: "Derived from hanging knee raise" },
+  // Foot-Assisted Iron Cross
+  "ntc_foot_assisted_iron_cross": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 6, advanced: 15, elite: 25 }, parent: { id: "hf_130", step: "easier" }, source: "Derived from iron cross" },
   // Frog pumps
   "ntc_frog_pumps": { kind: "not_max_test", source: "Not a max-rep test" },
+  // Half-Lay Front Lever
+  "ntc_half_lay_front_lever": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 5, advanced: 10, elite: 20 }, parent: { id: "hf_58", step: "easier" }, source: "Derived from full front lever" },
+  // Half-Lay Planche
+  "ntc_half_lay_planche": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 5, advanced: 8, elite: 10 }, parent: { id: "hf_33", step: "harder" }, source: "Derived from straddle planche" },
   // Hand-release push-up
   "ntc_hand_release_push_up": { kind: "family", standards: { novice: 11, beginner: 17, intermediate: 22, advanced: 29, elite: 36 }, source: "Push-up family band (Endura push-up)" },
   // High plank hold
   "ntc_high_plank": { kind: "derived", standards: { novice: 45, beginner: 70, intermediate: 130, advanced: 200, elite: 325 }, parent: { id: "hf_99", step: "easier" }, source: "Derived from forearm plank" },
+  // High V-Sit
+  "ntc_high_v_sit": { kind: "derived", standards: { novice: 2, beginner: 5, intermediate: 15, advanced: 20, elite: 30 }, parent: { id: "hf_106", step: "harder" }, source: "Derived from v-sit" },
   // Low incline push-up
   "ntc_incline_push_up_low": { kind: "family", standards: { novice: 11, beginner: 17, intermediate: 22, advanced: 29, elite: 36 }, source: "Push-up family band (Endura push-up)" },
   // Knee push-up
   "ntc_knee_push_up": { kind: "family", standards: { novice: 11, beginner: 17, intermediate: 22, advanced: 29, elite: 36 }, source: "Push-up family band (Endura push-up)" },
   // Lateral plank walk
   "ntc_lateral_plank_walk": { kind: "derived", standards: { novice: 8, beginner: 12, intermediate: 22, advanced: 35, elite: 57 }, source: "Derived from forearm plank" },
+  // One-Arm Negative Pull-Up
+  "ntc_one_arm_negative_pull_up": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 4, advanced: 5, elite: 10 }, parent: { id: "hf_52", step: "easier" }, source: "Derived from one-arm pull-up" },
+  // One-Leg Dragon Flag
+  "ntc_one_leg_dragon_flag": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 5, advanced: 9, elite: 12 }, parent: { id: "hf_108", step: "easier" }, source: "Derived from dragon flag" },
   // Plank hip dips
   "ntc_plank_hip_dips": { kind: "derived", standards: { novice: 10, beginner: 15, intermediate: 39, advanced: 62, elite: 89 }, parent: { id: "hf_121", step: "harder" }, source: "Derived from mountain climber" },
   // Plank to downward dog
@@ -530,14 +578,46 @@ export const RESEARCHED_STANDARDS: Readonly<Record<string, ResearchedStandard>> 
   "ntc_reverse_lunge_knee_drive": { kind: "family", standards: { novice: 4, beginner: 6, intermediate: 15, advanced: 28, elite: 45 }, source: "Lunge family band (Endura split squat)" },
   // Reverse snow angel
   "ntc_reverse_snow_angel": { kind: "not_max_test", source: "Not a max-rep test" },
+  // Rings-Turned-Out Support Hold
+  "ntc_rings_turned_out_support": { kind: "derived", standards: { novice: 8, beginner: 10, intermediate: 25, advanced: 35, elite: 50 }, parent: { id: "hf_133", step: "harder" }, source: "Derived from ring support hold" },
   // Side plank hip lifts
   "ntc_side_plank_hip_lift": { kind: "derived", standards: { novice: 13, beginner: 20, intermediate: 33, advanced: 50, elite: 70 }, parent: { id: "fedb_sit_up", step: "harder" }, source: "Derived from sit-up" },
   // Spiderman plank
   "ntc_spiderman_plank": { kind: "derived", standards: { novice: 13, beginner: 20, intermediate: 33, advanced: 50, elite: 70 }, parent: { id: "fedb_sit_up", step: "harder" }, source: "Derived from sit-up" },
   // Staggered push-up
   "ntc_staggered_push_up": { kind: "family", standards: { novice: 11, beginner: 17, intermediate: 22, advanced: 29, elite: 36 }, source: "Push-up family band (Endura push-up)" },
+  // Straddle Back Lever
+  //   Gymless back lever <https://gymless.org/back-lever/>
+  //   How to Calisthenics back lever <https://howtocalisthenics.com/en/exercises/skill/back-lever-advanced-tuck-straddle-full/>
+  //   Calisthenics Hub back lever tutorial <https://www.calisthenics-hub.com/guides/back-lever-tutorial>
+  //   Fitloop back lever <https://fitloop.app/skills/back-lever>
+  "ntc_straddle_back_lever": { kind: "sourced", standards: { novice: 2, beginner: 3, intermediate: 6, advanced: 10, elite: 16 }, source: "Sourced: Gymless, How to Calisthenics, Calisthenics Hub, Fitloop" },
+  // Straddle Front Lever
+  //   FitnessVolt front lever guide <https://fitnessvolt.com/front-lever-guide/>
+  //   Fitloop front lever <https://fitloop.app/skills/front-lever>
+  //   12 Minute Athlete front lever progressions <https://www.12minuteathlete.com/front-lever-progressions/>
+  //   Calisthenai front lever <https://calisthenai.duckdns.org/en/skills/front-lever>
+  "ntc_straddle_front_lever": { kind: "sourced", standards: { novice: 3, beginner: 5, intermediate: 10, advanced: 15, elite: 25 }, source: "Sourced: FitnessVolt, Fitloop, 12 Minute Athlete, Calisthenai" },
+  // Straddle Front Lever Row
+  "ntc_straddle_front_lever_row": { kind: "derived", standards: { novice: 2, beginner: 3, intermediate: 4, advanced: 6, elite: 10 }, parent: { id: "hf_59", step: "easier" }, source: "Derived from front lever row" },
+  // Straddle Human Flag
+  "ntc_straddle_human_flag": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 6, advanced: 15, elite: 20 }, parent: { id: "hf_112", step: "easier" }, source: "Derived from human flag" },
+  // Straddle Planche Push-Up
+  "ntc_straddle_planche_push_up": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 4, advanced: 6, elite: 10 }, source: "Derived from coaching stage criterion" },
+  // Straight-Arm Frog Stand
+  "ntc_straight_arm_frog_stand": { kind: "derived", standards: { novice: 6, beginner: 15, intermediate: 25, advanced: 40, elite: 60 }, parent: { id: "hf_32", step: "easier" }, source: "Derived from tuck planche" },
   // Swimmers
   "ntc_swimmers": { kind: "derived", standards: { novice: 5, beginner: 8, intermediate: 27, advanced: 50, elite: 81 }, source: "Derived from superman" },
+  // Tuck Dragon Flag
+  "ntc_tuck_dragon_flag": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 6, advanced: 11, elite: 15 }, parent: { id: "ntc_one_leg_dragon_flag", step: "easier" }, source: "Derived from one-leg dragon flag" },
+  // Tuck Front Lever Row
+  "ntc_tuck_front_lever_row": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 6, advanced: 10, elite: 15 }, parent: { id: "ntc_advanced_tuck_front_lever_row", step: "easier" }, source: "Derived from advanced tuck front lever row" },
+  // Tuck Human Flag
+  "ntc_tuck_human_flag": { kind: "derived", standards: { novice: 5, beginner: 6, intermediate: 10, advanced: 25, elite: 30 }, parent: { id: "ntc_advanced_tuck_human_flag", step: "easier" }, source: "Derived from advanced tuck human flag" },
+  // Tuck Planche Push-Up
+  "ntc_tuck_planche_push_up": { kind: "derived", standards: { novice: 1, beginner: 2, intermediate: 4, advanced: 6, elite: 10 }, source: "Derived from coaching stage criterion" },
+  // Wall Press-to-Handstand Negative
+  "ntc_wall_press_handstand_negative": { kind: "derived", standards: { novice: 3, beginner: 4, intermediate: 6, advanced: 11, elite: 18 }, parent: { id: "ntc_elevated_straddle_press", step: "easier" }, source: "Derived from elevated straddle press to handstand" },
   // Wall walk-up
   "ntc_wall_walk_up": { kind: "derived", standards: { novice: 4, beginner: 5, intermediate: 15, advanced: 29, elite: 48 }, parent: { id: "hf_19", step: "harder" }, source: "Derived from pike push-up" },
   // Kettlebell deadlifts
