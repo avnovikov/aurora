@@ -168,6 +168,7 @@ export interface Straps {
    * Two views: the front panel's anchors sit this far either side of the
    * centre line (near at z = -width, far at +width; 0: one shared anchor).
    * Default: above where each strap's hand (knee, ankle) is in the first keyframe.
+   * A single `view: "front"`: the same, either side of `anchor` (default 0: one shared anchor).
    */
   width?: number;
 }
