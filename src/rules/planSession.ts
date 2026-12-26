@@ -22,6 +22,7 @@ import type {
 } from "../domain/types";
 import { chooseSuitableExercise, type SuitableChoice } from "../safety/suitableExercise";
 import { tierIndex } from "../domain/skillTier";
+import { goalSlotLabel } from "../plan/goalLabel";
 import { familyOf, usableMembers } from "../plan/ladderSteps";
 import { emptyMemory } from "../session/history";
 import {
@@ -182,7 +183,7 @@ function planWorkItem(
   }
   return {
     slotId: slot.id,
-    label: slot.label,
+    label: slot.goalId ? goalSlotLabel(slot.goalId, chosen.id) : slot.label,
     exerciseId: chosen.id,
     exerciseName: chosen.name,
     dose: resolved.dose,

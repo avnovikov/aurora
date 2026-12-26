@@ -128,7 +128,8 @@ function firstUnusedOrFallback(
  * "Generate plan" (`pickLevelAppropriateStep`): the first move at their tier,
  * else the move nearest their tier (the easier one on a tie). The planner
  * advances or regresses it from there. `avoid` steers a block's other days
- * to different moves at that level (widen across the ladder, then soft fallback).
+ * to different moves, never of a higher level than that starting move (#443);
+ * when no such move is free, the starting move repeats.
  */
 export function workingStep(
   familyId: string,
@@ -143,7 +144,8 @@ export function workingStep(
   const byDistance = [...members].sort(
     (a, b) => Math.abs(difficultyIndex(a) - want) - Math.abs(difficultyIndex(b) - want),
   );
-  return firstUnusedOrFallback(byDistance, avoid);
+  const ceiling = difficultyIndex(byDistance[0]!);
+  return firstUnusedOrFallback(byDistance.filter((member) => difficultyIndex(member) <= ceiling), avoid);
 }
 
 /** The move one rank below `from` on the ladder, if there is one. */

@@ -35,6 +35,7 @@ import { memoryAtLevel } from "./levelDeclare";
 import { GENERATED_DAY_PREFIX, newDayId } from "./planDays";
 import { AREA_RECIPES, FAMILY_AREA, type LadderSlotSpec } from "./recipes";
 import { focusLadder } from "./focusLadder";
+import { goalSlotLabel } from "./goalLabel";
 import { explicitBlockTarget, SEED_BY_AREA } from "./blockTarget";
 
 export type BlockKind = AreaKind | "skill";
@@ -64,6 +65,8 @@ const NEXT_BLOCK_LETTER: Record<BlockLetter, BlockLetter> = {
 };
 const LETTERS = BLOCK_LETTERS;
 const MAX_SLOTS = 5;
+/** Slot id of the goal's own ladder. */
+const LEAD_SLOT = "lead";
 
 export function isBlockKind(kind: DayKind | undefined): kind is BlockKind {
   return kind === "skill" || AREA_KINDS.some((area) => area === kind);
@@ -140,7 +143,7 @@ function leadSpec(targetId: string, ctx: StepContext): LadderSlotSpec | undefine
     return undefined;
   }
   const exercise = requireExercise(targetId);
-  return { id: "lead", label: exercise.name, family, pattern: exercise.pattern };
+  return { id: LEAD_SLOT, label: exercise.name, family, pattern: exercise.pattern };
 }
 
 /** The ladders a block trains, with the goal's ladder (if any) first. */
@@ -243,10 +246,25 @@ function pickMoves(
   return picks;
 }
 
-function toSlots(picks: readonly SlotPick[], dayId: string, lead: Lead, ctx: StepContext): TemplateSlot[] {
+/** A goal's own slot keeps its move: variety rules must not trade it for another skill (#443). */
+function goalSlotFields(member: LadderMember, target: string): Pick<TemplateSlot, "label" | "goalId" | "allowConsecutiveRepeat"> {
+  return {
+    label: goalSlotLabel(target, member.exercise.id),
+    goalId: target,
+    allowConsecutiveRepeat: true,
+  };
+}
+
+function toSlots(
+  picks: readonly SlotPick[],
+  dayId: string,
+  lead: Lead,
+  { context: ctx, target }: Pick<BlockInput, "context" | "target">,
+): TemplateSlot[] {
   return picks.map(({ spec, member }, position) => ({
     id: `${dayId}_${spec.id}`,
     label: spec.label,
+    ...(target && spec.id === LEAD_SLOT ? goalSlotFields(member, target) : {}),
     exerciseId: member.exercise.id,
     generatedExerciseId: member.exercise.id,
     pattern: member.exercise.pattern,
@@ -302,7 +320,7 @@ function buildDay(
   if (picks.length === 0) {
     throw new Error(noUsableExercisesMessage(input.kind));
   }
-  const slots = toSlots(picks, dayId, isSkill ? "skill" : "area", input.context);
+  const slots = toSlots(picks, dayId, isSkill ? "skill" : "area", input);
   const exerciseIdsInDay = new Set(picks.map(({ member }) => member.exercise.id));
   const care = careSlot(area, input.context, dayId, exerciseIdsInDay);
   for (const id of exerciseIdsInDay) {

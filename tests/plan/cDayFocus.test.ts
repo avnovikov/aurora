@@ -51,7 +51,7 @@ it("keeps a deliberate goal ahead of training coverage", () => {
   const [, , c] = generateBlock({
     kind: "lower", target: "pistol_squat", context: athlete, newId: () => "goal",
   });
-  expect(c?.slots[0]?.label).toBe("Pistol squat");
+  expect(c?.slots[0]?.label).toBe("Toward Pistol squat");
 });
 
 it("does not count two saved starts advancing to Bulgarian as C-day variety", () => {
