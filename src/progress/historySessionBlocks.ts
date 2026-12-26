@@ -132,6 +132,9 @@ function rollupExercises(
     if (!passesHistoryExerciseFilter(set.exerciseId, filter, graph)) {
       continue;
     }
+    if (!isLoggedCompletedSet(set)) {
+      continue;
+    }
     if (!byId.has(set.exerciseId)) {
       byId.set(set.exerciseId, { reps: [], setBpms: [] });
       order.push(set.exerciseId);
@@ -162,6 +165,11 @@ function rollupExercises(
       ...(averageBpm !== undefined ? { averageBpm } : {}),
     };
   });
+}
+
+/** History and Library omit skipped sets and recorded zeros; stored history is unchanged. */
+function isLoggedCompletedSet(set: HistorySetRecord): boolean {
+  return set.stopReason !== "skipped" && set.completedReps > 0;
 }
 
 function sessionPulseIfPresent(

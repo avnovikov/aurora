@@ -1,6 +1,7 @@
 import { templateToStarter } from "../data/seed";
 import type { HistoryEntry, SessionTemplate } from "../domain/program";
 import type { Readiness } from "../domain/types";
+import { isLegacyHistorySession } from "../progress/historyFilter";
 import { planSession, type PlannedSession } from "../rules/planSession";
 import { explicitBlockTarget } from "./blockTarget";
 import type { AthleteState } from "./dayPreview";
@@ -116,9 +117,9 @@ function mergeFinishedBlockSiblings(
 }
 
 function completedExercises(entry: HistoryEntry): readonly string[] {
-  return entry.sets?.length
-    ? entry.sets.filter((set) => set.completedReps > 0).map((set) => set.exerciseId)
-    : entry.exerciseIds;
+  return isLegacyHistorySession(entry)
+    ? entry.exerciseIds
+    : (entry.sets ?? []).filter((set) => set.completedReps > 0).map((set) => set.exerciseId);
 }
 
 /** Recheck the same rolling forecast shown to the athlete, including later siblings. */

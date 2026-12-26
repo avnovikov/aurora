@@ -10,6 +10,8 @@ import { loadProfile } from "../../src/settings/profile";
 import { planTodaySession } from "../../src/ui/planTodaySession";
 import { commitSessionEvaluation } from "../../src/ui/sessionEvaluation";
 import { useMemoryStorage } from "../helpers/storage";
+import type { PlannedSession } from "../../src/rules/planSession";
+import { appendSet, createEmptyLog, type WorkoutLog } from "../../src/session/setLog";
 
 const now = new Date();
 const athlete: AthleteState = {
@@ -142,6 +144,21 @@ it("uses the exercises actually forecast on a persisted B day when rotating C", 
   expect(workC?.[0]?.exerciseId).not.toBe(workB?.[0]?.exerciseId);
 });
 
+function oneSetPerMove(planned: PlannedSession): WorkoutLog {
+  return planned.work.reduce(
+    (log, item) => appendSet(log, {
+      slotId: item.slotId,
+      exerciseId: item.exerciseId,
+      setIndex: 1,
+      prescribedReps: item.dose.reps,
+      completedReps: item.dose.reps,
+      addedLoadKg: 0,
+      stopReason: "completed",
+    }),
+    createEmptyLog(),
+  );
+}
+
 it("uses completed A work after its template has been pruned", () => {
   const [a, , c] = generateBlock({ kind: "lower", context: athlete });
   savePlanDays([a!, c!]);
@@ -150,7 +167,7 @@ it("uses completed A work after its template has been pruned", () => {
   const planned = planTodaySession({ sleepQuality: "good", painJoints: [] }, { light: false }, profile);
   expect(planned.work.some((row) => row.exerciseId === "bulgarian_split")).toBe(true);
   const { history } = commitSessionEvaluation({
-    evaluation: "on_target", planned, log: { entries: [] }, memories: athlete.memories,
+    evaluation: "on_target", planned, log: oneSetPerMove(planned), memories: athlete.memories,
   });
   appendHistory(history);
   savePlanQueue({ items: [c!.id] });
