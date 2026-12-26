@@ -109,10 +109,7 @@ function rungsToward(path: GoalPath, goalId: string, ctx: RungContext, visited: 
   const unmet = isWellUnderWay(stepId, ctx) ? [] : unmetFor(path, stepId, ctx);
   const prerequisites = unmet
     .filter((id) => !seen.has(id))
-    .flatMap((id) => {
-      const own = goalPathOf(id);
-      return own ? rungsToward(own, id, ctx, seen).slice(0, 1) : (rungAt({ ...path, requires: {} }, [id], 0, ctx) ?? []);
-    });
+    .flatMap((id) => prerequisiteRung(id, ctx, seen) ?? []);
   if (prerequisites.length > 0) {
     return uniqueRungs(prerequisites);
   }
@@ -121,9 +118,17 @@ function rungsToward(path: GoalPath, goalId: string, ctx: RungContext, visited: 
   return rung ? [rung] : [];
 }
 
+/** The current step of a prerequisite's own path, or the prerequisite itself when it has none. */
+function prerequisiteRung(id: string, ctx: RungContext, visited: ReadonlySet<string>): GoalRung | undefined {
+  const own = goalPathOf(id);
+  if (own) {
+    return rungsToward(own, id, ctx, visited)[0];
+  }
+  return isUsable(id, ctx) ? { exerciseId: id } : undefined;
+}
+
 function uniqueRungs(rungs: readonly GoalRung[]): GoalRung[] {
-  const seen = new Set<string>();
-  return rungs.filter(({ exerciseId }) => !seen.has(exerciseId) && seen.add(exerciseId));
+  return rungs.filter(({ exerciseId }, index) => rungs.findIndex((rung) => rung.exerciseId === exerciseId) === index);
 }
 
 /**

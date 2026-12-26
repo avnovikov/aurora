@@ -356,7 +356,7 @@ function dayPicks(
   input: BlockInput,
   emphasis: BlockEmphasis,
   blockExerciseIds: ReadonlySet<string>,
-): Pick<ReturnType<typeof orderedSpecs>, "area"> & { picks: SlotPick[] } {
+): { area: AreaKind; picks: SlotPick[] } {
   const path = input.target ? goalLead(input.target, emphasis, input.context) : undefined;
   const { ordered, area } = orderedSpecs(input, emphasis, path);
   const first = path?.move ? [goalPick(path.move)] : [];
