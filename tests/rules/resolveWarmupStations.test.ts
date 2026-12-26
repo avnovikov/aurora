@@ -25,6 +25,7 @@ function station(
     source: "test",
     difficulty: "beginner",
     cues: ["Cue"],
+    extraCues: [],
     perSide: false,
   };
 }

@@ -178,6 +178,7 @@ function stationFromStep(step: WarmupStep): WarmupStation {
       holdSeconds: step.holdSeconds,
       name: step.name,
       cues: [...step.cues],
+      extraCues: [...(step.extraCues ?? known.extraCues)],
       doodlePath: step.doodlePath,
       perSide: step.perSide === true,
       phase: step.phase ?? known.phase,
@@ -195,6 +196,7 @@ function stationFromStep(step: WarmupStep): WarmupStation {
     difficulty: "beginner",
     doodlePath: step.doodlePath,
     cues: [...step.cues],
+    extraCues: [...(step.extraCues ?? [])],
     perSide: step.perSide === true,
   };
 }
@@ -253,6 +255,7 @@ function stationFromExercise(exercise: SeedExercise, slot: WarmupStation): Warmu
     difficulty: slot.difficulty,
     doodlePath: doodleFor(exercise.id, exercise.doodlePath),
     cues: [...exercise.cues],
+    extraCues: [],
     perSide: slot.perSide,
     prescription: slot.prescription,
   };

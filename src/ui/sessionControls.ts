@@ -20,6 +20,7 @@ import {
   prescribedForNextSet,
   workStateAfterLoggedSet,
   type ActiveWorkState,
+  markSkipped,
 } from "../session/setLog";
 import { speakCoachLine } from "../voice/coachVoice";
 import { loadAthleteState } from "./athleteState";
@@ -304,10 +305,14 @@ export function completeSet(
   if (!work) {
     return;
   }
-  const logValue = prescribedForNextSet(work);
   handlers.onWorkSetEnding(item.exerciseId);
+  if (stopReason === "skipped") {
+    state.log = markSkipped(state.log, item.exerciseId);
+    finishSkippedExercise(planned, state, handlers, item.restSeconds);
+    return;
+  }
+  const logValue = prescribedForNextSet(work);
   const durationSeconds = loggedSetDurationSeconds(work.setStartedAtMs, stopReason);
-  const completed = completedRepsForStop(stopReason, logValue);
   const averageBpm = averageBpmForLoggedSet(
     stopReason,
     work.setStartedAtMs,
@@ -320,18 +325,17 @@ export function completeSet(
       exerciseId: item.exerciseId,
       setIndex: state.setIndex,
       prescribedReps: work.prescribedReps,
-      completedReps: completed,
+      completedReps: logValue,
       addedLoadKg: work.addedLoadKg,
       stopReason,
       durationSeconds,
       averageBpm,
     }),
   );
-  persistSetMemory(item.exerciseId, completed, durationSeconds, handlers);
+  persistSetMemory(item.exerciseId, logValue, durationSeconds, handlers);
   announceSetLoggedIfCompleted(stopReason, options.skipSetLoggedVoice === true);
-  state.holdClockStopped = false;
-  state.holdLiveSeconds = 0;
-  if (isLastSetOrSkipped(state.setIndex, item.dose.sets, stopReason)) {
+  resetHoldClock(state);
+  if (state.setIndex >= item.dose.sets) {
     handlers.onFinishExercise(
       restBeforeNextExercise(stopReason, state.workIndex, planned.work.length, item.restSeconds),
     );
@@ -342,12 +346,22 @@ export function completeSet(
   beginRest(state, handlers, item.restSeconds);
 }
 
-/** How many reps/seconds to store. Skip → 0; otherwise the on-screen log value. */
-function completedRepsForStop(stopReason: SetStopReason, logValue: number): number {
-  if (stopReason === "skipped") {
-    return 0;
-  }
-  return logValue;
+/** A skip adds no set to the log, then advances like a finished exercise. */
+function finishSkippedExercise(
+  planned: PlannedSession,
+  state: ViewState,
+  handlers: SessionControlHandlers,
+  restSeconds: number,
+): void {
+  resetHoldClock(state);
+  handlers.onFinishExercise(
+    restBeforeNextExercise("skipped", state.workIndex, planned.work.length, restSeconds),
+  );
+}
+
+function resetHoldClock(state: ViewState): void {
+  state.holdClockStopped = false;
+  state.holdLiveSeconds = 0;
 }
 
 function isHoldEffort(exerciseId: string): boolean {
@@ -411,14 +425,6 @@ function announceSetLoggedIfCompleted(
   if (stopReason === "completed" && !skipSetLoggedVoice) {
     void speakCoachLine("set_logged");
   }
-}
-
-function isLastSetOrSkipped(
-  setIndex: number,
-  totalSets: number,
-  stopReason: SetStopReason,
-): boolean {
-  return setIndex >= totalSets || stopReason === "skipped";
 }
 
 /** Rest after the last set of an exercise only when another exercise follows and the set was not skipped. */

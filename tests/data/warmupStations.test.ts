@@ -138,14 +138,38 @@ describe("warmupStations", () => {
     const ramps = WARMUP_STATIONS.filter((station) => station.phase === "potentiate");
     expect(ramps.length).toBeGreaterThan(0);
     for (const station of ramps) {
-      const easy = station.cues.filter((cue) => cue === RAMP_CUE || cue === RAMP_HOLD_CUE);
+      const easy = station.extraCues.filter((cue) => cue === RAMP_CUE || cue === RAMP_HOLD_CUE);
       expect(easy, station.id).toHaveLength(1);
     }
-    expect(requireWarmupStation("wger_1948").cues).toContain(
+    expect(requireWarmupStation("wger_1948").extraCues).toContain(
       "High box — stop well short of a full pistol",
     );
-    expect(requireWarmupStation("ntc_chest_to_wall_handstand").cues).toContain(RAMP_HOLD_CUE);
-    expect(requireWarmupStation("pullup_ramp").cues).toContain(RAMP_CUE);
+    expect(requireWarmupStation("ntc_chest_to_wall_handstand").extraCues).toContain(RAMP_HOLD_CUE);
+    expect(requireWarmupStation("pullup_ramp").extraCues).toContain(RAMP_CUE);
+  });
+
+  it("keeps extra recommendations separate from Library form cues", () => {
+    const pullupSets = requireWarmupStation("pullup_ramp_sets");
+    expect(pullupSets.extraCues).toEqual([
+      RAMP_CUE,
+      "2 easy sets at ≤50% of your max reps",
+      "Rest 20 s between",
+    ]);
+    expect(pullupSets.cues).toEqual(EXERCISE_GRAPH.pullup?.cues);
+    for (const extra of pullupSets.extraCues) {
+      expect(pullupSets.cues, extra).not.toContain(extra);
+    }
+
+    const jacks = requireWarmupStation("ntc_jumping_jacks");
+    expect(jacks.extraCues).toEqual([]);
+    expect(jacks.cues).toEqual(EXERCISE_GRAPH.ntc_jumping_jacks?.cues);
+
+    const cool = requireWarmupStation("fedb_childs_pose_cooldown");
+    expect(cool.extraCues).toEqual(["Arms long to stretch the lats; two 30 s holds"]);
+    expect(cool.cues).toEqual(EXERCISE_GRAPH.fedb_childs_pose?.cues);
+    for (const extra of cool.extraCues) {
+      expect(cool.cues, extra).not.toContain(extra);
+    }
   });
 
   it("never puts a target, or the first work move's max hold, in any level", () => {
@@ -315,7 +339,8 @@ describe("per-side stations", () => {
     );
     expect(perSide.length).toBeGreaterThan(15);
     for (const station of perSide) {
-      expect(station.cues.join(" "), station.id).toMatch(/per (side|leg)|each side|one side|change leg/i);
+      const lines = [...station.cues, ...station.extraCues].join(" ");
+      expect(lines, station.id).toMatch(/per (side|leg)|each side|one side|change leg/i);
     }
   });
 

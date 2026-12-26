@@ -14,6 +14,24 @@ function exercise(id: string, pattern: Exercise["pattern"]): Exercise {
   };
 }
 
+function loggedSet(input: {
+  exerciseId: string;
+  setIndex: number;
+  completedReps: number;
+  stopReason: "completed" | "skipped";
+  loggedAt: string;
+  prescribedReps?: number;
+}): NonNullable<HistoryEntry["sets"]>[number] {
+  return {
+    exerciseId: input.exerciseId,
+    setIndex: input.setIndex,
+    prescribedReps: input.prescribedReps ?? 8,
+    completedReps: input.completedReps,
+    loggedAt: input.loggedAt,
+    stopReason: input.stopReason,
+  };
+}
+
 const graph = {
   a: exercise("a", "vertical_pull"),
   b: exercise("b", "horizontal_pull"),
@@ -200,6 +218,89 @@ describe("buildHistorySessionBlocks", () => {
       graph,
       filter: { kind: "exercise", exerciseId: "a" },
     });
+    expect(blocks).toHaveLength(0);
+  });
+
+  it("omits an exercise whose recorded sets are all skipped or 0", () => {
+    const session: HistoryEntry = {
+      ...sessionWithSets,
+      sets: [
+        loggedSet({
+          exerciseId: "a",
+          setIndex: 1,
+          completedReps: 20,
+          stopReason: "completed",
+          loggedAt: "2026-11-17T08:50:00.000Z",
+        }),
+        loggedSet({
+          exerciseId: "b",
+          setIndex: 1,
+          completedReps: 0,
+          stopReason: "skipped",
+          loggedAt: "2026-11-17T08:56:00.000Z",
+          prescribedReps: 10,
+        }),
+      ],
+    };
+    const { blocks } = buildHistorySessionBlocks({ history: [session], graph });
+    expect(blocks[0]?.exercises.map((e) => e.exerciseId)).toEqual(["a"]);
+    expect(blocks[0]?.exercises[0]?.completedRepsBySet).toEqual([20]);
+  });
+
+  it("keeps real completed sets on a mixed exercise and drops zero/skipped rows", () => {
+    const session: HistoryEntry = {
+      ...sessionWithSets,
+      sets: [
+        loggedSet({
+          exerciseId: "a",
+          setIndex: 1,
+          completedReps: 20,
+          stopReason: "completed",
+          loggedAt: "2026-11-17T08:50:00.000Z",
+        }),
+        loggedSet({
+          exerciseId: "a",
+          setIndex: 2,
+          completedReps: 0,
+          stopReason: "skipped",
+          loggedAt: "2026-11-17T08:52:00.000Z",
+        }),
+        loggedSet({
+          exerciseId: "b",
+          setIndex: 1,
+          completedReps: 0,
+          stopReason: "completed",
+          loggedAt: "2026-11-17T08:56:00.000Z",
+          prescribedReps: 10,
+        }),
+      ],
+    };
+    const { blocks } = buildHistorySessionBlocks({ history: [session], graph });
+    expect(blocks[0]?.exercises.map((e) => e.exerciseId)).toEqual(["a"]);
+    expect(blocks[0]?.exercises[0]?.completedRepsBySet).toEqual([20]);
+  });
+
+  it("drops a session saved with no sets because every move was skipped", () => {
+    const session: HistoryEntry = { ...olderSession, setCount: 0, sets: [] };
+    const { blocks } = buildHistorySessionBlocks({ history: [session], graph });
+    expect(blocks).toHaveLength(0);
+  });
+
+  it("drops a session whose recorded sets are all skipped or 0", () => {
+    const session: HistoryEntry = {
+      ...olderSession,
+      sets: [
+        loggedSet({
+          exerciseId: "b",
+          setIndex: 1,
+          completedReps: 0,
+          stopReason: "skipped",
+          loggedAt: "2026-11-16T08:50:00.000Z",
+          prescribedReps: 5,
+        }),
+      ],
+    };
+    const { blocks } = buildHistorySessionBlocks({ history: [session], graph });
     expect(blocks).toHaveLength(0);
   });
 });
