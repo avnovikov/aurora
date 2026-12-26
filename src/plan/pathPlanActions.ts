@@ -61,6 +61,9 @@ interface GenerateTowardInput {
   random?: () => number;
 }
 
+/** Nothing on the way to a goal can be given to this athlete; the message says so (#443). */
+export class NoPathStepError extends Error {}
+
 /**
  * Insert the level-appropriate chain step into a chosen plan day slot.
  * Stays in that procedure until the athlete advances and re-generates / re-adds.
@@ -202,6 +205,9 @@ function familyWorkingStep(
   const rung = currentRungs(exerciseId, context)[0];
   if (rung) {
     return toWorkingStep(requireExercise(rung.exerciseId));
+  }
+  if (pathForGoal(exerciseId)) {
+    throw new NoPathStepError(`No step toward ${displayNameOf(exerciseId, EXERCISE_GRAPH)} fits your equipment, joints and exclusions`);
   }
   const familyId = familyOf(exerciseId, context);
   if (!familyId) {

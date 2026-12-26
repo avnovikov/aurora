@@ -12,6 +12,7 @@ import type { AthleteState } from "./dayPreview";
 import { excludeExercise, loadExcluded, restoreExercise } from "./exclusions";
 import type { BlockKind } from "./generateBlock";
 import { easierOnPath, isWithinReach } from "./goalRung";
+import { goalOfSlot } from "./goalSlot";
 import { canBeGiven, easierStep, familyOf } from "./ladderSteps";
 import { getPlanDay, replaceDaySlotExercise, setDaySlotAllowConsecutiveRepeat, setDaySlotGoalStep } from "./planDays";
 import {
@@ -53,7 +54,9 @@ function substitutes(
 
 /** Whether a day's slot works toward a goal along its path (#443). */
 function isGoalSlot(templateId: string, slotId: string): boolean {
-  return getPlanDay(templateId)?.slots.find(({ id }) => id === slotId)?.goalId !== undefined;
+  const day = getPlanDay(templateId);
+  const slot = day?.slots.find(({ id }) => id === slotId);
+  return day !== undefined && slot !== undefined && goalOfSlot(day, slot) !== undefined;
 }
 
 /**
@@ -163,8 +166,11 @@ export function excludeFromDay(input: {
   const excluded = excludeExercise(exercise.id);
   // Aurora picks this substitute, not the athlete, so it is a plannable move only.
   const state = { ...input.state, excluded };
+  const stepBelow = isGoalSlot(input.templateId, input.slotId)
+    ? easierOnPath(exercise.id, state, new Set(input.dayExerciseIds))
+    : undefined;
   const substitute =
-    easierOnPath(exercise.id, state, new Set(input.dayExerciseIds)) ??
+    stepBelow ??
     substitutes(exercise.id, state, input.dayExerciseIds ?? [], false).find(({ id }) => isWithinReach(id, state));
   if (substitute) {
     setDayExercise(input.templateId, input.slotId, substitute.id);

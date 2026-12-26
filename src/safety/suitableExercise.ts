@@ -140,6 +140,15 @@ export function isUsableByAthlete(
   return !assessExercise(exercise.name, history).avoid;
 }
 
+function unsuitableNotes(isExcluded: boolean, missing: readonly EquipmentId[]): string[] {
+  const note = isExcluded ? ["You excluded this move and no substitute was found"] : [];
+  return missing.length > 0 ? [...note, gearReason(missing)] : note;
+}
+
+function scoredStep(step: SeedExercise | undefined, history: readonly JointHistoryEntry[]): Scored | undefined {
+  return step && { candidate: step, cautions: assessExercise(step.name, history).cautions };
+}
+
 /**
  * Keeps the move when it suits this history, equipment and exclusions;
  * otherwise picks a plannable move of the same pattern that is not excluded,
@@ -149,14 +158,15 @@ export function isUsableByAthlete(
  * fewest cautions). Only a move the athlete excluded uses the ladder-aware
  * order, so adding exclusions cannot change any other prescription.
  * Keeps the original, with a note, when nothing suitable exists.
- * `stepDown`: the easier step of a goal path, used before any other move (#443).
+ * `goalStep`: the move is on a goal slot. Its path's easier step comes before
+ * any other move, and without one the order never prefers a harder move (#443).
  */
 export function chooseSuitableExercise(
   exercise: Candidate,
   history: readonly JointHistoryEntry[],
   equipment?: readonly EquipmentId[],
   excluded: readonly string[] = [],
-  stepDown?: SeedExercise,
+  goalStep?: { below?: SeedExercise },
 ): SuitableChoice {
   const own = assessExercise(exercise.name, history);
   const missing = missingGear(exercise, equipment);
@@ -166,14 +176,10 @@ export function chooseSuitableExercise(
   }
   const cause = causeOf(isExcluded, own.avoid);
   const candidates = usableAlternatives(exercise, history, equipment, excluded);
-  const order = cause === "excluded" ? byExclusionOrder(exercise) : byCautions;
-  const safe = stepDown
-    ? { candidate: stepDown, cautions: assessExercise(stepDown.name, history).cautions }
-    : [...candidates].sort(order)[0];
+  const order = cause === "excluded" || goalStep ? byExclusionOrder(exercise) : byCautions;
+  const safe = scoredStep(goalStep?.below, history) ?? [...candidates].sort(order)[0];
   if (!safe) {
-    const note = isExcluded ? ["You excluded this move and no substitute was found"] : [];
-    const gear = missing.length > 0 ? [gearReason(missing)] : [];
-    return { id: exercise.id, name: exercise.name, cause, cautions: [...note, ...gear, ...own.cautions] };
+    return { id: exercise.id, name: exercise.name, cause, cautions: [...unsuitableNotes(isExcluded, missing), ...own.cautions] };
   }
   return {
     id: safe.candidate.id,

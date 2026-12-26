@@ -1,5 +1,6 @@
 import { requireExercise } from "../data/exerciseGraph";
 import { LIBRARY_CATALOGUE } from "../data/libraryCatalogue";
+import { tierIndex } from "../domain/skillTier";
 import { SESSION_TEMPLATES, TEMPLATE_BY_ID, type SeedExercise } from "../data/seed";
 import type {
   BlockEmphasis,
@@ -145,7 +146,18 @@ function leadSpec(targetId: string, ctx: StepContext): LadderSlotSpec | undefine
     return undefined;
   }
   const exercise = requireExercise(targetId);
-  return { id: LEAD_SLOT, label: exercise.name, family, pattern: exercise.pattern };
+  const lead = { id: LEAD_SLOT, label: exercise.name, family, pattern: exercise.pattern };
+  return { ...lead, tooHard: harderThanGoal(exercise, family, ctx) };
+}
+
+/** Members of the goal's own ladder that are harder than the goal: no way to work toward it (#443). */
+function harderThanGoal(goal: SeedExercise, family: string, ctx: StepContext): string[] {
+  const members = usableMembers(family, ctx);
+  const rank = members.find(({ exercise }) => exercise.id === goal.id)?.rank;
+  const level = tierIndex(goal.difficulty ?? "beginner");
+  return members
+    .filter((member) => (rank !== undefined && member.rank > rank) || tierIndex(member.exercise.difficulty ?? "beginner") > level)
+    .map(({ exercise }) => exercise.id);
 }
 
 /**
@@ -176,7 +188,8 @@ interface Used {
   block: ReadonlySet<string>;
 }
 
-function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, ctx: StepContext, used: Used): LadderMember | undefined {
+function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, context: StepContext, used: Used): LadderMember | undefined {
+  const ctx = spec.tooHard ? { ...context, excluded: [...context.excluded, ...spec.tooHard] } : context;
   const inBlock = new Set([...used.day, ...used.block]);
   if (emphasis === "easier") {
     // Same working step A would take (ignore siblings), then one rung down; soft-avoid
@@ -273,11 +286,10 @@ function pickMoves(
 
 /** A goal's own slot keeps its move: variety rules must not trade it for another skill (#443). */
 function goalSlotFields(
-  { member, goalStep }: SlotPick,
+  { member }: SlotPick,
   target: string,
-): Pick<TemplateSlot, "label" | "goalId" | "goalStep" | "allowConsecutiveRepeat"> {
+): Pick<TemplateSlot, "label" | "goalId" | "allowConsecutiveRepeat"> {
   return {
-    ...(goalStep ? { goalStep } : {}),
     label: goalSlotLabel(target, member.exercise.id),
     goalId: target,
     allowConsecutiveRepeat: true,
@@ -296,6 +308,7 @@ function toSlots(
       id: `${dayId}_${spec.id}`,
       label: spec.label,
       ...(target && spec.id === LEAD_SLOT ? goalSlotFields(pick, target) : {}),
+      ...(pick.goalStep ? { goalStep: pick.goalStep } : {}),
       exerciseId: member.exercise.id,
       generatedExerciseId: member.exercise.id,
       pattern: member.exercise.pattern,

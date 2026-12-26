@@ -79,6 +79,8 @@ export function withSupport(picks: readonly SlotPick[], support: readonly SeedEx
       result[at] = {
         spec: { id: `support_${at}`, label: "Support", family: "", pattern: exercise.pattern },
         member: { exercise, rank: 0 },
+        // Support must not run ahead of the goal's own slot.
+        goalStep: "below",
       };
       replaced.add(at);
     }

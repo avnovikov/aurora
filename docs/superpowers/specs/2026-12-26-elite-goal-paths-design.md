@@ -1,6 +1,6 @@
 # Goal paths for elite skills
 
-[Issue #443](https://github.com/avnovikov/aurora/issues/443). Status: design for review; nothing is implemented.
+[Issue #443](https://github.com/avnovikov/aurora/issues/443). Status: rule and paths approved on 2026-12-26. The safety fix is PR #444; everything else is built on top of it.
 
 ## Decision
 
@@ -58,7 +58,7 @@ That is 29 new moves.
 
 **Not skills.** Ring Dip, L-Sit Dip and L-Sit Pull-Up already have their steps. The other elite pull-up, dip and push-up variations (typewriter, towel, Korean dip and so on) are hard versions of an ordinary ladder. They keep that ladder and gain the ceiling.
 
-Sources for moves outside the charts: [FitnessVolt one-arm pull-up](https://fitnessvolt.com/one-arm-pull-up/), [antranik.org support hold](https://antranik.org/support-hold/), [calisthenicsworld.org dragon flag](https://calisthenicsworld.org/best-calisthenics-core-exercise-dragon-flag/), [FitnessVolt dragon squat](https://fitnessvolt.com/dragon-squat-guide/), [Berg Movement 90-degree push-up](https://www.bergmovement.com/calisthenics-blog/90-degree-push-up-tutorial), [CrossFit ring training](https://www.crossfit.com/essentials/crossfit-ring-training-part-3). These were read as search extracts, not in full, so each is opened and checked before its path is coded.
+Sources for moves outside the charts: [FitnessVolt one-arm pull-up](https://fitnessvolt.com/one-arm-pull-up/), [antranik.org support hold](https://antranik.org/support-hold/), [calisthenicsworld.org dragon flag](https://calisthenicsworld.org/best-calisthenics-core-exercise-dragon-flag/), [FitnessVolt dragon squat](https://fitnessvolt.com/dragon-squat-guide/), [Berg Movement 90-degree push-up](https://www.bergmovement.com/calisthenics-blog/90-degree-push-up-tutorial), [CrossFit ring training](https://www.crossfit.com/essentials/crossfit-ring-training-part-3). The pages behind the coded paths and standards were then opened and read; the sources used for each move are in `tier-research.json`. Four sites could not be read (mpcalisthenics, yahoo, gmb.io, dragondoor), so nothing rests on them. No page gave numbers for the straight-arm frog stand, the wall handstand push-up negative or the advanced tuck and straddle front lever rows: their standards are derived from a neighbouring step by the #262 rule.
 
 ## Approaches considered
 
@@ -107,14 +107,35 @@ Each new move needs a name, cues, muscles, joints, equipment, description with s
 
 Two existing limits matter. German Hang and Skin the Cat have no standards, so the planner cannot give them; they need a hold or rep band. The planner also excludes band moves, so the assisted cross uses foot assistance.
 
+## Decisions made while building
+
+- **Path-only moves.** The 29 new moves, Skin the Cat and German Hang are never picked for an ordinary day, for variety or as an automatic substitute. They appear on a goal path or when picked by hand, so ordinary days keep their moves.
+- **Evidence partway up.** Results or an own level at the intermediate standard on a step make it the current step, even with nothing logged below it. The athlete is already past the steps before it.
+- **A prerequisite that cannot be trained** (no gear, a bad joint) is not skipped. The main slot stays on the step before the one that asks for it.
+- **Half-lay** means straight hips and bent knees in Aurora's text. Fitloop uses the name for bent hips.
+- **Published standards can disagree.** Four new pairs have an easier step whose own source asks for more than the next step's does. Neither side is changed to fit; `researchedStandards.test.ts` lists them as data questions.
+
+### Buttons and screens
+
+Everything that names or changes a step reads the same path:
+
+| Where | Behaviour |
+|---|---|
+| Library "Generate plan" and "Add to the plan" | Start at the current step |
+| Progress | Shows the current step, the next one and the steps left, prerequisites included |
+| Easier (plan and workout) | The step just below, even if already owned. The slot keeps it for that day |
+| Swap (plan and workout) | Equal and easier moves first. A later step, or a goal not reached yet, comes last |
+| Never again | The step below on the path, never a goal not reached yet |
+| A move excluded, or its gear removed, after the block was built | Planned as the step below |
+| A day saved before goal paths, with a goal move ahead of the athlete | Planned as the current step, unless the athlete picked the move |
+| "Add to the plan" when no step fits the gear, joints and exclusions | Says so and adds nothing |
+
+An ordinary slot never advances into a path-only step; it holds instead. Supporting moves hold for the block, so they cannot run ahead of the goal's own slot. A goal without a path (Tuck Planche, Pull-up) keeps its ladder, but its main slot is never harder than the goal. Pain on the day never swaps to a harder move when an equal or easier one exists.
+
 ## Delivery
 
-1. **Safety fix:** the ceiling, plan level no longer advancing a move, corrected links, honest labels. Fixes Full Planche for beginners. Front lever, flag and crosses still start too high until their paths land.
-2. **Path engine with planche and front lever,** including their 12 new moves.
-3. **Back lever, flag and crosses:** 7 new moves.
-4. **Everything else:** 10 new moves.
-
-Each slice is its own PR.
+1. **Safety fix** (PR #444): the ceiling, plan level no longer advancing a move, corrected links, honest labels.
+2. **Paths, engine, buttons and all 29 moves** in one PR on top of it. The paths share steps and prerequisites (the cross needs the levers, the planche and the press), so splitting them would leave goals starting too high in between.
 
 ## Testing
 

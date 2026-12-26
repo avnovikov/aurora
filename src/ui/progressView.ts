@@ -1,3 +1,4 @@
+import { loadAthleteState } from "./athleteState";
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import { SKILL_TIER_BLURBS, SKILL_TIERS, SKILL_TIER_LABELS } from "../domain/skillTier";
 import type { Pattern } from "../domain/types";
@@ -42,7 +43,7 @@ export function renderProgressView(
     profileInput,
   );
   const weak = buildWeakLinkBoard({ graph, memories, planLevel });
-  const readiness = buildCurrentReadiness({ templates, graph, memories });
+  const readiness = buildCurrentReadiness({ templates, graph, memories, limits: loadAthleteState() });
 
   root.innerHTML = `
     <main class="shell progress-shell">

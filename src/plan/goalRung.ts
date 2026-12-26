@@ -36,9 +36,17 @@ function ownEvidence(id: string, ctx: RungContext): { exercise: SeedExercise; me
   return exercise && memory ? { exercise, memory: { ...memory, planTier: undefined } } : undefined;
 }
 
+/** Library entries for the same skill: owning either one counts. */
+const SAME_SKILL: Readonly<Record<string, string>> = {
+  hf_62: "wger_1742", // Full Back Lever, Back Lever
+  wger_1742: "hf_62",
+};
+
 function isOwned(id: string, ctx: RungContext): boolean {
-  const found = ownEvidence(id, ctx);
-  return found !== undefined && meetsStandard(found.exercise, found.memory);
+  return [id, SAME_SKILL[id]].some((entry) => {
+    const found = entry ? ownEvidence(entry, ctx) : undefined;
+    return found !== undefined && meetsStandard(found.exercise, found.memory);
+  });
 }
 
 /** Holding a step at the intermediate standard shows the steps below it are done. */

@@ -10,6 +10,7 @@ import {
 } from "../plan/dayEdits";
 import type { AthleteState } from "../plan/dayPreview";
 import { goalSlotLabel } from "../plan/goalLabel";
+import { goalOfSlot } from "../plan/goalSlot";
 import { getPlanDay } from "../plan/planDays";
 import { resolveTemplate } from "../plan/templates";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
@@ -139,7 +140,9 @@ function replaceLiveItem(
   exerciseId: string,
 ): { planned: PlannedSession; next: PlannedWorkItem } {
   const replaced = replaceWorkMove(item, exerciseId, input);
-  const goalId = getPlanDay(input.planned.programId)?.slots.find(({ id }) => id === item.slotId)?.goalId;
+  const day = getPlanDay(input.planned.programId);
+  const slot = day?.slots.find(({ id }) => id === item.slotId);
+  const goalId = day && slot ? goalOfSlot(day, slot) : undefined;
   const next = goalId ? { ...replaced, label: goalSlotLabel(goalId, replaced.exerciseId) } : replaced;
   return {
     planned: withReplacedItem(input.planned, input.workIndex, next),

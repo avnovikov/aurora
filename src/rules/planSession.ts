@@ -1,4 +1,5 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { GOAL_PATH_ONLY } from "../data/goalPaths";
 import {
   STARTER_PROGRAM,
   type SeedExercise,
@@ -135,17 +136,23 @@ function pickWarmupLevel(
 }
 
 
-/** On a goal slot the path's neighbours replace the Library's, so it advances and regresses along the path (#443). */
+/** An ordinary slot never reaches a step kept for goal paths: it holds, or steps back past it (#443). */
+function withoutPathOnlyLinks(exercise: SeedExercise): SeedExercise {
+  let easierId = exercise.easierId;
+  while (easierId && GOAL_PATH_ONLY.has(easierId)) {
+    easierId = EXERCISE_GRAPH[easierId]?.easierId;
+  }
+  const { harderId } = exercise;
+  return { ...exercise, easierId, harderId: harderId && GOAL_PATH_ONLY.has(harderId) ? undefined : harderId };
+}
+
+/** On a goal slot the path's neighbours replace the Library's; a held slot ("below") never advances (#443). */
 function withGoalLinks(slot: SeedSlot, exercise: SeedExercise, context: SlotContext): SeedExercise {
   const links = slot.goalId ? goalLinks(slot.goalId, exercise.id, context) : undefined;
-  if (!links) {
-    return exercise;
-  }
-  return {
-    ...exercise,
-    easierId: links.belowId,
-    harderId: slot.goalStep === "below" ? undefined : links.nextId,
-  };
+  const linked = links
+    ? { ...exercise, easierId: links.belowId, harderId: links.nextId }
+    : withoutPathOnlyLinks(exercise);
+  return slot.goalStep === "below" ? { ...linked, harderId: undefined } : linked;
 }
 
 /** Label and next-step note of a goal slot, for the move really given. */
@@ -180,7 +187,7 @@ function planWorkItem(
     context.jointHistory,
     context.equipment,
     context.excluded,
-    slot.goalId ? easierOnPath(exercise.id, context) : undefined,
+    slot.goalId ? { below: easierOnPath(exercise.id, context) } : undefined,
   );
   const start = EXERCISE_GRAPH[baseCare.id] ?? exercise;
   const resolved = resolveSlot({

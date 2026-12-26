@@ -5,8 +5,10 @@ import type {
   ResolveInput,
   ResolveResult,
   RuleId,
+  SkillTier,
   WeakLink,
 } from "../domain/types";
+import { tierIndex } from "../domain/skillTier";
 import { hasTrainingSignal } from "../progress/chainMap";
 import { emptyMemory } from "../progress/levelEvidence";
 import { isUsableByAthlete } from "../safety/suitableExercise";
@@ -45,6 +47,10 @@ function canSelect(exercise: Exercise, input: ResolveInput): boolean {
   return isUsableByAthlete(exercise as Exercise & GearNeeds, jointHistory, equipment, excluded);
 }
 
+function levelOf(exercise: Exercise & { difficulty?: SkillTier }): number {
+  return tierIndex(exercise.difficulty ?? "beginner");
+}
+
 function painSwap(input: ResolveInput): Exercise | null {
   const { exercise, readiness, graph } = input;
   const painJoints = readiness.painJoints;
@@ -55,14 +61,15 @@ function painSwap(input: ResolveInput): Exercise | null {
   if (!hitsPain) {
     return null;
   }
-  const alternative = Object.values(graph).find(
+  const alternatives = Object.values(graph).filter(
     (candidate) =>
       candidate.id !== exercise.id &&
       candidate.pattern === exercise.pattern &&
       !candidate.joints.some((j) => painJoints.includes(j)) &&
       canSelect(candidate, input),
   );
-  return alternative ?? null;
+  // Never answer pain with a harder move when an equal or easier one is there (#443).
+  return alternatives.find((item) => levelOf(item) <= levelOf(exercise)) ?? alternatives[0] ?? null;
 }
 
 function pickWeakLink(
