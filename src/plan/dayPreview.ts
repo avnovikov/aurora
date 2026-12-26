@@ -26,7 +26,7 @@ export interface PreviewItem {
   name: string;
   /** "4 × 8" or "3 × 30 s". */
   dose: string;
-  /** Why the planner changed the stored move, when it did. */
+  /** Why the planner changed the stored move, when it did, and what comes next on a goal path. */
   note?: string;
   /** One-sentence description from the Library, shown when the row is opened. */
   summary?: string;
@@ -59,7 +59,13 @@ function changeNote(item: PlannedWorkItem): string | undefined {
     return undefined;
   }
   const parts = item.reason.split(" · ").filter((part) => CHANGE_WORDS.test(part));
-  return parts.length > 0 ? parts.join(" · ") : item.reason;
+  const reason = item.reason.split(" · ").filter((part) => !part.startsWith("Next: ")).join(" · ");
+  return parts.length > 0 ? parts.join(" · ") : reason;
+}
+
+/** The goal slot's "Next: …" part: also how to skip ahead, so it belongs on the plan (#443). */
+function nextStepNote(item: PlannedWorkItem): string | undefined {
+  return item.reason.split(" · ").find((part) => part.startsWith("Next: "));
 }
 
 /**
@@ -84,7 +90,7 @@ function toPreviewItem(item: PlannedWorkItem): PreviewItem {
     exerciseId: item.exerciseId,
     name: displayExerciseName(item.exerciseName),
     dose: doseLabel(item),
-    note: changeNote(item),
+    note: [changeNote(item), nextStepNote(item)].filter(Boolean).join(" · ") || undefined,
     summary: item.summary,
     cautions: item.cautions,
   };

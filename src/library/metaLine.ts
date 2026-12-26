@@ -26,7 +26,7 @@ function exerciseMetaParts(exercise: SeedExercise): MetaPart[] {
     { text: area ? (AREAS.find((item) => item.id === area)?.label ?? area) : "" },
     { text: muscles },
     { text: exercise.difficulty ? SKILL_TIER_LABELS[exercise.difficulty] : "", isLevel: true },
-    { text: exercise.requires?.length ? `needs ${exercise.requires.join(", ")}` : "" },
+    { text: exercise.requires?.length ? `needs ${exercise.requires.join(", ").replaceAll("_", " ")}` : "" },
   ].filter((part) => part.text);
 }
 

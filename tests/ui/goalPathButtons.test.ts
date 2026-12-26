@@ -142,6 +142,11 @@ describe("days on a goal path stay with the athlete (#443 review)", () => {
     expect(lead(withLead(planche(state), { exerciseId: TUCK }), state)).toBe(TUCK);
   });
 
+  it("the plan row says what comes next and how to skip ahead", () => {
+    const state = athlete();
+    expect(previewDay(planche(state), state)[0]!.note).toMatch(/^Next: Straight-Arm Frog Stand, .*Set your level on it in the Library$/);
+  });
+
   it("support never runs ahead of the goal's own slot", () => {
     const state = athlete({ memories: owned("hf_31"), level: "elite" });
     expect(previewDay(planche(state), state).map(({ exerciseId }) => exerciseId)).not.toContain(TUCK);
