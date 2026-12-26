@@ -25,7 +25,7 @@ const REACH = 125.4;
 /** Pelvis to ankle with the knee straight. */
 const LEG = 173.6;
 /** Shoulder offset from the chest in front view. */
-const SHOULDER_SIDE = 22;
+export const SHOULDER_SIDE = 22;
 const UPPER_ARM = 60;
 /** Forearm plus hand: elbow to fingertip with the wrist straight. */
 const LOWER_ARM = 66;
@@ -34,7 +34,7 @@ const LOWER_ARM = 66;
  * Elbow for a bent arm: UPPER_ARM from the shoulder and LOWER_ARM from the
  * fingertip. `pick` chooses between the two solutions.
  */
-function elbowBetween(shoulder: Point, hand: Point, pick: (a: Point, b: Point) => Point): Point {
+export function elbowBetween(shoulder: Point, hand: Point, pick: (a: Point, b: Point) => Point): Point {
   const d = Math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1]);
   const a = (UPPER_ARM ** 2 - LOWER_ARM ** 2 + d ** 2) / (2 * d);
   const h = Math.sqrt(Math.max(0, UPPER_ARM ** 2 - a ** 2));
@@ -44,8 +44,8 @@ function elbowBetween(shoulder: Point, hand: Point, pick: (a: Point, b: Point) =
 }
 
 const lower = (a: Point, b: Point): Point => (a[1] > b[1] ? a : b);
-const leftmost = (a: Point, b: Point): Point => (a[0] < b[0] ? a : b);
-const rightmost = (a: Point, b: Point): Point => (a[0] > b[0] ? a : b);
+export const leftmost = (a: Point, b: Point): Point => (a[0] < b[0] ? a : b);
+export const rightmost = (a: Point, b: Point): Point => (a[0] > b[0] ? a : b);
 
 /** Knees pinned on the hip→ankle line, so straight legs never kink. */
 function straightKnee(hip: Point, ankle: Point): { at: Point } {
@@ -105,7 +105,7 @@ const ONE_HAND: Point = [0, BAR_Y];
  * the free (far) arm hangs relaxed by the side. `shoulderY` sets the height
  * of the working shoulder; `cx` the chest's sideways position.
  */
-function oneArm(cx: number, shoulderY: number, headDrop = 0): Pose {
+export function oneArm(cx: number, shoulderY: number, headDrop = 0): Pose {
   const pelvisY = shoulderY + 98;
   const shoulder: Point = [cx - SHOULDER_SIDE, shoulderY];
   const freeShoulder: Point = [cx + SHOULDER_SIDE, shoulderY];
@@ -128,7 +128,7 @@ function oneArm(cx: number, shoulderY: number, headDrop = 0): Pose {
 const LOCKED = 125.9;
 
 /** Shoulder height of a straight one-arm hang with the chest at `cx`. */
-const oneArmHangShoulder = (cx: number): number => round(BAR_Y + Math.sqrt(LOCKED ** 2 - (cx - SHOULDER_SIDE) ** 2));
+export const oneArmHangShoulder = (cx: number): number => round(BAR_Y + Math.sqrt(LOCKED ** 2 - (cx - SHOULDER_SIDE) ** 2));
 
 // ---------------------------------------------------------------- side view
 

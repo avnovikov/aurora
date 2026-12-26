@@ -25,7 +25,7 @@ const MU_HAND: Point = onStrap(MU_ANCHOR, MU_STRAP, 0);
  * (66, with the hand) from the hand. Of the two places it can sit, the one further
  * back (-x) when `behind`, else further forward. A reach at or past the arm's length gives the straight arm.
  */
-function elbowFor(shoulder: Point, hand: Point, behind = true): Point {
+export function elbowFor(shoulder: Point, hand: Point, behind = true): Point {
   const upper = 60;
   const lower = 66;
   const d = Math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1]);

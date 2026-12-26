@@ -700,7 +700,17 @@ export const GENERATED_DOODLES: Record<string, string> = {
   "wger_1234": "/doodles/doodle-dumbbell-single-leg-hip-thrust.svg",
   "wger_2661": "/doodles/doodle-dumbbell-calf-raise.svg",
   "wger_490": "/doodles/doodle-renegade-row.svg",
-  "wger_722": "/doodles/doodle-weighted-step-ups.svg"
+  "wger_722": "/doodles/doodle-weighted-step-ups.svg",
+  "ntc_advanced_tuck_front_lever": "/doodles/doodle-advanced-tuck-front-lever.svg",
+  "ntc_straddle_front_lever": "/doodles/doodle-straddle-front-lever.svg",
+  "ntc_half_lay_front_lever": "/doodles/doodle-half-lay-front-lever.svg",
+  "ntc_tuck_front_lever_row": "/doodles/doodle-tuck-front-lever-row.svg",
+  "ntc_advanced_tuck_front_lever_row": "/doodles/doodle-advanced-tuck-front-lever-row.svg",
+  "ntc_straddle_front_lever_row": "/doodles/doodle-straddle-front-lever-row.svg",
+  "ntc_advanced_tuck_back_lever": "/doodles/doodle-advanced-tuck-back-lever.svg",
+  "ntc_straddle_back_lever": "/doodles/doodle-straddle-back-lever.svg",
+  "ntc_muscle_up_negative": "/doodles/doodle-muscle-up-negative.svg",
+  "ntc_one_arm_negative_pull_up": "/doodles/doodle-one-arm-negative-pull-up.svg"
 };
 
 /** Ids whose animation replaces a hand-drawn doodle (spec `replaces: true`). */
