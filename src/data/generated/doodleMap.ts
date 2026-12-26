@@ -710,7 +710,15 @@ export const GENERATED_DOODLES: Record<string, string> = {
   "ntc_advanced_tuck_back_lever": "/doodles/doodle-advanced-tuck-back-lever.svg",
   "ntc_straddle_back_lever": "/doodles/doodle-straddle-back-lever.svg",
   "ntc_muscle_up_negative": "/doodles/doodle-muscle-up-negative.svg",
-  "ntc_one_arm_negative_pull_up": "/doodles/doodle-one-arm-negative-pull-up.svg"
+  "ntc_one_arm_negative_pull_up": "/doodles/doodle-one-arm-negative-pull-up.svg",
+  "ntc_tuck_human_flag": "/doodles/doodle-tuck-human-flag.svg",
+  "ntc_advanced_tuck_human_flag": "/doodles/doodle-advanced-tuck-human-flag.svg",
+  "ntc_straddle_human_flag": "/doodles/doodle-straddle-human-flag.svg",
+  "ntc_foot_assisted_iron_cross": "/doodles/doodle-foot-assisted-iron-cross.svg",
+  "ntc_high_v_sit": "/doodles/doodle-high-v-sit.svg",
+  "ntc_tuck_dragon_flag": "/doodles/doodle-tuck-dragon-flag.svg",
+  "ntc_one_leg_dragon_flag": "/doodles/doodle-one-leg-dragon-flag.svg",
+  "ntc_elevated_dragon_squat": "/doodles/doodle-elevated-dragon-squat.svg"
 };
 
 /** Ids whose animation replaces a hand-drawn doodle (spec `replaces: true`). */

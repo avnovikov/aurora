@@ -63,15 +63,17 @@ export function strapAttach<P extends readonly number[]>(spec: DoodleSpec, pose:
 }
 
 /**
- * Where a strap hangs from on this panel. Side (and a single `view: "front"`
- * spec, whose anchor is in front-panel coordinates): the spec's anchor. Front panel of two views: the
+ * Where a strap hangs from on this panel. Side: the spec's anchor. A single
+ * `view: "front"` spec: its anchor (in front-panel coordinates), or with a
+ * `straps.width` one anchor that far either side of it. Front panel of two views: the
  * anchor's height, `straps.width` either side of the centre line, or (no
  * width) straight above where the strap's hand (or knee) is in the first
  * sample. Either way the anchor is fixed over the loop.
  */
 export function strapAnchor(spec: DoodleSpec, poses: Solved[], side: Side, panel: Panel): Point {
   const { anchor, width } = spec.straps!;
-  if (panel === "side" || (spec.view === "front" && !spec.views)) return anchor;
+  if (spec.view === "front" && !spec.views) return [anchor[0] + zOut(side) * (width ?? 0), anchor[1]];
+  if (panel === "side") return anchor;
   if (width !== undefined) return [zOut(side) * width, anchor[1]];
   return [strapAttach(spec, poses[0], side)[0], anchor[1]];
 }
