@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PLAN_QUEUE, SESSION_TEMPLATES, templateToStarter } from "../../src/data/seed";
 import type { Readiness } from "../../src/domain/types";
 import { requireExercise } from "../../src/data/exerciseGraph";
+import { displayExerciseName } from "../../src/library/displayName";
 import { easierChoice, undoExclude } from "../../src/plan/dayEdits";
 import { excludeExercise, loadExcluded } from "../../src/plan/exclusions";
 import type { AthleteState } from "../../src/plan/dayPreview";
@@ -108,6 +109,23 @@ describe("applyEasierWork", () => {
     expect(result.status).toMatch(/^Easier:/);
     expect(result.planned.work[index]!.exerciseId).toBe(pick.id);
     expect(resolveTemplate(planned.programId).slots.find((slot) => slot.id === before.slotId)!.exerciseId).toBe(pick.id);
+  });
+
+  it("says there is no easier step for the displayed move and leaves the row unchanged", () => {
+    const planned = planLegs();
+    const state = athlete();
+    const index = planned.work.findIndex((item, workIndex) =>
+      easierChoice(item.exerciseId, state, dayExerciseIds(planned, workIndex)) === undefined,
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const before = planned.work[index]!;
+    const result = applyEasierWork({ planned, workIndex: index, athlete: state });
+    expect(result.finishExercise).toBe(false);
+    expect(result.unchanged).toBe(true);
+    expect(result.status).toBe(
+      `No easier step for ${displayExerciseName(requireExercise(before.exerciseId).name)}`,
+    );
+    expect(result.planned.work[index]!.exerciseId).toBe(before.exerciseId);
   });
 });
 

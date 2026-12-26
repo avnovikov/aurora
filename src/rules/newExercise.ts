@@ -72,7 +72,7 @@ function swapSlotToNeverLogged<T extends NeverLoggedWorkItem>(
 ): T[] | null {
   const item = work[index]!;
   const slot = slots.find((entry) => entry.id === item.slotId);
-  if (!slot || slot.pinned) {
+  if (!slot || slot.pinned || slot.allowConsecutiveRepeat) {
     return null;
   }
   const usedToday = usedExerciseIdsExcept(work, index);

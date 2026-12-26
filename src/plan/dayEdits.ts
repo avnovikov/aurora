@@ -11,8 +11,15 @@ import type { AthleteState } from "./dayPreview";
 import { excludeExercise, loadExcluded, restoreExercise } from "./exclusions";
 import type { BlockKind } from "./generateBlock";
 import { canBeGiven, easierStep, familyOf } from "./ladderSteps";
-import { getPlanDay, replaceDaySlotExercise } from "./planDays";
-import { clearSlotExercise, setSlotExercise, slotExerciseOverride } from "./templates";
+import { getPlanDay, replaceDaySlotExercise, setDaySlotAllowConsecutiveRepeat } from "./planDays";
+import {
+  clearSlotAllowConsecutiveRepeat,
+  clearSlotExercise,
+  findTemplate,
+  setSlotAllowConsecutiveRepeat,
+  setSlotExercise,
+  slotExerciseOverride,
+} from "./templates";
 
 const SWAP_CHOICES = 8;
 
@@ -53,14 +60,29 @@ interface StoredSlot {
   generated: boolean;
   /** For a seed day, undefined means "no saved edit: the seed move". */
   exerciseId: string | undefined;
+  allowConsecutiveRepeat: boolean | undefined;
 }
 
 function storedSlot(templateId: string, slotId: string): StoredSlot {
   const day = getPlanDay(templateId);
   if (day) {
-    return { templateId, slotId, generated: true, exerciseId: day.slots.find((slot) => slot.id === slotId)?.exerciseId };
+    const slot = day.slots.find((row) => row.id === slotId);
+    return {
+      templateId,
+      slotId,
+      generated: true,
+      exerciseId: slot?.exerciseId,
+      allowConsecutiveRepeat: slot?.allowConsecutiveRepeat,
+    };
   }
-  return { templateId, slotId, generated: false, exerciseId: slotExerciseOverride(templateId, slotId) };
+  const slot = findTemplate(templateId)?.slots.find((row) => row.id === slotId);
+  return {
+    templateId,
+    slotId,
+    generated: false,
+    exerciseId: slotExerciseOverride(templateId, slotId),
+    allowConsecutiveRepeat: slot?.allowConsecutiveRepeat,
+  };
 }
 
 function restoreSlot(saved: StoredSlot): void {
@@ -68,12 +90,18 @@ function restoreSlot(saved: StoredSlot): void {
     if (saved.exerciseId) {
       replaceDaySlotExercise(saved.templateId, saved.slotId, saved.exerciseId);
     }
+    setDaySlotAllowConsecutiveRepeat(saved.templateId, saved.slotId, saved.allowConsecutiveRepeat);
     return;
   }
   if (saved.exerciseId) {
     setSlotExercise(saved.templateId, saved.slotId, saved.exerciseId);
   } else {
     clearSlotExercise(saved.templateId, saved.slotId);
+  }
+  if (saved.allowConsecutiveRepeat === undefined) {
+    clearSlotAllowConsecutiveRepeat(saved.templateId, saved.slotId);
+  } else {
+    setSlotAllowConsecutiveRepeat(saved.templateId, saved.slotId, saved.allowConsecutiveRepeat);
   }
 }
 
@@ -188,7 +216,22 @@ export function easierInDay(input: {
     throw new Error("No easier step");
   }
   setDayExercise(input.templateId, input.slotId, to.id);
+  holdEasierSlot(input.templateId, input.slotId);
   return { fromName: displayExerciseName(from.name), toName: displayExerciseName(to.name) };
+}
+
+/** Status copy when Easier has nowhere to go. */
+export function noEasierStepMessage(moveName: string): string {
+  return `No easier step for ${moveName}`;
+}
+
+/** Hold the easier pick so variety and never-logged swaps cannot remap the slot. */
+function holdEasierSlot(templateId: string, slotId: string): void {
+  if (getPlanDay(templateId)) {
+    setDaySlotAllowConsecutiveRepeat(templateId, slotId, true);
+    return;
+  }
+  setSlotAllowConsecutiveRepeat(templateId, slotId, true);
 }
 
 /**

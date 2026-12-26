@@ -4,6 +4,7 @@ import {
   easierChoice,
   easierInDay,
   excludeFromDay,
+  noEasierStepMessage,
   setDayExercise,
   type ExcludeUndo,
 } from "../plan/dayEdits";
@@ -27,6 +28,8 @@ export interface WorkAdjustResult {
   planned: PlannedSession;
   status: string;
   finishExercise: boolean;
+  /** Only a status to show: the move, set count and hold clock stay as they are. */
+  unchanged?: boolean;
   undo?: ExcludeUndo;
   /** Live item before Never again, for session Undo when still on this slot. */
   previousItem?: PlannedWorkItem;
@@ -163,6 +166,14 @@ function resultAfterPlanEdit(
 
 export function applyEasierWork(input: WorkAdjustInput): WorkAdjustResult {
   const item = currentItem(input);
+  if (!easierAvailable(input)) {
+    return {
+      planned: input.planned,
+      status: noEasierStepMessage(displayExerciseName(item.exerciseName)),
+      finishExercise: false,
+      unchanged: true,
+    };
+  }
   const names = easierInDay(dayEditArgs(input, item));
   return resultAfterPlanEdit(input, item, `Easier: ${names.fromName} → ${names.toName}`);
 }

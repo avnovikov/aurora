@@ -219,13 +219,14 @@ describe("Plan page", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("disables Easier with a reason when a move has no easier step", () => {
+  it("keeps Easier tappable when a move has no easier step", () => {
     const html = planPageHtml(model());
     const hinge = rowOf(html, "legs_hinge");
-    expect(hinge).toMatch(/data-easier aria-disabled="true"/);
-    const reasonId = hinge.match(/aria-describedby="([^"]+-no-easier)"/)![1];
-    expect(hinge).toContain(`id="${reasonId}">No easier step</span>`);
+    expect(hinge).toContain("data-easier");
+    expect(hinge).not.toMatch(/data-easier[^>]*aria-disabled="true"/);
+    expect(hinge).not.toContain("No easier step");
     const split = rowOf(html, "legs_split");
+    expect(split).toContain("data-easier");
     expect(split).not.toContain("aria-disabled");
   });
 

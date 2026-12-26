@@ -74,12 +74,10 @@ export function savePlanDays(days: readonly SessionTemplate[]): void {
   saveDays(current);
 }
 
-/** Point one slot of a generated day at a different exercise. */
-export function replaceDaySlotExercise(
+function requireGeneratedDay(
   templateId: string,
   slotId: string,
-  exerciseId: string,
-): SessionTemplate {
+): { days: Record<string, SessionTemplate>; day: SessionTemplate } {
   const days = loadDays();
   const day = days[templateId];
   if (!day) {
@@ -88,13 +86,68 @@ export function replaceDaySlotExercise(
   if (!day.slots.some((slot) => slot.id === slotId)) {
     throw new Error(`Unknown slot ${slotId} in ${templateId}`);
   }
-  const next: SessionTemplate = {
-    ...day,
-    slots: day.slots.map((slot) => (slot.id === slotId ? { ...slot, exerciseId } : slot)),
-  };
+  return { days, day };
+}
+
+function saveGeneratedDay(
+  days: Record<string, SessionTemplate>,
+  templateId: string,
+  next: SessionTemplate,
+): SessionTemplate {
   days[templateId] = next;
   saveDays(days);
   return structuredClone(next);
+}
+
+function mapDaySlot(
+  day: SessionTemplate,
+  slotId: string,
+  update: (slot: SessionTemplate["slots"][number]) => SessionTemplate["slots"][number],
+): SessionTemplate {
+  return {
+    ...day,
+    slots: day.slots.map((slot) => (slot.id === slotId ? update(slot) : slot)),
+  };
+}
+
+/** Point one slot of a generated day at a different exercise. */
+export function replaceDaySlotExercise(
+  templateId: string,
+  slotId: string,
+  exerciseId: string,
+): SessionTemplate {
+  const { days, day } = requireGeneratedDay(templateId, slotId);
+  return saveGeneratedDay(days, templateId, mapDaySlot(day, slotId, (slot) => ({ ...slot, exerciseId })));
+}
+
+function withoutConsecutiveRepeat(slot: SessionTemplate["slots"][number]): SessionTemplate["slots"][number] {
+  const next = { ...slot };
+  delete next.allowConsecutiveRepeat;
+  return next;
+}
+
+function heldOrReleasedSlot(
+  slot: SessionTemplate["slots"][number],
+  allow: boolean | undefined,
+): SessionTemplate["slots"][number] {
+  if (allow === undefined) {
+    return withoutConsecutiveRepeat(slot);
+  }
+  return { ...slot, allowConsecutiveRepeat: allow };
+}
+
+/** Hold or release one generated-day slot so variety cannot remap the stored move. */
+export function setDaySlotAllowConsecutiveRepeat(
+  templateId: string,
+  slotId: string,
+  allow: boolean | undefined,
+): SessionTemplate {
+  const { days, day } = requireGeneratedDay(templateId, slotId);
+  return saveGeneratedDay(
+    days,
+    templateId,
+    mapDaySlot(day, slotId, (slot) => heldOrReleasedSlot(slot, allow)),
+  );
 }
 
 /** Drop generated days nothing refers to any more (queue items, override). */

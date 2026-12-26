@@ -44,7 +44,6 @@ import "../styles/session.css";
 
 /** Mid-session Swap / Easier / Skip today / Never again controls on the work stage. */
 export interface WorkAdjustUi {
-  easierAvailable: boolean;
   swapOpen: boolean;
   swapOptions: readonly { id: string; name: string }[];
   status?: string;
@@ -75,9 +74,6 @@ export function shellHtml(
     </main>
   `;
 }
-
-/** Visually-hidden “No easier step” copy when Easier is disabled. */
-const EASIER_REASON_ID = "work-no-easier";
 
 type HoldBarOptions = {
   holdStop: boolean;
@@ -598,18 +594,6 @@ function workAdjustAction(dataAttr: string, label: string, move: string, extra =
   return `<button type="button" class="btn-quiet" ${dataAttr}${extra} aria-label="${escapeHtml(label)}: ${escapeHtml(move)}">${label}</button>`;
 }
 
-function easierAdjustHtml(available: boolean, move: string): string {
-  if (available) {
-    return workAdjustAction("data-work-easier", "Easier", move);
-  }
-  return `${workAdjustAction(
-    "data-work-easier",
-    "Easier",
-    move,
-    ` aria-disabled="true" aria-describedby="${EASIER_REASON_ID}"`,
-  )}<span class="visually-hidden" id="${EASIER_REASON_ID}">No easier step</span>`;
-}
-
 function swapPicksHtml(adjust: WorkAdjustUi): string {
   if (!adjust.swapOpen) {
     return "";
@@ -657,7 +641,7 @@ function workOutcomeActionsHtml(move: string): string {
 function workPlanEditActionsHtml(adjust: WorkAdjustUi, move: string): string {
   return `
         ${workAdjustAction("data-work-swap", "Swap", move, ` aria-pressed="${adjust.swapOpen ? "true" : "false"}"`)}
-        ${easierAdjustHtml(adjust.easierAvailable, move)}
+        ${workAdjustAction("data-work-easier", "Easier", move)}
         ${workAdjustAction("data-work-skip-today", "Skip today", move)}
         ${workAdjustAction("data-work-never", "Never again", move)}`;
 }

@@ -80,6 +80,34 @@ describe("Easier", () => {
     expect(slot.exerciseId).not.toBe("bodyweight_squat");
   });
 
+  it("keeps the easier pick in preview when variety would remap the unpinned slot", () => {
+    const first = previewDay(legs(), state());
+    const history = [
+      {
+        id: "h1",
+        completedAt: "",
+        templateId: "tmpl_legs",
+        templateName: "Legs",
+        evaluation: "on_target" as const,
+        setCount: 0,
+        exerciseIds: first.map((item) => item.exerciseId),
+      },
+    ];
+    const athlete = state({ history });
+    const shown = previewDay(legs(), athlete).find((item) => item.slotId === "legs_hinge")!;
+    const pick = easierChoice(shown.exerciseId, athlete, dayIds("tmpl_legs", athlete));
+    expect(pick).toBeDefined();
+    easierInDay({
+      templateId: "tmpl_legs",
+      slotId: "legs_hinge",
+      exerciseId: shown.exerciseId,
+      state: athlete,
+      dayExerciseIds: dayIds("tmpl_legs", athlete),
+    });
+    const after = previewDay(legs(), athlete).find((item) => item.slotId === "legs_hinge")!;
+    expect(after.exerciseId).toBe(pick!.id);
+  });
+
   it("doses the easier move by the rules at the athlete's level, never by copying the old dose", () => {
     const athlete = state();
     const pick = easierChoice("bulgarian_split", athlete, dayIds("tmpl_legs", athlete))!;

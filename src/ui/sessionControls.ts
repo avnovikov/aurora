@@ -128,19 +128,10 @@ export function wireSessionControls(
   wireStageSwipe(root, planned, state, handlers);
 }
 
-function isAriaDisabled(el: HTMLElement): boolean {
-  return el.getAttribute("aria-disabled") === "true";
-}
-
 function wireWorkAdjustControls(root: HTMLElement, handlers: SessionControlHandlers): void {
   const clicks: Record<string, (el: HTMLElement) => void> = {
     "[data-work-swap]": () => handlers.onWorkSwap(),
-    "[data-work-easier]": (el) => {
-      if (isAriaDisabled(el)) {
-        return;
-      }
-      handlers.onWorkEasier();
-    },
+    "[data-work-easier]": () => handlers.onWorkEasier(),
     "[data-work-skip-today]": () => handlers.onWorkSkipToday(),
     "[data-work-never]": () => handlers.onWorkNever(),
     "[data-work-undo]": () => handlers.onWorkUndo(),

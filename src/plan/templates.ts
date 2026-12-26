@@ -9,6 +9,8 @@ const store = createKeyValueStore("aurora.poc.templateOverrides.v1");
 export interface TemplateOverride {
   targetExerciseIds?: string[];
   slotExerciseIds?: Record<string, string>;
+  /** Athlete-held slots (Easier) the variety rule must not remap. */
+  slotAllowConsecutiveRepeat?: Record<string, boolean>;
 }
 
 export type TemplateOverrideMap = Record<string, TemplateOverride>;
@@ -72,6 +74,41 @@ export function clearSlotExercise(templateId: string, slotId: string): SessionTe
   if (current?.slotExerciseIds?.[slotId] !== undefined) {
     const rest = Object.fromEntries(Object.entries(current.slotExerciseIds).filter(([id]) => id !== slotId));
     overrides[templateId] = { ...current, slotExerciseIds: rest };
+    saveTemplateOverrides(overrides);
+  }
+  return resolveTemplate(templateId);
+}
+
+/** Hold or release a seed-day slot so consecutive-day variety cannot remap an athlete pick. */
+export function setSlotAllowConsecutiveRepeat(
+  templateId: string,
+  slotId: string,
+  allow: boolean,
+): SessionTemplate {
+  assertSeedTemplate(templateId);
+  const overrides = loadTemplateOverrides();
+  const current = overrides[templateId] ?? {};
+  overrides[templateId] = {
+    ...current,
+    slotAllowConsecutiveRepeat: {
+      ...(current.slotAllowConsecutiveRepeat ?? {}),
+      [slotId]: allow,
+    },
+  };
+  saveTemplateOverrides(overrides);
+  return resolveTemplate(templateId);
+}
+
+/** Drop a saved consecutive-repeat hold so the seed slot flag applies again. */
+export function clearSlotAllowConsecutiveRepeat(templateId: string, slotId: string): SessionTemplate {
+  assertSeedTemplate(templateId);
+  const overrides = loadTemplateOverrides();
+  const current = overrides[templateId];
+  if (current?.slotAllowConsecutiveRepeat?.[slotId] !== undefined) {
+    const rest = Object.fromEntries(
+      Object.entries(current.slotAllowConsecutiveRepeat).filter(([id]) => id !== slotId),
+    );
+    overrides[templateId] = { ...current, slotAllowConsecutiveRepeat: rest };
     saveTemplateOverrides(overrides);
   }
   return resolveTemplate(templateId);
@@ -158,12 +195,14 @@ function applySlotOverride(
   override: TemplateOverride,
 ): TemplateSlot {
   const nextId = override.slotExerciseIds?.[slot.id];
-  if (!nextId) {
+  const allowRepeat = override.slotAllowConsecutiveRepeat?.[slot.id];
+  if (!nextId && allowRepeat === undefined) {
     return structuredClone(slot);
   }
   return {
     ...structuredClone(slot),
-    exerciseId: nextId,
+    exerciseId: nextId ?? slot.exerciseId,
+    allowConsecutiveRepeat: allowRepeat ?? slot.allowConsecutiveRepeat,
   };
 }
 
