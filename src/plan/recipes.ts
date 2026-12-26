@@ -11,6 +11,8 @@ export interface LadderSlotSpec {
   family: string;
   /** Pattern for the slot when the move itself does not say otherwise. */
   pattern: Pattern;
+  /** Ladder members not to pick: harder than the goal this slot leads to. */
+  tooHard?: readonly string[];
 }
 
 const PUSH: LadderSlotSpec = { id: "push", label: "Push", family: "push_up", pattern: "horizontal_push" };

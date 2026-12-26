@@ -84,10 +84,12 @@ const RULES: readonly EnduraRule[] = [
   rule(["wide push", "wide grip push"], "reps", fromEndura(14, 20, 28, 34), "Endura-wide proxy from push-up men 20–29"),
   rule(["clap push"], "reps", fromEndura(3, 8, 15, 25), "Endura clap-style proxy (harder push)"),
   rule(["archer push"], "reps", fromEndura(2, 6, 12, 20), "Endura archer-style proxy (harder push)"),
+  rule(["incline one arm push"], "reps", scaleStandards(fromEndura(1, 3, 6, 12), ASSISTED), "Endura one-arm push proxy ×1.2 (hand raised)"),
   rule(["one arm push", "one-arm push", "single arm push"], "reps", fromEndura(1, 3, 6, 12), "Endura one-arm push proxy"),
   rule(["ring push"], "reps", fromEndura(8, 15, 24, 36), "Endura ring push proxy from push-up"),
   rule(["elevated pike", "feet elevated pike"], "reps", scaleStandards(PIKE, HARDER), "Endura pike ÷1.2 (elevated)"),
   rule(["pike push"], "reps", PIKE, "Endura pike push-up men 20–29"),
+  rule(["handstand push up negative"], "reps", scaleStandards(fromEndura(2, 6, 15, 28), ASSISTED), "Endura handstand push-up ×1.2 (lowering only)"),
   rule(["handstand push", "hspu"], "reps", fromEndura(2, 6, 15, 28), "Endura handstand push-up men 20–29"),
   ruleExact(
     ["push up", "push ups", "pushup", "pushups", "standard push up", "press up", "press ups"],
@@ -107,6 +109,7 @@ const RULES: readonly EnduraRule[] = [
   // --- Pull / chin / MU ---
   rule(["ring muscle"], "reps", fromEndura(1, 4, 8, 14), "Endura ring muscle-up men 20–29"),
   // Endura elite 20 sat above the pull-up's 18; capped at floor(18 ÷ 1.2) = 15 (#262).
+  rule(["muscle up negative"], "reps", scaleStandards(fromEndura(2, 6, 12, 15), ASSISTED), "Endura muscle-up ×1.2 (lowering only)"),
   rule(["muscle up", "muscle-up"], "reps", fromEndura(2, 6, 12, 15), "Endura muscle-up men 20–29, elite capped below pull-up"),
   rule(["one arm pull", "one-arm pull", "single arm pull"], "reps", fromEndura(1, 2, 4, 8), "Endura one-arm pull proxy"),
   rule(["commando pull"], "reps", fromEndura(3, 7, 12, 17), "Endura commando pull proxy"),

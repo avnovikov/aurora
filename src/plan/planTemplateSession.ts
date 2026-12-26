@@ -5,6 +5,7 @@ import { isLegacyHistorySession } from "../progress/historyFilter";
 import { planSession, type PlannedSession } from "../rules/planSession";
 import { explicitBlockTarget } from "./blockTarget";
 import type { AthleteState } from "./dayPreview";
+import { withReachableGoal } from "./goalSlot";
 import { familyOf } from "./ladderSteps";
 import { findTemplate } from "./templates";
 
@@ -31,7 +32,7 @@ export function planTemplateSession(input: {
 }): PlannedSession {
   const { template, athlete, avoid, readiness = NORMAL_MORNING, history = athlete.history } = input;
   const goal = explicitBlockTarget(template);
-  return planSession(readiness, templateToStarter(template), athlete.memories, {
+  return planSession(readiness, templateToStarter(withReachableGoal(template, athlete)), athlete.memories, {
     ...sessionOptions(template, athlete, history),
     blockVariety: avoid ? { avoid, goalFamily: goal ? familyOf(goal) : undefined } : undefined,
   });

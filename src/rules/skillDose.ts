@@ -126,9 +126,11 @@ export function shouldAdvanceProgression(
   exercise: Exercise,
   memory: ExerciseMemory,
 ): boolean {
-  if (!exercise.harderId) {
-    return false;
-  }
+  return Boolean(exercise.harderId) && meetsStandard(exercise, memory);
+}
+
+/** Whether results, or a level the athlete set, show this move is mastered. */
+export function meetsStandard(exercise: Exercise, memory: ExerciseMemory): boolean {
   if (memory.sessionsAtStandard >= SESSIONS_AT_STANDARD_TO_ADVANCE) {
     return true;
   }

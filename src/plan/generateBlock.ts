@@ -1,5 +1,6 @@
 import { requireExercise } from "../data/exerciseGraph";
 import { LIBRARY_CATALOGUE } from "../data/libraryCatalogue";
+import { tierIndex } from "../domain/skillTier";
 import { SESSION_TEMPLATES, TEMPLATE_BY_ID, type SeedExercise } from "../data/seed";
 import type {
   BlockEmphasis,
@@ -36,6 +37,7 @@ import { GENERATED_DAY_PREFIX, newDayId } from "./planDays";
 import { AREA_RECIPES, FAMILY_AREA, type LadderSlotSpec } from "./recipes";
 import { focusLadder } from "./focusLadder";
 import { goalSlotLabel } from "./goalLabel";
+import { goalLead, supportMoves, withSupport, type GoalLead } from "./goalDay";
 import { explicitBlockTarget, SEED_BY_AREA } from "./blockTarget";
 
 export type BlockKind = AreaKind | "skill";
@@ -103,9 +105,10 @@ const CARE_JOINTS: Record<AreaKind, readonly JointHistoryEntry["joint"][]> = {
   full: [],
 };
 
-interface SlotPick {
+export interface SlotPick {
   spec: LadderSlotSpec;
   member: LadderMember;
+  goalStep?: "below";
 }
 
 /**
@@ -143,16 +146,36 @@ function leadSpec(targetId: string, ctx: StepContext): LadderSlotSpec | undefine
     return undefined;
   }
   const exercise = requireExercise(targetId);
-  return { id: LEAD_SLOT, label: exercise.name, family, pattern: exercise.pattern };
+  const lead = { id: LEAD_SLOT, label: exercise.name, family, pattern: exercise.pattern };
+  return { ...lead, tooHard: harderThanGoal(exercise, family, ctx) };
 }
 
-/** The ladders a block trains, with the goal's ladder (if any) first. */
-function recipeFor(input: BlockInput): { specs: LadderSlotSpec[]; lead?: LadderSlotSpec; area: AreaKind } {
+/** Members of the goal's own ladder that are harder than the goal: no way to work toward it (#443). */
+function harderThanGoal(goal: SeedExercise, family: string, ctx: StepContext): string[] {
+  const members = usableMembers(family, ctx);
+  const rank = members.find(({ exercise }) => exercise.id === goal.id)?.rank;
+  const level = tierIndex(goal.difficulty ?? "beginner");
+  return members
+    .filter((member) => (rank !== undefined && member.rank > rank) || tierIndex(member.exercise.difficulty ?? "beginner") > level)
+    .map(({ exercise }) => exercise.id);
+}
+
+/**
+ * The ladders a block trains, with the goal's ladder (if any) first. A goal
+ * with a path fills its own slot (`path`), so its ladder is not a lead here;
+ * the ladder its current step sits on is left out, since the step covers it.
+ */
+function recipeFor(input: BlockInput, path: GoalLead | undefined): { specs: LadderSlotSpec[]; lead?: LadderSlotSpec; area: AreaKind } {
   const { kind, target, context } = input;
   if (kind === "skill" && !target) {
     throw new Error("A skill day needs a named move");
   }
   const area = kind === "skill" ? areaKindOfTarget(target!, context) : kind;
+  if (path) {
+    const covered = path.move ? familyOf(path.move.exercise.id, context) : undefined;
+    const specs = AREA_RECIPES[area].filter((spec) => spec.family !== covered);
+    return { specs: specs.slice(0, path.move ? MAX_SLOTS - 1 : MAX_SLOTS), area };
+  }
   const lead = target ? leadSpec(target, context) : undefined;
   const base = AREA_RECIPES[area].filter((spec) => spec.family !== lead?.family);
   const specs = lead ? [lead, ...base] : [...base];
@@ -165,7 +188,8 @@ interface Used {
   block: ReadonlySet<string>;
 }
 
-function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, ctx: StepContext, used: Used): LadderMember | undefined {
+function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, context: StepContext, used: Used): LadderMember | undefined {
+  const ctx = spec.tooHard ? { ...context, excluded: [...context.excluded, ...spec.tooHard] } : context;
   const inBlock = new Set([...used.day, ...used.block]);
   if (emphasis === "easier") {
     // Same working step A would take (ignore siblings), then one rung down; soft-avoid
@@ -181,6 +205,15 @@ function pickFor(spec: LadderSlotSpec, emphasis: BlockEmphasis, ctx: StepContext
   }
   // Working (A) and focus (C): never start from a move already planned in the block.
   return workingStep(spec.family, ctx, inBlock);
+}
+
+/** The goal's own slot, filled from its path. */
+function goalPick({ exercise, step }: NonNullable<GoalLead["move"]>): SlotPick {
+  return {
+    spec: { id: LEAD_SLOT, label: exercise.name, family: "", pattern: exercise.pattern },
+    member: { exercise, rank: 0 },
+    ...(step === "below" ? { goalStep: step } : {}),
+  };
 }
 
 type Lead = "skill" | "area";
@@ -220,10 +253,14 @@ function careSlot(area: AreaKind, ctx: StepContext, dayId: string, used: Readonl
 }
 
 /** The goal's ladder first, or on day C a gap in recent training. */
-function orderedSpecs(input: BlockInput, emphasis: BlockEmphasis): { ordered: LadderSlotSpec[]; area: AreaKind } {
-  const { specs, lead, area } = recipeFor(input);
+function orderedSpecs(
+  input: BlockInput,
+  emphasis: BlockEmphasis,
+  path: GoalLead | undefined,
+): { ordered: LadderSlotSpec[]; area: AreaKind } {
+  const { specs, lead, area } = recipeFor(input, path);
   const usableLead = lead && usableMembers(lead.family, input.context).length ? lead : undefined;
-  const first = usableLead ?? (emphasis === "focus" ? focusLadder(specs, input.context) : undefined);
+  const first = usableLead ?? (emphasis === "focus" && !path ? focusLadder(specs, input.context) : undefined);
   return { ordered: first ? [first, ...specs.filter((spec) => spec !== first)] : specs, area };
 }
 
@@ -233,9 +270,10 @@ function pickMoves(
   emphasis: BlockEmphasis,
   ctx: StepContext,
   inBlock: ReadonlySet<string>,
+  first: readonly SlotPick[] = [],
 ): SlotPick[] {
-  const inDay = new Set<string>();
-  const picks: SlotPick[] = [];
+  const inDay = new Set(first.map(({ member }) => member.exercise.id));
+  const picks: SlotPick[] = [...first];
   for (const spec of ordered) {
     const member = pickFor(spec, emphasis, ctx, { day: inDay, block: inBlock });
     if (member) {
@@ -247,7 +285,10 @@ function pickMoves(
 }
 
 /** A goal's own slot keeps its move: variety rules must not trade it for another skill (#443). */
-function goalSlotFields(member: LadderMember, target: string): Pick<TemplateSlot, "label" | "goalId" | "allowConsecutiveRepeat"> {
+function goalSlotFields(
+  { member }: SlotPick,
+  target: string,
+): Pick<TemplateSlot, "label" | "goalId" | "allowConsecutiveRepeat"> {
   return {
     label: goalSlotLabel(target, member.exercise.id),
     goalId: target,
@@ -261,17 +302,21 @@ function toSlots(
   lead: Lead,
   { context: ctx, target }: Pick<BlockInput, "context" | "target">,
 ): TemplateSlot[] {
-  return picks.map(({ spec, member }, position) => ({
-    id: `${dayId}_${spec.id}`,
-    label: spec.label,
-    ...(target && spec.id === LEAD_SLOT ? goalSlotFields(member, target) : {}),
-    exerciseId: member.exercise.id,
-    generatedExerciseId: member.exercise.id,
-    pattern: member.exercise.pattern,
-    dose: doseFor(member.exercise, ctx, position === 0 ? lead : undefined),
-    restSeconds: resolveExerciseTiming(member.exercise).defaultRestSeconds,
-    pinned: false,
-  }));
+  return picks.map((pick, position) => {
+    const { spec, member } = pick;
+    return {
+      id: `${dayId}_${spec.id}`,
+      label: spec.label,
+      ...(target && spec.id === LEAD_SLOT ? goalSlotFields(pick, target) : {}),
+      ...(pick.goalStep ? { goalStep: pick.goalStep } : {}),
+      exerciseId: member.exercise.id,
+      generatedExerciseId: member.exercise.id,
+      pattern: member.exercise.pattern,
+      dose: doseFor(member.exercise, ctx, position === 0 ? lead : undefined),
+      restSeconds: resolveExerciseTiming(member.exercise).defaultRestSeconds,
+      pinned: false,
+    };
+  });
 }
 
 /** The fewest sets a trimmed later slot keeps: the seed Full body day ends on a 2-set slot. */
@@ -306,6 +351,23 @@ function fitToBand(day: SessionTemplate): SessionTemplate {
   return fitted;
 }
 
+/** The day's moves in slot order (a goal's step first, its support last) and the area it trains. */
+function dayPicks(
+  input: BlockInput,
+  emphasis: BlockEmphasis,
+  blockExerciseIds: ReadonlySet<string>,
+): { area: AreaKind; picks: SlotPick[] } {
+  const path = input.target ? goalLead(input.target, emphasis, input.context) : undefined;
+  const { ordered, area } = orderedSpecs(input, emphasis, path);
+  const first = path?.move ? [goalPick(path.move)] : [];
+  const generic = pickMoves(ordered, emphasis, input.context, blockExerciseIds, first);
+  const picks = path ? withSupport(generic, supportMoves(path, input.context)) : generic;
+  if (picks.length === 0) {
+    throw new Error(noUsableExercisesMessage(input.kind));
+  }
+  return { area, picks };
+}
+
 function buildDay(
   input: BlockInput,
   placement: DayPlacement,
@@ -314,12 +376,7 @@ function buildDay(
   const { letter, blockId, dayId } = placement;
   const emphasis = EMPHASIS_BY_LETTER[letter];
   const isSkill = input.kind === "skill";
-  const { ordered, area } = orderedSpecs(input, emphasis);
-
-  const picks = pickMoves(ordered, emphasis, input.context, blockExerciseIds);
-  if (picks.length === 0) {
-    throw new Error(noUsableExercisesMessage(input.kind));
-  }
+  const { area, picks } = dayPicks(input, emphasis, blockExerciseIds);
   const slots = toSlots(picks, dayId, isSkill ? "skill" : "area", input);
   const exerciseIdsInDay = new Set(picks.map(({ member }) => member.exercise.id));
   const care = careSlot(area, input.context, dayId, exerciseIdsInDay);

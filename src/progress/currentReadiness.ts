@@ -3,9 +3,9 @@ import type { SessionTemplate } from "../domain/program";
 import { nextSkillTier, SKILL_TIER_LABELS } from "../domain/skillTier";
 import type { Exercise, ExerciseMemory } from "../domain/types";
 import { displayExerciseName, displayNameOf } from "../library/displayName";
+import { chainToward, goalStep, type AthleteLimits } from "../plan/goalChain";
 import { pickLevelAppropriateStep } from "../plan/pathPlacement";
 import {
-  buildChainIds,
   hasLoggedTrainingSignal,
   hasTrainingSignal,
   pickCurrentId,
@@ -47,6 +47,7 @@ export function buildCurrentReadiness(input: {
   templates: readonly SessionTemplate[];
   graph: Record<string, Exercise>;
   memories: Record<string, ExerciseMemory>;
+  limits?: AthleteLimits;
 }): CurrentReadinessModel {
   const planExerciseIds = input.templates.flatMap((template) =>
     template.slots.map((slot) => slot.exerciseId),
@@ -56,6 +57,7 @@ export function buildCurrentReadiness(input: {
     input.graph,
     input.memories,
     planExerciseIds,
+    input.limits,
   );
   const usedCurrent = new Set(explicit.map((row) => row.currentExerciseId));
   const implicit = collectImplicit(input.memories, input.graph, usedCurrent);
@@ -67,6 +69,7 @@ function collectExplicit(
   graph: Record<string, Exercise>,
   memories: Record<string, ExerciseMemory>,
   planExerciseIds: readonly string[],
+  limits: AthleteLimits | undefined,
 ): CurrentReadinessRow[] {
   const seen = new Set<string>();
   const rows: CurrentReadinessRow[] = [];
@@ -78,7 +81,7 @@ function collectExplicit(
       }
       seen.add(targetId);
       rows.push(
-        readinessForTarget(targetId, graph, memories, planExerciseIds),
+        readinessForTarget(targetId, graph, memories, planExerciseIds, limits),
       );
     }
   }
@@ -134,8 +137,9 @@ function readinessForTarget(
   graph: Record<string, Exercise>,
   memories: Record<string, ExerciseMemory>,
   planExerciseIds: readonly string[],
+  limits: AthleteLimits | undefined,
 ): CurrentReadinessRow {
-  const rung = resolveTargetRung(targetId, graph, memories, planExerciseIds);
+  const rung = resolveTargetRung(targetId, graph, memories, planExerciseIds, limits);
   return doseRowForExercise(
     targetId,
     rung.exerciseId,
@@ -150,14 +154,20 @@ function resolveTargetRung(
   graph: Record<string, Exercise>,
   memories: Record<string, ExerciseMemory>,
   planExerciseIds: readonly string[],
+  limits: AthleteLimits | undefined,
 ): ResolvedRung {
-  const chainIds = buildChainIds(targetId, graph as ChainGraph);
+  const chainIds = chainToward(targetId, graph as ChainGraph);
   if (chainIds.length === 0) {
     return {
       exerciseId: targetId,
       exercise: graph[targetId]!,
       memory: memories[targetId],
     };
+  }
+
+  const onPath = goalStep(targetId, memories, limits);
+  if (onPath) {
+    return { exerciseId: onPath.id, exercise: onPath, memory: memories[onPath.id] };
   }
 
   if (!chainHasLoggedWork(chainIds, memories)) {

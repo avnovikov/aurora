@@ -3,7 +3,7 @@ import type { PlanQueue, SessionTemplate } from "../domain/program";
 import { addBlockToPlan, addJointCareDay, replenishBlockOnQueue } from "../plan/blockActions";
 import { DAY_KIND_LABELS, skillTitle } from "../plan/dayKinds";
 import {
-  easierChoice,
+  easierForSlot,
   easierInDay,
   excludeFromDay,
   makeDay,
@@ -151,7 +151,7 @@ function easierSlot(element: HTMLElement): string {
   const slot = slotOf(element);
   const state = loadAthleteState();
   const dayExerciseIds = dayExerciseIdsOf(element);
-  if (!easierChoice(slot.exerciseId, state, dayExerciseIds)) {
+  if (!easierForSlot({ ...slot, state, dayExerciseIds })) {
     return noEasierStepMessage(exerciseName(slot.exerciseId));
   }
   const result = easierInDay({ ...slot, state, dayExerciseIds });

@@ -51,6 +51,8 @@ export interface TemplateSlot {
   allowConsecutiveRepeat?: boolean;
   /** The goal move this slot works toward; its label follows the move really given (#443). */
   goalId?: string;
+  /** Holds this slot: it repeats the step below, supports the goal, or was picked by hand, and never advances (#443). */
+  goalStep?: "below";
 }
 
 export interface SessionDurationTarget {

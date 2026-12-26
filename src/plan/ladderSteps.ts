@@ -1,3 +1,4 @@
+import { GOAL_PATH_ONLY } from "../data/goalPaths";
 import { EXERCISE_GRAPH, isPlannable, sourceRank } from "../data/exerciseGraph";
 import type { SeedExercise } from "../data/seed";
 import type { EquipmentId, HistoryEntry, JointHistoryEntry } from "../domain/program";
@@ -65,7 +66,8 @@ export function canBeGiven(
 
 /**
  * Plannable members of a ladder this athlete may be given (gear owned, no
- * joint avoid, not excluded, in the ladder's area), easiest first. Within a
+ * joint avoid, not excluded, in the ladder's area), easiest first. Steps kept
+ * for a goal path are left out. Within a
  * rank the Library's own order: source, then name.
  */
 export function usableMembers(familyId: string, ctx: StepContext): LadderMember[] {
@@ -73,7 +75,7 @@ export function usableMembers(familyId: string, ctx: StepContext): LadderMember[
   const members: LadderMember[] = [];
   for (const entry of index.byFamily.get(familyId) ?? []) {
     const exercise = EXERCISE_GRAPH[entry.id];
-    if (exercise !== undefined && inFamilyArea(familyId, exercise) && canBeGiven(exercise, ctx)) {
+    if (exercise !== undefined && !GOAL_PATH_ONLY.has(exercise.id) && inFamilyArea(familyId, exercise) && canBeGiven(exercise, ctx)) {
       members.push({ exercise, rank: entry.rank });
     }
   }

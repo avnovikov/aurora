@@ -5924,7 +5924,7 @@ export const HF_CATALOGUE: SeedExercise[] = [
     "id": "hf_153",
     "name": "German Hang",
     "pattern": "mobility",
-    "type": "dynamic",
+    "type": "isometric",
     "muscles": [
       {
         "group": "shoulders",

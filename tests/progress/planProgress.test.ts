@@ -59,7 +59,7 @@ describe("buildPlanProgress", () => {
 
 describe("buildPlanProgress shared Now step", () => {
   const memories = {
-    pullup: { ...emptyMemory("pullup"), bestReps: 6, skillTier: "intermediate" as const },
+    pullup: { ...emptyMemory("pullup"), bestReps: 9, skillTier: "intermediate" as const },
     bulgarian_split: { ...emptyMemory("bulgarian_split"), bestReps: 10, skillTier: "beginner" as const },
     pistol_squat: emptyMemory("pistol_squat"),
     hollow_hold: { ...emptyMemory("hollow_hold"), bestReps: 25, skillTier: "beginner" as const },

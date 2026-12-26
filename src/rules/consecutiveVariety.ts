@@ -1,4 +1,4 @@
-import { EXERCISE_GRAPH, PLANNABLE_EXERCISES, sourceRank } from "../data/exerciseGraph";
+import { EXERCISE_GRAPH, AUTO_PICK_EXERCISES, sourceRank } from "../data/exerciseGraph";
 import { placeOnLadder } from "../data/enrich/ladder";
 import type { SeedExercise } from "../data/seed";
 import type { HistoryEntry, SessionFocus, TemplateSlot } from "../domain/program";
@@ -126,7 +126,7 @@ function candidateTiers(pattern: Pattern, preferredId: string): SeedExercise[][]
   const preferred = EXERCISE_GRAPH[preferredId];
   const family = familyOf(preferred);
   const regionHint = preferred?.regions.find((region) => region !== "general");
-  const work = PLANNABLE_EXERCISES.filter(
+  const work = AUTO_PICK_EXERCISES.filter(
     (exercise) => exercise.id !== preferredId && levelGap(exercise, preferred) !== null,
   );
   const ordered = (pool: SeedExercise[]): SeedExercise[] =>

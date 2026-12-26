@@ -81,7 +81,16 @@ export const FAMILIES: readonly Family[] = [
     includes: ["planche", "maltese push"],
     excludes: ["pseudo"],
     rungs: [
-      r(3, "elite", ["full planche", "planche push", "straddle planche", "maltese"]),
+      // One rank per step (#443), so a result on one is never read as the next one's.
+      r(8, "elite", ["maltese"]),
+      r(3.5, "elite", ["advanced tuck planche push"]),
+      r(2.5, "advanced", ["tuck planche push"]),
+      r(5.5, "elite", ["straddle planche push"]),
+      r(7, "elite", ["planche push"]),
+      r(6, "elite", ["full planche"]),
+      r(5, "elite", ["half lay planche"]),
+      r(4, "elite", ["straddle planche"]),
+      r(3, "advanced", ["advanced tuck planche"]),
       r(2, "advanced", ["tuck planche", "dynamic planche"]),
       r(1, "intermediate", ["planche lean"]),
     ],
@@ -94,27 +103,40 @@ export const FAMILIES: readonly Family[] = [
     id: "front_lever",
     includes: ["front lever"],
     rungs: [
-      r(2, "elite", ["full front lever", "front lever row", "front lever pull"]),
+      r(2.5, "advanced", ["advanced tuck front lever row"]),
+      r(1.5, "advanced", ["tuck front lever row"]),
+      r(4.5, "elite", ["straddle front lever row"]),
+      r(6, "elite", ["front lever row", "front lever pull"]),
+      r(5, "elite", ["full front lever"]),
+      r(4, "elite", ["half lay front lever"]),
+      r(3, "advanced", ["straddle front lever"]),
+      r(2, "advanced", ["advanced tuck front lever"]),
       r(1, "advanced", ["tuck front lever", "front lever tuck"]),
     ],
-    fallback: { rank: 2, tier: "elite" },
+    fallback: { rank: 5, tier: "elite" },
     easierFrom: { family: "pull", rank: 3 },
   },
   {
     id: "back_lever",
     includes: ["back lever", "skin the cat"],
     rungs: [
+      r(3, "advanced", ["straddle back lever"]),
+      r(2, "advanced", ["advanced tuck back lever"]),
       r(1, "advanced", ["tuck back lever"]),
       r(0, "intermediate", ["skin the cat"]),
     ],
-    fallback: { rank: 2, tier: "advanced" },
+    fallback: { rank: 4, tier: "advanced" },
   },
   {
     id: "rings_cross",
     includes: [" iron cross", "victorian", "maltese cross"],
     excludes: ["bent knee", "stretch"],
-    rungs: [],
-    fallback: { rank: 0, tier: "elite" },
+    rungs: [
+      r(3, "elite", ["victorian"]),
+      r(2, "elite", ["maltese cross"]),
+      r(0, "elite", ["foot assisted"]),
+    ],
+    fallback: { rank: 1, tier: "elite" },
   },
   {
     id: "overhead_push",
@@ -122,6 +144,7 @@ export const FAMILIES: readonly Family[] = [
     rungs: [
       r(4, "elite", ["freestanding handstand push", "90 degree", "tiger bend"]),
       r(3, "elite", ["deficit handstand"]),
+      r(1.5, "intermediate", ["handstand push up negative"]),
       r(1, "intermediate", ["elevated pike", "box handstand"]),
       r(2, "advanced", ["wall handstand push", "handstand push"]),
       r(0, "intermediate", ["pike push"]),
@@ -134,9 +157,12 @@ export const FAMILIES: readonly Family[] = [
     id: "balance",
     includes: ["handstand", "crow", "frog stand", "elbow lever", "straight arm press"],
     rungs: [
+      r(2.3, "advanced", ["press to handstand negative"]),
+      r(2.6, "advanced", ["elevated straddle press"]),
       r(3, "elite", ["press to handstand", "straight arm press", "japanese"]),
       r(2, "advanced", ["freestanding", "handstand hold", "handstand attempt", "chest to wall"]),
       r(1, "intermediate", ["wall handstand"]),
+      r(0.5, "intermediate", ["straight arm frog stand"]),
       r(0, "intermediate", ["crow", "frog stand", "elbow lever"]),
     ],
     fallback: { rank: 2, tier: "advanced" },
@@ -149,6 +175,8 @@ export const FAMILIES: readonly Family[] = [
     ],
     excludes: ["front lever", "leg raise", "knee raise", "toes to bar", "german hang", "chin tuck", "chin to chest"],
     rungs: [
+      r(5.5, "elite", ["one arm negative"]),
+      r(4.5, "elite", ["muscle up negative"]),
       r(6, "elite", ["one arm pull", "one arm chin", "ring muscle", "one arm australian", "one arm inverted"]),
       r(5, "elite", ["muscle up"]),
       // Specific Australian / inverted-row keywords before bare "archer" (bar archer pull-up).
@@ -191,6 +219,7 @@ export const FAMILIES: readonly Family[] = [
     includes: [" dip", " support ", "bar hold"],
     excludes: ["hip dip"],
     rungs: [
+      r(2.5, "intermediate", ["turned out support"]),
       r(4, "elite", ["ring dip", "straight bar dip", "korean", "l sit dip", "plyo dip"]),
       r(2, "intermediate", ["ring support"]),
       r(0, "beginner", ["floor dip", "chair dip", "bench dip", "between two benches"]),
@@ -203,6 +232,7 @@ export const FAMILIES: readonly Family[] = [
     includes: [" push up", "pushup", " press up"],
     excludes: ["handstand", "pike"],
     rungs: [
+      r(6.5, "advanced", ["incline one arm"]),
       r(7, "elite", ["one arm", "single arm", "superman push", "maltese push"]),
       r(6, "advanced", [
         "archer", "typewriter", "pseudo planche", "clap", "plyo", "explosive", "aztec", "russian",
@@ -225,6 +255,7 @@ export const FAMILIES: readonly Family[] = [
     ],
     excludes: ["jump", "stretch"],
     rungs: [
+      r(4.5, "elite", ["elevated dragon squat"]),
       r(5, "elite", ["dragon squat"]),
       // Holding a support, partial depth: same step as a 1-leg box squat but easier.
       r(3, "intermediate", ["assisted pistol"]),
@@ -308,6 +339,8 @@ export const FAMILIES: readonly Family[] = [
     ],
     excludes: ["jack", "side plank", "push up"],
     rungs: [
+      r(3.3, "advanced", ["tuck dragon flag"]),
+      r(3.6, "elite", ["one leg dragon flag"]),
       r(4, "elite", ["dragon flag"]),
       r(3, "advanced", ["body saw", "rollout", "roll out", "ab wheel", "leg wheel"]),
       r(2, "intermediate", [
@@ -328,6 +361,7 @@ export const FAMILIES: readonly Family[] = [
     excludes: ["side leg raise", "rear leg raise", "front leg raise", "straight leg raise", "jump"],
     rungs: [
       r(5, "elite", ["manna"]),
+      r(4.5, "elite", ["high v sit"]),
       r(4, "advanced", ["toes to bar", "straddle l", " v sit", "pike compression"]),
       r(2, "intermediate", ["floor windshield"]),
       r(3, "advanced", ["hanging leg raise", "hanging pike", "hip lift on rings", "windshield"]),
@@ -365,7 +399,11 @@ export const FAMILIES: readonly Family[] = [
   {
     id: "human_flag",
     includes: ["human flag"],
-    rungs: [],
-    fallback: { rank: 0, tier: "elite" },
+    rungs: [
+      r(1, "advanced", ["advanced tuck human flag"]),
+      r(0, "advanced", ["tuck human flag"]),
+      r(2, "elite", ["straddle human flag"]),
+    ],
+    fallback: { rank: 3, tier: "elite" },
   },
 ];

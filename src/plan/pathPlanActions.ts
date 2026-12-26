@@ -1,8 +1,9 @@
-import { EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { EXERCISE_GRAPH, requireExercise } from "../data/exerciseGraph";
 import type { PlanQueue, SessionTemplate } from "../domain/program";
 import type { ExerciseMemory, Pattern, SkillTier } from "../domain/types";
 import { displayExerciseName, displayNameOf } from "../library/displayName";
 import { addBlockToPlan } from "./blockActions";
+import { currentRungs, pathForGoal } from "./goalRung";
 import { familyOf, workingStep, type StepContext } from "./ladderSteps";
 import {
   chooseTemplateForExercise,
@@ -60,6 +61,9 @@ interface GenerateTowardInput {
   random?: () => number;
 }
 
+/** Nothing on the way to a goal can be given to this athlete; the message says so (#443). */
+export class NoPathStepError extends Error {}
+
 /**
  * Insert the level-appropriate chain step into a chosen plan day slot.
  * Stays in that procedure until the athlete advances and re-generates / re-adds.
@@ -95,7 +99,7 @@ export function addExerciseToPlanDay(input: {
  * seed template (legacy path for unladdered moves).
  */
 export function generatePlanTowardExercise(input: GenerateTowardInput): GeneratePlanResult {
-  if (familyOf(input.exercise.id, input.context)) {
+  if (pathForGoal(input.exercise.id) || familyOf(input.exercise.id, input.context)) {
     // Pass context unchanged — do not promote Library declared tier to plan-wide level.
     return generateSkillBlockToward(input);
   }
@@ -197,6 +201,14 @@ function familyWorkingStep(
   if (!context) {
     return undefined;
   }
+  // An elite goal starts on its path's current step, whatever the plan level (#443).
+  const rung = currentRungs(exerciseId, context)[0];
+  if (rung) {
+    return toWorkingStep(requireExercise(rung.exerciseId));
+  }
+  if (pathForGoal(exerciseId)) {
+    throw new NoPathStepError(`No step toward ${displayNameOf(exerciseId, EXERCISE_GRAPH)} fits your equipment, joints and exclusions`);
+  }
   const familyId = familyOf(exerciseId, context);
   if (!familyId) {
     return undefined;
@@ -239,7 +251,7 @@ function athleteTierOf(memory?: AthleteTierMemory): SkillTier | undefined {
 }
 
 function assertHasPath(exercise: ExerciseLike): void {
-  if (!hasProgressionPath(exercise) && !familyOf(exercise.id)) {
+  if (!hasProgressionPath(exercise) && !familyOf(exercise.id) && !pathForGoal(exercise.id)) {
     throw new Error(`Exercise ${exercise.id} has no progression path`);
   }
 }

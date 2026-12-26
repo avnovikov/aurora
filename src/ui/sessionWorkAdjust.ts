@@ -1,7 +1,7 @@
 import { EXERCISE_GRAPH, requireExercise } from "../data/exerciseGraph";
 import { displayExerciseName } from "../library/displayName";
 import {
-  easierChoice,
+  easierForSlot,
   easierInDay,
   excludeFromDay,
   noEasierStepMessage,
@@ -9,6 +9,9 @@ import {
   type ExcludeUndo,
 } from "../plan/dayEdits";
 import type { AthleteState } from "../plan/dayPreview";
+import { goalSlotLabel } from "../plan/goalLabel";
+import { goalOfSlot } from "../plan/goalSlot";
+import { getPlanDay } from "../plan/planDays";
 import { resolveTemplate } from "../plan/templates";
 import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
 import {
@@ -48,7 +51,7 @@ export function easierAvailable(input: WorkAdjustInput): boolean {
   if (!item) {
     return false;
   }
-  return easierChoice(item.exerciseId, input.athlete, dayExerciseIds(input.planned, input.workIndex)) !== undefined;
+  return easierForSlot(dayEditArgs(input, item)) !== undefined;
 }
 
 /**
@@ -136,7 +139,11 @@ function replaceLiveItem(
   item: PlannedWorkItem,
   exerciseId: string,
 ): { planned: PlannedSession; next: PlannedWorkItem } {
-  const next = replaceWorkMove(item, exerciseId, input);
+  const replaced = replaceWorkMove(item, exerciseId, input);
+  const day = getPlanDay(input.planned.programId);
+  const slot = day?.slots.find(({ id }) => id === item.slotId);
+  const goalId = day && slot ? goalOfSlot(day, slot) : undefined;
+  const next = goalId ? { ...replaced, label: goalSlotLabel(goalId, replaced.exerciseId) } : replaced;
   return {
     planned: withReplacedItem(input.planned, input.workIndex, next),
     next,

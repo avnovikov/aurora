@@ -826,6 +826,93 @@ export const DESCRIPTION_SOURCES: Record<string, string[]> = {
   "ntc_single_leg_balance": [
     "NTC-style bodyweight move (cues written in-house)"
   ],
+  "ntc_straight_arm_frog_stand": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_advanced_tuck_planche": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_half_lay_planche": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_tuck_planche_push_up": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_advanced_tuck_planche_push_up": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_straddle_planche_push_up": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_advanced_tuck_front_lever": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_straddle_front_lever": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_half_lay_front_lever": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_tuck_front_lever_row": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_advanced_tuck_front_lever_row": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_straddle_front_lever_row": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_advanced_tuck_back_lever": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_straddle_back_lever": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_tuck_human_flag": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_advanced_tuck_human_flag": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_straddle_human_flag": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_rings_turned_out_support": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_foot_assisted_iron_cross": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_muscle_up_negative": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_one_arm_negative_pull_up": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_incline_one_arm_push_up": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_wall_hspu_negative": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_wall_press_handstand_negative": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_elevated_straddle_press": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_high_v_sit": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_tuck_dragon_flag": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_one_leg_dragon_flag": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
+  "ntc_elevated_dragon_squat": [
+    "NTC-style bodyweight move (cues written in-house)"
+  ],
   "fedb_3_4_sit_up": [
     "yuhonas/free-exercise-db (Unlicense, public domain), text only"
   ],
@@ -1623,6 +1710,9 @@ export const DESCRIPTION_SOURCES: Record<string, string[]> = {
   "wger_1579": [
     "wger.de exercise 1579 (CC-BY-SA-4.0, MU5H)"
   ],
+  "wger_1706": [
+    "wger.de exercise 1706 (CC-BY-SA-4.0, AlucardEvil40)"
+  ],
   "wger_1710": [
     "wger.de exercise 1710 (CC-BY-SA-4.0, Croak6728)"
   ],
@@ -1706,6 +1796,27 @@ export const DESCRIPTION_SOURCES: Record<string, string[]> = {
   ],
   "wger_1827": [
     "wger.de exercise 1827 (CC-BY-SA-4.0, beagle)"
+  ],
+  "wger_2661": [
+    "wger.de exercise 2661 (CC-BY-SA-4.0)"
+  ],
+  "wger_1370": [
+    "wger.de exercise 1370 (CC-BY-SA-4.0, Anastasious)"
+  ],
+  "wger_1640": [
+    "wger.de exercise 1640 (CC-BY-SA-4.0, AlucardEvil40)"
+  ],
+  "wger_1642": [
+    "wger.de exercise 1642 (CC-BY-SA-4.0, AlucardEvil40)"
+  ],
+  "wger_206": [
+    "wger.de exercise 206 (CC-BY-SA-3.0, wger.de)"
+  ],
+  "wger_1651": [
+    "wger.de exercise 1651 (CC-BY-SA-4.0, AlucardEvil40)"
+  ],
+  "wger_1234": [
+    "wger.de exercise 1234 (CC-BY-SA-4.0, carlos3c)"
   ],
   "wger_1099": [
     "wger.de exercise 1099 (CC-BY-SA-4.0, philip)"
@@ -1946,6 +2057,9 @@ export const DESCRIPTION_SOURCES: Record<string, string[]> = {
   "wger_1960": [
     "wger.de exercise 1960 (CC-BY-SA-4.0, Pete-E automation)"
   ],
+  "wger_490": [
+    "wger.de exercise 490 (CC0, fletchgraham)"
+  ],
   "wger_2448": [
     "wger.de exercise 2448 (CC-BY-SA-4.0, TobiasFalk)"
   ],
@@ -2061,6 +2175,9 @@ export const DESCRIPTION_SOURCES: Record<string, string[]> = {
   ],
   "wger_2668": [
     "wger.de exercise 2668 (CC-BY-SA-4.0, trs1800)"
+  ],
+  "wger_1736": [
+    "wger.de exercise 1736 (CC-BY-SA-4.0, Tierrasverdes)"
   ],
   "wger_1294": [
     "wger.de exercise 1294 (CC-BY-SA-4.0, clafal)"
@@ -2211,6 +2328,12 @@ export const DESCRIPTION_SOURCES: Record<string, string[]> = {
   ],
   "wger_1103": [
     "wger.de exercise 1103 (CC-BY-SA-4.0, clafal)"
+  ],
+  "wger_1902": [
+    "wger.de exercise 1902 (CC-BY-SA-4.0, nishant0712)"
+  ],
+  "wger_722": [
+    "wger.de exercise 722 (CC0, jigglychipmunk)"
   ],
   "wger_2680": [
     "wger.de exercise 2680 (CC-BY-SA-4.0, nalhilal)"

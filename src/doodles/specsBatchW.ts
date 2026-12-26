@@ -50,7 +50,7 @@ function meet(a: Point, ra: number, b: Point, rb: number, side: 1 | -1): Point {
 }
 
 /** Elbow of a bent arm from `shoulder` to the fingertips at `hand`, on the lower (larger y) side. */
-function lowElbow(shoulder: Point, hand: Point): Point {
+export function lowElbow(shoulder: Point, hand: Point): Point {
   const a = meet(shoulder, 60, hand, 66, 1);
   const b = meet(shoulder, 60, hand, 66, -1);
   return a[1] > b[1] ? a : b;
@@ -58,13 +58,13 @@ function lowElbow(shoulder: Point, hand: Point): Point {
 
 // ---------------------------------------------------------------- the bar
 
-const BAR_Y = -420;
+export const BAR_Y = -420;
 /** Grip on the bar, near and far hand (the same as skin the cat). */
 const HANDS = { near: [4, BAR_Y] as Point, far: [0, BAR_Y] as Point };
 /** A bar seen side on (front lever work, pull-ups). */
 const SIDE_BAR: Prop = { kind: "bar", y: BAR_Y, x1: -110, x2: 110, grips: [0] };
 /** The bar seen end-on (just the grip): the legs pass it on the way round. */
-const END_BAR: Prop = { kind: "bar", y: BAR_Y, x1: 0, x2: 0, grips: [0] };
+export const END_BAR: Prop = { kind: "bar", y: BAR_Y, x1: 0, x2: 0, grips: [0] };
 
 /** Front lever shoulder: arms straight, slanting up towards the hips. */
 const FRONT_SHOULDER: Point = along([2, BAR_Y], 104, REACH);
@@ -76,7 +76,7 @@ const BACK_SHOULDER: Point = along([2, BAR_Y], 76, REACH);
  * direction (0 face up with the legs at +x, -90 inverted, 180 face down with
  * the legs at -x). Head in line, legs together and pointed.
  */
-function straightAround(theta: number, shoulder: Point): Pose {
+export function straightAround(theta: number, shoulder: Point): Pose {
   const pelvis = along(shoulder, theta, 98);
   const near = along(pelvis, theta, LEG);
   const far = along(pelvis, theta + 0.5, LEG);

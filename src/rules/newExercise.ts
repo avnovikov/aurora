@@ -1,4 +1,4 @@
-import { EXERCISE_GRAPH, PLANNABLE_EXERCISES, sourceRank } from "../data/exerciseGraph";
+import { EXERCISE_GRAPH, AUTO_PICK_EXERCISES, sourceRank } from "../data/exerciseGraph";
 import type { SeedExercise, SeedSlot } from "../data/seed";
 import type { EquipmentId, JointHistoryEntry } from "../domain/program";
 import { tierIndex } from "../domain/skillTier";
@@ -145,7 +145,7 @@ export function neverLoggedAlternates(
 ): SeedExercise[] {
   const planned = EXERCISE_GRAPH[plannedExerciseId];
   const family = familyOf(plannedExerciseId);
-  const usable = PLANNABLE_EXERCISES.filter((exercise) =>
+  const usable = AUTO_PICK_EXERCISES.filter((exercise) =>
     isNeverLoggedCandidate(exercise, slot.pattern, planned, usedToday, context),
   );
   return [...usable].sort((left, right) =>

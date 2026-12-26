@@ -19,6 +19,7 @@ import { listUpcomingPlanDays } from "../plan/pathPlacement";
 import {
   addExerciseToPlanDay,
   generatePlanTowardExercise,
+  NoPathStepError,
 } from "../plan/pathPlanActions";
 import { loadPlanQueue, savePlanQueue } from "../plan/queue";
 import { dayTitle } from "../plan/dayKinds";
@@ -49,6 +50,18 @@ type ListFilters = Required<Omit<ListQueryState, "hiddenStretches" | "openPanels
 const CATALOGUE_BY_ID: Record<string, SeedExercise> = Object.fromEntries(
   LIBRARY_CATALOGUE.map((exercise) => [exercise.id, exercise]),
 );
+
+/** Add the move, or say why no step toward it can be given. */
+function addToPlanStatus(input: Parameters<typeof addExerciseToPlanDay>[0]): string {
+  try {
+    return addExerciseToPlanDay(input).message;
+  } catch (error) {
+    if (error instanceof NoPathStepError) {
+      return `${error.message}.`;
+    }
+    throw error;
+  }
+}
 
 function templateDisplayName(templateId: string): string {
   return dayTitle(resolveTemplate(templateId));
@@ -110,13 +123,7 @@ export function renderLibraryView(
       },
       onConfirm: (templateId) => {
         const memory = loadMemories()[exerciseId] ?? emptyMemory(exerciseId);
-        const result = addExerciseToPlanDay({
-          templateId,
-          exercise,
-          memory,
-          context: loadAthleteState(),
-        });
-        planStatus = result.message;
+        planStatus = addToPlanStatus({ templateId, exercise, memory, context: loadAthleteState() });
         pickingPlanForId = null;
         selectedId = exerciseId;
         paint();

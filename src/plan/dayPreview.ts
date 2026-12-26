@@ -5,6 +5,7 @@ import type { ExerciseMemory, SkillTier } from "../domain/types";
 import { displayExerciseName } from "../library/displayName";
 import type { PlannedWorkItem } from "../rules/planSession";
 import { planTemplateQueue, planTemplateSession } from "./planTemplateSession";
+import { NEXT_STEP_PREFIX } from "./goalLabel";
 
 /** Everything the planner reads besides the day itself and this morning's check-in. */
 export interface AthleteState {
@@ -26,7 +27,7 @@ export interface PreviewItem {
   name: string;
   /** "4 × 8" or "3 × 30 s". */
   dose: string;
-  /** Why the planner changed the stored move, when it did. */
+  /** Why the planner changed the stored move, when it did, and what comes next on a goal path. */
   note?: string;
   /** One-sentence description from the Library, shown when the row is opened. */
   summary?: string;
@@ -54,12 +55,26 @@ const SWAP_RULES: ReadonlySet<string> = new Set([
 /** The parts of the planner's reason that say a move was changed (not its dose bookkeeping). */
 const CHANGE_WORDS = /swapped|Advanced|Regressed|Same-day duplicate|Block variety|Never-logged/;
 
+function reasonParts(item: PlannedWorkItem): string[] {
+  return item.reason.split(" · ");
+}
+
+function isNextStep(part: string): boolean {
+  return part.startsWith(NEXT_STEP_PREFIX);
+}
+
 function changeNote(item: PlannedWorkItem): string | undefined {
   if (!item.ruleIds.some((rule) => SWAP_RULES.has(rule))) {
     return undefined;
   }
-  const parts = item.reason.split(" · ").filter((part) => CHANGE_WORDS.test(part));
-  return parts.length > 0 ? parts.join(" · ") : item.reason;
+  const parts = reasonParts(item).filter((part) => !isNextStep(part));
+  const changes = parts.filter((part) => CHANGE_WORDS.test(part));
+  return (changes.length > 0 ? changes : parts).join(" · ");
+}
+
+/** The goal slot's "Next: …" part: also how to skip ahead, so it belongs on the plan (#443). */
+function nextStepNote(item: PlannedWorkItem): string | undefined {
+  return reasonParts(item).find(isNextStep);
 }
 
 /**
@@ -84,7 +99,7 @@ function toPreviewItem(item: PlannedWorkItem): PreviewItem {
     exerciseId: item.exerciseId,
     name: displayExerciseName(item.exerciseName),
     dose: doseLabel(item),
-    note: changeNote(item),
+    note: [changeNote(item), nextStepNote(item)].filter(Boolean).join(" · ") || undefined,
     summary: item.summary,
     cautions: item.cautions,
   };

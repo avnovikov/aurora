@@ -47,7 +47,7 @@ const MOVING_WORDS = [
   "rotation", "twist", "climber",
 ];
 /** Mobility moves that are done as movement, not held. */
-const MOBILITY_MOTION = ["circle", "rotation", "switch", "cat cow", "dislocate", "angel", "curl", "windmill", "greatest", "hang", "dorsiflexion"];
+const MOBILITY_MOTION = ["circle", "rotation", "switch", "cat cow", "dislocate", "angel", "curl", "windmill", "greatest", "dorsiflexion"];
 
 function inferExerciseType(name: string, category: string): ExerciseType {
   if (hasKeyword(name, ["negative", "eccentric"])) {

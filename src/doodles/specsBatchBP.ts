@@ -71,7 +71,7 @@ const shrug = (up: number): Sideways => ({ shoulders: { near: { up }, far: { up 
 
 /** The pole: a tall thin box, its right edge at x = POLE_X (front view). */
 const POLE_X = -184;
-const POLE: Prop = { kind: "box", x: POLE_X - 12, y: -430, w: 12, h: 430 };
+export const POLE: Prop = { kind: "box", x: POLE_X - 12, y: -430, w: 12, h: 430 };
 /** Hands on the pole: the top hand pulls, the bottom hand pushes, a hair short of locked. */
 const FLAG_REACH = 125.95;
 const FLAG_TOP: Point = [POLE_X, -366];
@@ -93,7 +93,7 @@ function circles(c1: Point, r1: number, c2: Point, r2: number): Point {
  * horizontal (0 is the flag), the far shoulder on top. Both hands stay on the
  * pole with the arms straight; the knees bend by `tuck` degrees (kick-up).
  */
-function flag(drop: number, tuck = 0, reach = FLAG_REACH): Pose {
+export function flag(drop: number, tuck = 0, reach = FLAG_REACH): Pose {
   const r = (drop * Math.PI) / 180;
   const up: Point = [-Math.cos(r), -Math.sin(r)];
   const across: Point = [-up[1], up[0]];
