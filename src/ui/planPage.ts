@@ -32,8 +32,6 @@ export interface PlanDayView {
   /** Slots whose description is showing (tapped open). */
   openSlotIds: readonly string[];
   swapOptions: readonly SwapOption[];
-  /** Slots whose move has an easier step this athlete can be given. */
-  easierSlotIds: readonly string[];
   /** The slot just changed by "Not for me", with its message, until the next edit. */
   undo?: PlanUndoNotice;
 }
@@ -115,12 +113,9 @@ function rowLabel(item: PreviewItem, day: PlanDayView): RowLabel {
   };
 }
 
-function easierHtml(row: RowLabel, available: boolean): string {
+function easierHtml(row: RowLabel): string {
   const label = escapeHtml(`Easier: ${row.name}`);
-  if (available) {
-    return `<button type="button" class="plan-ex-easier" data-easier aria-label="${label}">Easier</button>`;
-  }
-  return `<button type="button" class="plan-ex-easier" data-easier aria-disabled="true" aria-label="${label}" aria-describedby="${row.id}-no-easier">Easier</button><span class="visually-hidden" id="${row.id}-no-easier">No easier step</span>`;
+  return `<button type="button" class="plan-ex-easier" data-easier aria-label="${label}">Easier</button>`;
 }
 
 /** ⋯ and the menu it opens, holding "Not for me". */
@@ -141,7 +136,7 @@ function actionsHtml(item: PreviewItem, day: PlanDayView): string {
   return `
       <div class="plan-ex-actions">
         <button type="button" class="plan-ex-swap" data-swap aria-pressed="${swapping}" aria-label="${swapLabel}">Swap</button>
-        ${easierHtml(row, day.easierSlotIds.includes(item.slotId))}
+        ${easierHtml(row)}
         ${moreMenuHtml(row)}
       </div>`;
 }

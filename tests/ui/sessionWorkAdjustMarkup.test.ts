@@ -37,7 +37,6 @@ function workState(planned: PlannedSession): ViewState {
 }
 
 const adjust: WorkAdjustUi = {
-  easierAvailable: true,
   swapOpen: false,
   swapOptions: [],
 };
@@ -74,11 +73,13 @@ describe("work adjust toolbar markup", () => {
     expect(fail).toBeLessThan(skip);
   });
 
-  it("disables Easier when unavailable", () => {
+  it("keeps Easier tappable", () => {
     const planned = planLegs();
-    const html = shellHtml(planned, workState(planned), { ...adjust, easierAvailable: false });
-    expect(html).toMatch(/data-work-easier[^>]*aria-disabled="true"/);
-    expect(html).toContain('id="work-no-easier"');
+    const html = shellHtml(planned, workState(planned), adjust);
+    expect(html).toContain("data-work-easier");
+    expect(html).not.toMatch(/data-work-easier[^>]*aria-disabled="true"/);
+    expect(html).not.toContain("work-no-easier");
+    expect(html).not.toContain("No easier step");
   });
 
   it("lists swap picks when open", () => {
@@ -105,7 +106,6 @@ describe("work adjust toolbar markup", () => {
     const state = workState(planned);
     state.phase = "done";
     const html = shellHtml(planned, state, {
-      easierAvailable: false,
       swapOpen: false,
       swapOptions: [],
       status: "Excluded: Nordic curl. No substitute fits.",

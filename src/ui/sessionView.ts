@@ -67,7 +67,6 @@ import {
   applySkipToday,
   applySwapWork,
   dayExerciseIds,
-  easierAvailable,
   type WorkAdjustInput,
   type WorkAdjustResult,
 } from "./sessionWorkAdjust";
@@ -243,7 +242,6 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
   const pendingUndoUi = (): WorkAdjustUi | null =>
     workAdjust.undo
       ? {
-          easierAvailable: false,
           swapOpen: false,
           swapOptions: [],
           status: workAdjust.status,
@@ -261,7 +259,6 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     }
     const input = currentAdjustInput();
     return {
-      easierAvailable: easierAvailable(input),
       swapOpen: workAdjust.swapOpen,
       swapOptions: workAdjust.swapOpen ? swapPickLabels(input, item.exerciseId) : [],
       status: workAdjust.status,

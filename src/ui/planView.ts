@@ -2,7 +2,16 @@ import { onChipClick } from "../library/chips";
 import type { PlanQueue, SessionTemplate } from "../domain/program";
 import { addBlockToPlan, addJointCareDay, replenishBlockOnQueue } from "../plan/blockActions";
 import { DAY_KIND_LABELS, skillTitle } from "../plan/dayKinds";
-import { easierInDay, excludeFromDay, makeDay, setDayExercise, undoExclude, type ExcludeUndo } from "../plan/dayEdits";
+import {
+  easierChoice,
+  easierInDay,
+  excludeFromDay,
+  makeDay,
+  noEasierStepMessage,
+  setDayExercise,
+  undoExclude,
+  type ExcludeUndo,
+} from "../plan/dayEdits";
 import type { BlockKind } from "../plan/generateBlock";
 import { isGeneralCare } from "../plan/jointCareDay";
 import { PLAN_LEVELS, savePlanLevel, type PlanLevel } from "../plan/planLevel";
@@ -139,7 +148,13 @@ function excludeSlot(ui: Ui, element: HTMLElement): void {
 }
 
 function easierSlot(element: HTMLElement): string {
-  const result = easierInDay({ ...slotOf(element), state: loadAthleteState(), dayExerciseIds: dayExerciseIdsOf(element) });
+  const slot = slotOf(element);
+  const state = loadAthleteState();
+  const dayExerciseIds = dayExerciseIdsOf(element);
+  if (!easierChoice(slot.exerciseId, state, dayExerciseIds)) {
+    return noEasierStepMessage(exerciseName(slot.exerciseId));
+  }
+  const result = easierInDay({ ...slot, state, dayExerciseIds });
   return `Easier: ${result.fromName} → ${result.toName}`;
 }
 
@@ -234,11 +249,7 @@ function wireExerciseEdits({ root, ui, act, paint }: PlanController): void {
       return `Swapped in ${exerciseName(pick)}.`;
     }),
   );
-  on(root, "[data-easier]", (el) => {
-    if (el.getAttribute("aria-disabled") !== "true") {
-      act(() => easierSlot(el));
-    }
-  });
+  on(root, "[data-easier]", (el) => act(() => easierSlot(el)));
   on(root, "[data-not-for-me]", (el) => act(() => excludeSlot(ui, el)));
   on(root, "[data-undo]", () => {
     const pending = ui.undo;

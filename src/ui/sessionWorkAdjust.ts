@@ -4,6 +4,7 @@ import {
   easierChoice,
   easierInDay,
   excludeFromDay,
+  noEasierStepMessage,
   setDayExercise,
   type ExcludeUndo,
 } from "../plan/dayEdits";
@@ -163,6 +164,13 @@ function resultAfterPlanEdit(
 
 export function applyEasierWork(input: WorkAdjustInput): WorkAdjustResult {
   const item = currentItem(input);
+  if (!easierAvailable(input)) {
+    return {
+      planned: input.planned,
+      status: noEasierStepMessage(displayExerciseName(item.exerciseName)),
+      finishExercise: false,
+    };
+  }
   const names = easierInDay(dayEditArgs(input, item));
   return resultAfterPlanEdit(input, item, `Easier: ${names.fromName} → ${names.toName}`);
 }

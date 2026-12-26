@@ -3,7 +3,7 @@ import type { PlanQueue, SessionTemplate, WarmupLevel } from "../domain/program"
 import { displayExerciseName } from "../library/displayName";
 import { exerciseMetaLine } from "../library/metaLine";
 import { AREA_KINDS, DAY_KIND_LABELS, MOBILITY_TEMPLATE_ID, dayTitle, skillTitle } from "../plan/dayKinds";
-import { easierChoice, swapChoices } from "../plan/dayEdits";
+import { swapChoices } from "../plan/dayEdits";
 import { previewQueue, type AthleteState, type PreviewItem } from "../plan/dayPreview";
 import { hasProgressionPath } from "../plan/pathPlacement";
 import { PLAN_LEVELS, loadPlanLevel } from "../plan/planLevel";
@@ -80,9 +80,6 @@ function dayView(
     open: ui.openDays.has(index),
     swapSlotId: swapping ? swapSlotId : undefined,
     swapOptions,
-    easierSlotIds: items
-      .filter((item) => easierChoice(item.exerciseId, state, dayExerciseIds) !== undefined)
-      .map((item) => item.slotId),
     undo: ui.undo?.index === index ? { slotId: ui.undo.slotId, name: ui.undo.name, message: ui.undo.message } : undefined,
     openSlotIds: items.filter((item) => ui.openExercises.has(exerciseKey(index, item.slotId))).map((item) => item.slotId),
   };

@@ -83,23 +83,23 @@ describe("work adjust controls", () => {
   it("Skip today finishes the exercise", () => {
     const planned = planLegs();
     const h = handlers();
-    const root = mount(planned, { easierAvailable: true, swapOpen: false, swapOptions: [] }, h);
+    const root = mount(planned, { swapOpen: false, swapOptions: [] }, h);
     root.querySelector<HTMLElement>("[data-work-skip-today]")!.click();
     expect(h.onWorkSkipToday).toHaveBeenCalledOnce();
   });
 
-  it("ignores disabled Easier", () => {
+  it("handles Easier even when no easier step exists", () => {
     const planned = planLegs();
     const h = handlers();
-    const root = mount(planned, { easierAvailable: false, swapOpen: false, swapOptions: [] }, h);
+    const root = mount(planned, { swapOpen: false, swapOptions: [] }, h);
     root.querySelectorAll<HTMLElement>("[data-work-easier]").forEach((button) => button.click());
-    expect(h.onWorkEasier).not.toHaveBeenCalled();
+    expect(h.onWorkEasier).toHaveBeenCalledOnce();
   });
 
   it("Easier in the exercise row calls its handler (#408)", () => {
     const planned = planLegs();
     const h = handlers();
-    const root = mount(planned, { easierAvailable: true, swapOpen: false, swapOptions: [] }, h);
+    const root = mount(planned, { swapOpen: false, swapOptions: [] }, h);
     expect(root.querySelector("footer.session-bar [data-work-easier]")).toBeNull();
     root.querySelector<HTMLElement>(".session-work-adjust [data-work-easier]")!.click();
     expect(h.onWorkEasier).toHaveBeenCalledOnce();
@@ -111,7 +111,6 @@ describe("work adjust controls", () => {
     const root = mount(
       planned,
       {
-        easierAvailable: true,
         swapOpen: true,
         swapOptions: [{ id: "bodyweight_squat", name: "Bodyweight squat" }],
       },
@@ -124,7 +123,7 @@ describe("work adjust controls", () => {
   it("Never again calls its handler", () => {
     const planned = planLegs();
     const h = handlers();
-    const root = mount(planned, { easierAvailable: true, swapOpen: false, swapOptions: [] }, h);
+    const root = mount(planned, { swapOpen: false, swapOptions: [] }, h);
     root.querySelector<HTMLElement>("[data-work-never]")!.click();
     expect(h.onWorkNever).toHaveBeenCalledOnce();
   });
@@ -135,7 +134,6 @@ describe("work adjust controls", () => {
     const root = mount(
       planned,
       {
-        easierAvailable: true,
         swapOpen: false,
         swapOptions: [],
         status: "Excluded: Nordic curl. Now: Hip hinge.",
