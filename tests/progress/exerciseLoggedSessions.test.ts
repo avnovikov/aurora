@@ -24,7 +24,13 @@ const graph: Record<string, Exercise> = {
 function historySession(
   id: string,
   completedAt: string,
-  sets: { setIndex: number; completedReps: number; prescribedReps?: number }[],
+  sets: {
+    setIndex: number;
+    completedReps: number;
+    prescribedReps?: number;
+    stopReason?: "completed" | "skipped";
+    loggedAt?: string;
+  }[],
 ): HistoryEntry {
   return {
     id,
@@ -39,8 +45,8 @@ function historySession(
       setIndex: set.setIndex,
       prescribedReps: set.prescribedReps ?? 8,
       completedReps: set.completedReps,
-      stopReason: "completed" as const,
-      loggedAt: completedAt,
+      stopReason: set.stopReason ?? "completed",
+      loggedAt: set.loggedAt ?? completedAt,
     })),
   };
 }
@@ -67,6 +73,33 @@ describe("buildExerciseLoggedSessions", () => {
     expect(newest?.completedRepsBySet).toEqual([8, 7, 6]);
     expect(sessionMeta(newest!)).toBe("8 / 7 / 6");
     expect(model.sessions.at(-1)?.sessionId).toBe("s2");
+  });
+
+  it("omits sessions whose recorded sets for the move are all skipped or 0", () => {
+    const skipped = historySession("skip", "2026-12-12T10:00:00.000Z", [
+      { setIndex: 1, completedReps: 0, stopReason: "skipped" },
+    ]);
+    const model = buildExerciseLoggedSessions({
+      history: [skipped, historySession("real", "2026-12-11T10:00:00.000Z", [{ setIndex: 1, completedReps: 8 }])],
+      graph,
+      exerciseId: "pushup",
+    });
+    expect(model.sessions.map((session) => session.sessionId)).toEqual(["real"]);
+    expect(model.sessions[0]?.completedRepsBySet).toEqual([8]);
+  });
+
+  it("keeps completed sets on a mixed session without inventing skipped reps", () => {
+    const mixed = historySession("mixed", "2026-12-12T10:00:00.000Z", [
+      { setIndex: 1, completedReps: 8, loggedAt: "2026-12-12T09:50:00.000Z" },
+      { setIndex: 2, completedReps: 0, stopReason: "skipped", loggedAt: "2026-12-12T09:52:00.000Z" },
+    ]);
+    const model = buildExerciseLoggedSessions({
+      history: [mixed],
+      graph,
+      exerciseId: "pushup",
+    });
+    expect(model.sessions).toHaveLength(1);
+    expect(model.sessions[0]?.completedRepsBySet).toEqual([8]);
   });
 
   it("keeps legacy summaries without inventing reps", () => {

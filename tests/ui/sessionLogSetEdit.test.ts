@@ -117,7 +117,7 @@ describe("completeSet sticky reps", () => {
     expect(h.onFinishExercise).not.toHaveBeenCalled();
   });
 
-  it("on skip finishes the exercise without writing sticky from zero", () => {
+  it("on skip finishes the exercise without appending a 0-rep set", () => {
     const planned = planLegs();
     const state = workState(planned);
     const before = state.workState!.prescribedReps;
@@ -125,10 +125,25 @@ describe("completeSet sticky reps", () => {
 
     completeSet(planned, state, "skipped", h);
 
-    expect(state.log.entries[0]?.completedReps).toBe(0);
-    expect(state.log.entries[0]?.durationSeconds).toBeUndefined();
+    expect(state.log.entries).toHaveLength(0);
     expect(h.onFinishExercise).toHaveBeenCalledWith(undefined);
     expect(state.workState?.prescribedReps).toBe(before);
+  });
+
+  it("keeps earlier completed sets when a later set is skipped", () => {
+    const planned = planLegs();
+    const item = planned.work[0]!;
+    expect(item.dose.sets).toBeGreaterThan(1);
+    const state = workState(planned);
+    const h = handlers();
+
+    completeSet(planned, state, "completed", h);
+    completeSet(planned, state, "skipped", h);
+
+    expect(state.log.entries).toHaveLength(1);
+    expect(state.log.entries[0]?.stopReason).toBe("completed");
+    expect(state.log.entries[0]?.completedReps).toBe(item.dose.reps);
+    expect(h.onFinishExercise).toHaveBeenCalledWith(undefined);
   });
 
   it("logs durationSeconds from setStartedAtMs and arms a slow-set cue past two minutes", () => {
@@ -167,7 +182,7 @@ describe("completeSet sticky reps", () => {
     completeSet(planned, state, "skipped", h);
 
     expect(h.pulseAverageBpmForSet).not.toHaveBeenCalled();
-    expect(state.log.entries[0]?.averageBpm).toBeUndefined();
+    expect(state.log.entries).toHaveLength(0);
   });
 
   it("after the last set, rests before the next exercise using that slot's rest", () => {
