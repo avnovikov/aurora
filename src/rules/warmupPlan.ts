@@ -23,7 +23,13 @@ export interface WarmupStep {
   holdSeconds: number;
   gapSecondsAfter: number;
   doodlePath?: string;
+  /** Library or hand-written form cues shown under Pay attention to. */
   cues: string[];
+  /**
+   * Authored dose recommendations shown beside the station timer.
+   * Older persisted sessions may omit this.
+   */
+  extraCues?: string[];
   /**
    * One side then the other: the hold pauses halfway to change side.
    * Absent when a prescription already expanded into separate side steps.
@@ -92,6 +98,7 @@ function stepFromStation(
     gapSecondsAfter: 0,
     doodlePath: station.doodlePath,
     cues: [...station.cues],
+    extraCues: [...station.extraCues],
     perSide: false,
     side,
   };
@@ -294,6 +301,9 @@ function assertStation(station: WarmupStation): void {
     throw new Error(
       `Warmup station ${station.id} holdSeconds must be non-negative; got ${station.holdSeconds}`,
     );
+  }
+  if (!Array.isArray(station.extraCues)) {
+    throw new Error(`Warmup station ${station.id} extraCues must be an array`);
   }
 }
 
