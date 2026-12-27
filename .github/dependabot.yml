@@ -1,4 +1,7 @@
 # Dependabot — weekly npm + Actions (+ Gradle for Capacitor Android)
+# Minor and patch updates come as one PR per ecosystem, so Capacitor's packages
+# move together. Majors listed under `ignore` need their own issue and PR.
+# `ignore` with `update-types` does not hold back security updates.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -14,6 +17,16 @@ updates:
       - dependencies
     commit-message:
       prefix: "chore(deps)"
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@capacitor-community/bluetooth-le"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -27,6 +40,9 @@ updates:
       - dependencies
     commit-message:
       prefix: "chore(actions)"
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: gradle
     directory: /android
@@ -40,3 +56,6 @@ updates:
       - dependencies
     commit-message:
       prefix: "chore(gradle)"
+    groups:
+      gradle-minor-patch:
+        update-types: [minor, patch]
