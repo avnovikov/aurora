@@ -40,7 +40,7 @@ type Memories = Record<string, ExerciseMemory>;
 type ExerciseLookup = (id: string) => Exercise | undefined;
 
 /** The Library's working dose for a level. */
-function doseAt(exercise: Exercise, level: SkillTier): number {
+export function doseAt(exercise: Exercise, level: SkillTier): number {
   const standards = standardsFor(exercise);
   return standards ? capDose(workingRepsForTier(standards, level, rirForTier(USUAL_RIR, level)), exercise, level) : 1;
 }
@@ -201,6 +201,12 @@ function noteTry(memories: Memories, id: string, now: Date): void {
   memories[id] = { ...memory, rung: memory.rung ?? newRung("novice", now.toISOString()) };
 }
 
+/** A best set at the intermediate standard makes the step theirs, even after a lighter first set. It does not move them up. */
+function withReached(exercise: Exercise, rung: RungProgress): RungProgress {
+  const standards = standardsFor(exercise);
+  return standards && rung.best >= standards.intermediate ? { ...rung, reached: true } : rung;
+}
+
 /** Counters and best after a session, before it is judged. */
 function withSession(rung: RungProgress, sets: readonly RungSet[], at: string): RungProgress {
   const best = Math.max(...sets.map(({ completedReps }) => completedReps));
@@ -236,10 +242,10 @@ function countSession(memories: Memories, exercise: Exercise, sets: readonly Run
     memories[id] = { ...memory, rung: next };
   };
   if (result.kind === "good") {
-    save(afterGood(exercise, rung, result.level, now));
+    save(withReached(exercise, afterGood(exercise, rung, result.level, now)));
     reopenNext(memories, id, now);
   } else if (result.kind === "mixed") {
-    save({ ...rung, good: 0 });
+    save(withReached(exercise, { ...rung, good: 0 }));
   } else {
     const after = afterPoor(exercise, rung, now);
     save(after.rung);
