@@ -82,48 +82,35 @@ function handlers(): SessionControlHandlers {
   };
 }
 
-describe("hold Failed logs log seconds (#335 / #369)", () => {
-  it("stores log seconds (after Stop paste) as completedReps on muscular_failure", () => {
+describe("what a hold set saves (#335 / #457)", () => {
+  it("Log saves the Log field while the clock is still running (#457)", () => {
     const planned = planWithHold();
-    const startedAtMs = Date.now() - 20_500;
-    const state = workState(planned, startedAtMs);
-    state.workState = { ...state.workState!, nextRepsOverride: 20 };
-    completeSet(planned, state, "muscular_failure", handlers());
-    const entry = state.log.entries[0]!;
-    expect(entry.stopReason).toBe("muscular_failure");
-    expect(entry.prescribedReps).toBe(45);
-    expect(entry.completedReps).toBe(20);
-    expect(entry.durationSeconds).toBe(20);
+    const state = workState(planned, Date.now() - 61_000);
+    const h = handlers();
+    completeSet(planned, state, "completed", h);
+    expect(state.log.entries[0]?.completedReps).toBe(45);
+    expect(h.onHoldStop).not.toHaveBeenCalled();
   });
 
-  it("still logs the full prescription when a hold completes", () => {
+  it.each([61, 30])("Log saves the Log field after Stop froze the clock at %i s (#457)", (held) => {
     const planned = planWithHold();
-    const state = workState(planned, Date.now() - 45_000);
+    const state = workState(planned, Date.now() - held * 1000);
     state.holdClockStopped = true;
-    state.workState = { ...state.workState!, nextRepsOverride: 45 };
+    state.holdLiveSeconds = held;
     completeSet(planned, state, "completed", handlers());
-    const entry = state.log.entries[0]!;
-    expect(entry.completedReps).toBe(45);
-    expect(entry.durationSeconds).toBe(45);
+    expect(state.log.entries[0]?.completedReps).toBe(45);
+    expect(state.workState?.prescribedReps).toBe(45);
   });
 
-  it("Stop-pastes elapsed before Log when the hold clock is still running (#391)", () => {
+  it("Couldn't finish saves 0 and keeps the seconds on screen for the next set (#457)", () => {
     const planned = planWithHold();
     const state = workState(planned, Date.now() - 20_500);
-    state.holdClockStopped = false;
-    const h = handlers();
-    h.onHoldStop = vi.fn(() => {
-      state.workState = { ...state.workState!, nextRepsOverride: 20 };
-      state.holdClockStopped = true;
-    });
-    completeSet(planned, state, "completed", h);
-    expect(h.onHoldStop).toHaveBeenCalledOnce();
-    const entry = state.log.entries[0]!;
-    expect(entry.stopReason).toBe("completed");
-    expect(entry.completedReps).toBe(20);
+    completeSet(planned, state, "muscular_failure", handlers());
+    expect(state.log.entries[0]).toMatchObject({ stopReason: "muscular_failure", prescribedReps: 45, completedReps: 0 });
+    expect(state.workState?.prescribedReps).toBe(45);
   });
 
-  it("leaves rep-set Failed on the prescribed reps", () => {
+  it("saves 0 for a rep set that couldn't be finished too", () => {
     const template = SESSION_TEMPLATES.find((item) => item.id === "tmpl_legs")!;
     const planned = planSession(readiness, templateToStarter(template), {});
     const item = planned.work[0]!;
@@ -144,6 +131,6 @@ describe("hold Failed logs log seconds (#335 / #369)", () => {
     state.log = createEmptyLog();
     state.pulse = { ...INITIAL_PULSE };
     completeSet(planned, state, "muscular_failure", handlers());
-    expect(state.log.entries[0]?.completedReps).toBe(item.dose.reps);
+    expect(state.log.entries[0]?.completedReps).toBe(0);
   });
 });

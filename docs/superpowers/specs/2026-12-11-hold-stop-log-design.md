@@ -1,5 +1,7 @@
 # Hold Stop + log (no auto-rest)
 
+> **Changed by #457:** Stop only freezes the clock. Log set and the swipe save the Log field as shown. Couldn't finish saves 0, on rep sets too; for part of a set, change the Log field and log it. Wherever this spec says Stop pastes the elapsed time, #457 applies.
+
 ## Goal
 
 Work holds no longer auto-complete into rest at 0. The athlete stays on the current attempt: the live clock can run past prescription, **Stop** freezes and pastes elapsed into the log value, quiet **+/−** edits the log anytime, and **Log set** / **Couldn't finish** commit that value then rest.

@@ -132,7 +132,7 @@ describe("workStateAfterLoggedSet", () => {
       "setIndex must be >= 1",
     );
     expect(() => workStateAfterLoggedSet(activeState(), 2, 0)).toThrow(
-      "logged reps must be a positive integer",
+      "next reps must be a positive integer",
     );
   });
 });

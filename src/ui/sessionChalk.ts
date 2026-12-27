@@ -673,7 +673,7 @@ function workHtml(item: PlannedWorkItem, state: ViewState, adjust: WorkAdjustUi 
   const isTimedHold = workUnit(item) === "s";
   const dose = workDoseBlockHtml(item, state, reps, loadKg, isTimedHold);
   const hint = isTimedHold
-    ? "Timer runs the hold — Stop to paste time, then Log or Couldn't finish"
+    ? "Log saves the seconds in the Log field; change them with − / + if you held a different time"
     : "Log each set below, or swipe left to log it and rest";
   return `
     <div class="work-stage swipe-stage" data-swipe-stage="work">

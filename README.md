@@ -75,7 +75,7 @@ When you start, a **Session** temporarily replaces the main tab bar with a guide
 
 Swipe left to complete the current set or station. During **Rest** and **Get ready** (before the first work set, and for 10 seconds before cool-down), swipe left to end the wait and continue.
 
-**Warm-up and cool-down stations** can **Pause** / **Unpause** the hold. **Timed work holds** stay on the attempt at 0 (clock can run past prescription): **Stop** freezes and pastes elapsed into the log, **Pause** / **Restart** resets the attempt, then **Log set** or **Couldn't finish** commits.
+**Warm-up and cool-down stations** can **Pause** / **Unpause** the hold. **Timed work holds** stay on the attempt at 0 (clock can run past prescription): **Stop** freezes the clock and leaves the Log field as it is, **Pause** / **Restart** resets the attempt, then **Log set** saves the Log field or **Couldn't finish** saves 0.
 
 ### Progress toward Targets
 
@@ -135,7 +135,7 @@ Screenshots for every surface live under `docs/help/screenshots/`. They are take
 
 | Area | What changed |
 |------|----------------|
-| **Session · work holds** | No auto-rest at 0. **Stop** pastes elapsed into the log; **Pause** / **Restart** for the attempt; Log / Couldn't finish / swipe paste a running clock when needed |
+| **Session · work holds** | No auto-rest at 0. **Stop** freezes the clock; **Pause** / **Restart** for the attempt; Log / swipe save the Log field; Couldn't finish saves 0 |
 | **Session · stations** | Warm-up and cool-down **Pause** / **Unpause**; cool-down **Start** opens a 10s **Get ready** (voice 5–1–Go) before the first stretch |
 | **Session · warm-up** | Consecutive repeats of the same station are split across the warm-up; substitutes avoid moves already in today’s work slots |
 | **Session · rest** | Go-on is offered only after 3/4 of the rest, and only while Polar heart-rate is very light or light |

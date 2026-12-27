@@ -74,20 +74,20 @@ export function editAddedLoad(state: ActiveWorkState, kg: number): ActiveWorkSta
 
 /**
  * After a completed/failed set, prepare work state for the next set of the same
- * exercise: reps and added load stick; the set clock resets.
+ * exercise: the reps on screen and added load stick; the set clock resets.
  */
 export function workStateAfterLoggedSet(
   state: ActiveWorkState,
   nextSetIndex: number,
-  loggedReps: number,
+  nextReps: number,
 ): ActiveWorkState {
   assertPositiveInteger(nextSetIndex, "setIndex must be >= 1");
-  assertPositiveInteger(loggedReps, "logged reps must be a positive integer");
+  assertPositiveInteger(nextReps, "next reps must be a positive integer");
   return {
     ...state,
     setIndex: nextSetIndex,
-    prescribedReps: loggedReps,
-    nextRepsOverride: loggedReps,
+    prescribedReps: nextReps,
+    nextRepsOverride: nextReps,
     setStartedAtMs: undefined,
   };
 }
