@@ -2,6 +2,7 @@ import type { EquipmentId, GearNeeds, JointHistoryEntry } from "../domain/progra
 import type {
   Dose,
   Exercise,
+  ExerciseMemory,
   ResolveInput,
   ResolveResult,
   RuleId,
@@ -14,6 +15,7 @@ import { hasTrainingSignal } from "../progress/chainMap";
 import { emptyMemory } from "../progress/levelEvidence";
 import { loadsSoreJoint, suitsSoreJoints } from "../safety/soreJoints";
 import { byClosestReplacement, isUsableByAthlete } from "../safety/suitableExercise";
+import { isGuarded } from "../data/guardedRungs";
 import { applyLightDayDose, isLightDay } from "./lightDay";
 import {
   applySkillDoseForContext,
@@ -159,12 +161,15 @@ function tryAdvance(
     return null;
   }
   const harderMemory = input.memories?.[harder.id] ?? emptyMemory(harder.id);
+  if (harderMemory.rung?.steppedBack) {
+    return null;
+  }
   // First exposure: soft min(3) seed. Otherwise keep the day dose and apply
   // the harder move's own tier / proven best (#342).
   const seed = hasTrainingSignal(harderMemory)
     ? dose
     : { ...dose, reps: Math.min(dose.reps, 3) };
-  const dosed = applySkillDose(seed, harder, harderMemory, { provenBestFloor: true });
+  const dosed = applySkillDose(seed, harder, harderMemory, { provenBestFloor: !isGuarded(harder.id) });
   return result(
     harder.id,
     dosed.dose,
@@ -173,13 +178,18 @@ function tryAdvance(
   );
 }
 
+/** Too hard for now. On a guarded step the dose goes down first, then the step (#447). */
+export function isStalled(memory: ExerciseMemory): boolean {
+  return memory.rung ? memory.rung.steppedBack !== undefined : memory.sessionsBelowFloor >= STALL_BELOW_FLOOR_SESSIONS;
+}
+
 function tryStall(
   exercise: Exercise,
   dose: Dose,
   input: ResolveInput,
   ruleIds: RuleId[],
 ): ResolveResult | null {
-  if (input.memory.sessionsBelowFloor < STALL_BELOW_FLOOR_SESSIONS) {
+  if (!isStalled(input.memory)) {
     return null;
   }
   const weak = pickWeakLink(

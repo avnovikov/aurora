@@ -188,6 +188,9 @@ export function applySkillDoseForContext(
   options?: ApplySkillDoseOptions & { now?: Date },
 ): { dose: Dose; tier: SkillTier; applied: boolean } {
   const { now = new Date(), ...doseOptions } = options ?? {};
+  if (memory.rung) {
+    return applySkillDose(dose, exercise, memory, doseOptions);
+  }
   const cousinDose = applyCousinFirstDose(
     dose,
     exercise,

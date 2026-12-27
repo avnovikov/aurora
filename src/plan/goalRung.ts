@@ -1,4 +1,5 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { guardedNeighbours } from "../data/guardedRungs";
 import { GOAL_PATH_ONLY, goalPathOf, stepsTo, type GoalPath } from "../data/goalPaths";
 import type { SeedExercise } from "../data/seed";
 import { tierIndex } from "../domain/skillTier";
@@ -49,9 +50,28 @@ function isOwned(id: string, ctx: RungContext): boolean {
   });
 }
 
+/**
+ * A guarded step the athlete belongs on: they said they can hold it, or have
+ * held it with no step below still unfinished. Trying a hard step once is not
+ * enough, and results then correct a level set too high (#447).
+ */
+function isGuardedUnderWay({ exerciseId, rung, declaredTier }: ExerciseMemory, ctx: RungContext): boolean {
+  const { previousId } = guardedNeighbours(exerciseId);
+  const isBelowUnfinished = previousId !== undefined && ctx.memories[previousId]?.rung !== undefined && !isOwned(previousId, ctx);
+  const saidSo = declaredTier !== undefined && tierIndex(declaredTier) >= tierIndex("intermediate");
+  return saidSo || (rung?.reached === true && !isBelowUnfinished);
+}
+
+function isSteppedBack(id: string | undefined, ctx: RungContext): boolean {
+  return id !== undefined && ctx.memories[id]?.rung?.steppedBack !== undefined;
+}
+
 /** Holding a step at the intermediate standard shows the steps below it are done. */
 function isWellUnderWay(id: string, ctx: RungContext): boolean {
   const found = ownEvidence(id, ctx);
+  if (found?.memory.rung) {
+    return isGuardedUnderWay(found.memory, ctx);
+  }
   return found !== undefined && tierIndex(effectiveSkillTier(found.memory, found.exercise)) >= tierIndex("intermediate");
 }
 
@@ -60,11 +80,23 @@ function isUsable(id: string, ctx: RungContext): boolean {
   return exercise !== undefined && canBeGiven(exercise, ctx);
 }
 
+/** The nearest step below one that was too hard, past any other that was too hard as well. */
+function stepBelowBlocked(steps: readonly string[], from: number, ctx: RungContext): number {
+  let index = from;
+  while (index > 0 && isSteppedBack(steps[index], ctx)) {
+    index -= 1;
+  }
+  return index;
+}
+
 /** The step after the highest owned one; the goal itself once everything below it is owned. */
 function currentIndex(steps: readonly string[], ctx: RungContext): number {
   for (let index = steps.length - 1; index >= 0; index -= 1) {
     if (isOwned(steps[index]!, ctx)) {
       return Math.min(index + 1, steps.length - 1);
+    }
+    if (isSteppedBack(steps[index], ctx)) {
+      return stepBelowBlocked(steps, index, ctx);
     }
     if (isWellUnderWay(steps[index]!, ctx)) {
       return index;

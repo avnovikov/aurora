@@ -150,7 +150,7 @@ describe("a goal day", () => {
       const [day] = block("hf_34", state);
       return planSession(GREEN, templateToStarter(day!), state.memories).work[0]!.reason;
     };
-    expect(note(athlete())).toContain("Next: Straight-Arm Frog Stand, after 2 sessions at target. Already past this? Set your level");
+    expect(note(athlete())).toContain("Next: Straight-Arm Frog Stand, after 2 good sessions and at least 6 weeks. Already past this? Set your level");
     const logged = { [CROW]: { ...emptyMemory(CROW), bestReps: 5, lastReps: 5 } };
     expect(note(athlete({ memories: logged }))).not.toContain("Already past this?");
   });

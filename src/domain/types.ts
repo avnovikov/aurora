@@ -183,6 +183,33 @@ export interface ExerciseMemory {
   failedCaps?: FailedCap[];
   /** Dose default from the plan level; never evidence. */
   planTier?: SkillTier;
+  /** Progress on a guarded skill step (#447). Once set, it alone decides the level and when to move on. */
+  rung?: RungProgress;
+}
+
+/** How an athlete is doing on one step of a guarded skill, from its logged sessions (#447). */
+export interface RungProgress {
+  /** The level the dose comes from; results raise and lower it. */
+  level: SkillTier;
+  /** Good sessions in a row at this level. */
+  good: number;
+  /** Good sessions at the intermediate dose or more since the last poor one. */
+  proven: number;
+  /** Poor sessions in a row. */
+  poor: number;
+  /** Counted sessions since `startedAt`. */
+  sessions: number;
+  startedAt: string;
+  lastAt: string;
+  /** Longest hold or most reps since `startedAt`, and when. */
+  best: number;
+  bestAt: string;
+  /** Has had a good session at the intermediate dose or more. */
+  reached?: true;
+  /** The level that last proved too hard. */
+  tooHard?: { level: SkillTier; at: string };
+  /** Too hard for now: when the athlete went back to the step below. */
+  steppedBack?: string;
 }
 
 export interface Readiness {

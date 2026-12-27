@@ -1,8 +1,9 @@
 import type { SessionTemplate } from "../domain/program";
 import { SKILL_TIER_LABELS } from "../domain/skillTier";
-import type { Exercise, ExerciseMemory, RuleId } from "../domain/types";
+import type { Exercise, ExerciseMemory, RuleId, RungProgress } from "../domain/types";
 import { displayNameOf } from "../library/displayName";
-import { STALL_BELOW_FLOOR_SESSIONS } from "../rules/resolveSlot";
+import { isStalled, STALL_BELOW_FLOOR_SESSIONS } from "../rules/resolveSlot";
+import { gateLeft, plateauOf } from "../rules/rungGuard";
 import { SESSIONS_AT_STANDARD_TO_ADVANCE, shouldAdvanceProgression } from "../rules/skillDose";
 
 export { STALL_BELOW_FLOOR_SESSIONS };
@@ -236,13 +237,13 @@ function inferMemoryStatus(
       reason: "No history yet. Log a session or set your level in Library.",
     };
   }
-  if (memory.sessionsBelowFloor >= STALL_BELOW_FLOOR_SESSIONS) {
+  if (isStalled(memory)) {
     return stallStatus(exercise, memory, graph);
   }
   if (shouldAdvanceProgression(exercise, memory)) {
     return advanceStatus(exercise, graph);
   }
-  return holdStatus(memory);
+  return memory.rung ? guardedHoldStatus(exercise, memory, memory.rung) : holdStatus(memory);
 }
 
 function stallStatus(
@@ -256,7 +257,9 @@ function stallStatus(
     : "There is no easier step on this path.";
   return {
     kind: "stall",
-    reason: `${memory.sessionsBelowFloor} sessions in a row below the minimum. ${action}`,
+    reason: memory.rung
+      ? `Too hard for now. ${action}`
+      : `${memory.sessionsBelowFloor} sessions in a row below the minimum. ${action}`,
   };
 }
 
@@ -276,6 +279,14 @@ function holdStatus(memory: ExerciseMemory): ChainStatus {
     kind: "hold",
     reason: `${tierNote}${done} of ${SESSIONS_AT_STANDARD_TO_ADVANCE} sessions at target reps to move up`,
   };
+}
+
+/** A guarded step (#447): what is still missing, or that progress has stopped. */
+function guardedHoldStatus(exercise: Exercise, memory: ExerciseMemory, rung: RungProgress): ChainStatus {
+  const level = `${SKILL_TIER_LABELS[rung.level]} level`;
+  const isStuck = plateauOf(exercise, memory) !== undefined;
+  const left = gateLeft(rung);
+  return { kind: "hold", reason: isStuck ? `${level} · no progress for some weeks` : `${level} · ${left} to move up` };
 }
 
 function lightDaySuffix(lastResolve: LastResolveSignal | undefined): string {
