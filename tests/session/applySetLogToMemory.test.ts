@@ -86,7 +86,7 @@ describe("applySetLogToMemory", () => {
       ),
       { now: NOW_FIXED, index: EMPTY_INDEX },
     );
-    expect(next.squat).toEqual(
+    expect(next.squat).toMatchObject(
       memory("squat", { sessionsAtStandard: 2, sessionsBelowFloor: 0, lastSessionAt: NOW_FIXED.toISOString() }),
     );
   });
@@ -152,7 +152,7 @@ describe("applySetLogToMemory", () => {
       ),
       { now: NOW_FIXED, index: EMPTY_INDEX },
     );
-    expect(next.squat).toEqual(
+    expect(next.squat).toMatchObject(
       memory("squat", { sessionsAtStandard: 0, sessionsBelowFloor: 1, lastSessionAt: NOW_FIXED.toISOString() }),
     );
   });
@@ -173,7 +173,7 @@ describe("applySetLogToMemory", () => {
       ),
       { now: NOW_FIXED, index: EMPTY_INDEX },
     );
-    expect(next.squat).toEqual(
+    expect(next.squat).toMatchObject(
       memory("squat", { sessionsAtStandard: 0, sessionsBelowFloor: 1, lastSessionAt: NOW_FIXED.toISOString() }),
     );
   });

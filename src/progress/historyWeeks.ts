@@ -31,6 +31,8 @@ export interface HistoryCardExercise {
   name: string;
   /** Reps per set as stored; absent on summary-only sessions. */
   reps?: number[];
+  /** The plan's target per set, when the session kept it (#459). */
+  plannedReps?: number[];
   averageBpm?: number;
   /** The athlete's personal best (ExerciseMemory.bestReps); absent when none. */
   personalBest?: number;
@@ -193,6 +195,7 @@ function sessionCard(
         exerciseId: exercise.exerciseId,
         name: exercise.exerciseName,
         reps: exercise.completedRepsBySet,
+        ...(exercise.plannedReps ? { plannedReps: exercise.plannedReps } : {}),
         ...(exercise.averageBpm !== undefined ? { averageBpm: exercise.averageBpm } : {}),
         ...(personalBest !== undefined ? { personalBest } : {}),
         ...(newPersonalBests.get(block.sessionId)?.has(exercise.exerciseId)
