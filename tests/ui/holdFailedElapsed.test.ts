@@ -4,7 +4,7 @@ import { SESSION_TEMPLATES, templateToStarter } from "../../src/data/seed";
 import { resolveExerciseTiming } from "../../src/domain/timing";
 import type { Readiness } from "../../src/domain/types";
 import { planSession, type PlannedSession } from "../../src/rules/planSession";
-import { createEmptyLog, editLoggedReps } from "../../src/session/setLog";
+import { createEmptyLog } from "../../src/session/setLog";
 import { completeSet, type SessionControlHandlers } from "../../src/ui/sessionControls";
 import { INITIAL_PULSE } from "../../src/ui/pulseState";
 import { initialState } from "../../src/ui/sessionState";
@@ -83,20 +83,10 @@ function handlers(): SessionControlHandlers {
 }
 
 describe("what a hold set saves (#335 / #457)", () => {
-  /** The session view freezes the clock and leaves the time held on the state. */
-  function stopsAt(state: ViewState, heldSeconds: number): SessionControlHandlers {
-    const h = handlers();
-    h.onHoldStop = vi.fn(() => {
-      state.holdLiveSeconds = heldSeconds;
-      state.holdClockStopped = true;
-    });
-    return h;
-  }
-
   it("Log saves the Log field while the clock is still running (#457)", () => {
     const planned = planWithHold();
     const state = workState(planned, Date.now() - 61_000);
-    const h = stopsAt(state, 61);
+    const h = handlers();
     completeSet(planned, state, "completed", h);
     expect(state.log.entries[0]?.completedReps).toBe(45);
     expect(h.onHoldStop).not.toHaveBeenCalled();
@@ -112,36 +102,15 @@ describe("what a hold set saves (#335 / #457)", () => {
     expect(state.workState?.prescribedReps).toBe(45);
   });
 
-  it("Couldn't finish saves the shorter time held (#335 / #457)", () => {
+  it("Couldn't finish saves 0 and keeps the seconds on screen for the next set (#457)", () => {
     const planned = planWithHold();
     const state = workState(planned, Date.now() - 20_500);
-    const h = stopsAt(state, 20);
-    completeSet(planned, state, "muscular_failure", h);
-    expect(h.onHoldStop).toHaveBeenCalledOnce();
-    const entry = state.log.entries[0]!;
-    expect(entry.stopReason).toBe("muscular_failure");
-    expect(entry.prescribedReps).toBe(45);
-    expect(entry.completedReps).toBe(20);
+    completeSet(planned, state, "muscular_failure", handlers());
+    expect(state.log.entries[0]).toMatchObject({ stopReason: "muscular_failure", prescribedReps: 45, completedReps: 0 });
+    expect(state.workState?.prescribedReps).toBe(45);
   });
 
-  it("Couldn't finish never saves more than the Log field (#457)", () => {
-    const planned = planWithHold();
-    const state = workState(planned, Date.now() - 61_000);
-    completeSet(planned, state, "muscular_failure", stopsAt(state, 61));
-    expect(state.log.entries[0]?.completedReps).toBe(45);
-  });
-
-  it("Couldn't finish keeps seconds the athlete set by hand, for that set only (#457)", () => {
-    const planned = planWithHold();
-    const state = workState(planned, Date.now() - 20_500);
-    state.workState = editLoggedReps(state.workState!, 25);
-    completeSet(planned, state, "muscular_failure", stopsAt(state, 20));
-    expect(state.log.entries[0]?.completedReps).toBe(25);
-    completeSet(planned, state, "muscular_failure", stopsAt(state, 12));
-    expect(state.log.entries[1]?.completedReps).toBe(12);
-  });
-
-  it("leaves rep-set Failed on the prescribed reps", () => {
+  it("saves 0 for a rep set that couldn't be finished too", () => {
     const template = SESSION_TEMPLATES.find((item) => item.id === "tmpl_legs")!;
     const planned = planSession(readiness, templateToStarter(template), {});
     const item = planned.work[0]!;
@@ -162,6 +131,6 @@ describe("what a hold set saves (#335 / #457)", () => {
     state.log = createEmptyLog();
     state.pulse = { ...INITIAL_PULSE };
     completeSet(planned, state, "muscular_failure", handlers());
-    expect(state.log.entries[0]?.completedReps).toBe(item.dose.reps);
+    expect(state.log.entries[0]?.completedReps).toBe(0);
   });
 });
