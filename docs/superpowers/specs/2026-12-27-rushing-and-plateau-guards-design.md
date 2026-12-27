@@ -1,6 +1,6 @@
 # Rushing and plateau guards
 
-Issue: #447. Status: **proposed, nothing built.** Background: [Full planche training path](../../research/full-planche-training-path.md); articles: [research index](../../research/README.md).
+Issue: #447. Status: **first part (planche and dragon flag) built on `feature/447-guards-build`;** see "First version" below for where it differs from the proposal. Background: [Full planche training path](../../research/full-planche-training-path.md); articles: [research index](../../research/README.md).
 
 ## Problem
 
@@ -80,8 +80,36 @@ The rung order is well supported. The numbers are not: no study sets a safe numb
 - Light, deload and pain days change neither count.
 - The planner audit differs only for the skills in scope.
 
-## Decisions needed
+## Decisions (2026-12-27)
 
-1. Minimum time on a rung: **decided 2026-12-27, 6 weeks** for moving up from the beginner rung. Still to confirm: the same 6 weeks on the harder rungs (recommended), or longer there, as Antranik's 8–12.
-2. Whether a level set by hand may skip the gate. Recommended: **no**, it only sets where the athlete starts.
-3. Start with the four straight-arm families (recommended), or all elite paths at once.
+1. Minimum time on a step: **6 weeks**, on every guarded step. Longer times on the harder steps can come later.
+2. A level set by hand is **only the start**. Results then move it up or down automatically.
+3. Start with **planche and dragon flag**, not the four straight-arm families proposed under Scope.
+
+## First version
+
+Guarded steps, in `src/data/guardedRungs.ts`:
+
+- **Planche:** Crow Pose, Straight-Arm Frog Stand, Tuck, Advanced Tuck, Straddle, Half-Lay, Full. Planche Lean on its own.
+- **Dragon flag:** Lying Leg Raise, Tuck, One-Leg, Dragon Flag. The hollow hold before them keeps the usual rules.
+
+Rules, in `src/rules/rungGuard.ts`:
+
+| Event | Result |
+|---|---|
+| 2 good sessions in a row at a level | Dose goes up one library level, up to advanced |
+| 2 poor sessions in a row | Dose goes down one library level; at the lowest level, back one step |
+| 2 good sessions at the intermediate dose or more, and 6 weeks on the step | Next step |
+| Went back a step | The harder step returns after at least 3 weeks, once the easier one is owned again, at its lowest dose |
+| More than 6 weeks without training the step | Its time and sessions start again |
+| Light day, deload week, pain, or everything skipped | Counts neither way |
+
+A session is poor when any set fails short of its target, or when half the sets or more fall short.
+
+Results are kept as a small record in the exercise's memory instead of being worked out from history each time. Sessions logged before this change are replayed once from the stored history.
+
+Not built yet:
+
+- The short try of the next step before the 6 weeks are up.
+- Swapping in extra assistance work on a plateau. The athlete gets a note instead.
+- Front lever, back lever, human flag, planche push-ups and the other elite paths.
