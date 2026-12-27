@@ -1,8 +1,10 @@
 import { requireExercise } from "../data/exerciseGraph";
 import type { GoalPath } from "../data/goalPaths";
+import { guardedNeighbours } from "../data/guardedRungs";
 import type { SeedExercise } from "../data/seed";
 import type { BlockEmphasis } from "../domain/program";
 import { tierIndex } from "../domain/skillTier";
+import { plateauOf } from "../rules/rungGuard";
 import type { Pattern } from "../domain/types";
 import type { SlotPick } from "./generateBlock";
 import { currentRungs, pathForGoal } from "./goalRung";
@@ -37,12 +39,26 @@ export function goalLead(goalId: string, emphasis: BlockEmphasis, ctx: StepConte
   return { path, move: { exercise: requireExercise(rung.exerciseId), step: "current" } };
 }
 
-/** The path's accessory moves this athlete can be given, none above their level. */
+/** The path's accessory moves this athlete can be given, none above their level unless they are stuck. */
 export function supportMoves({ path, move }: GoalLead, ctx: StepContext): SeedExercise[] {
   return path.support
     .map((id) => requireExercise(id))
-    .filter((exercise) => exercise.id !== move?.exercise.id && canBeGiven(exercise, ctx) && isWithinLevel(exercise, ctx))
+    .filter((exercise) => exercise.id !== move?.exercise.id && canBeGiven(exercise, ctx))
+    .filter((exercise) => isWithinLevel(exercise, ctx) || needsMoreSupport(move, ctx))
     .slice(0, MAX_SUPPORT);
+}
+
+/** Stuck on a step at intermediate level or above: the path's harder support moves come in too (#451). */
+function needsMoreSupport(move: GoalLead["move"], ctx: StepContext): boolean {
+  if (!move) {
+    return false;
+  }
+  const { id } = move.exercise;
+  const stepIds = move.step === "below" ? guardedNeighbours(id).nextIds : [id];
+  return stepIds.some((stepId) => {
+    const memory = ctx.memories[stepId];
+    return memory !== undefined && plateauOf(requireExercise(stepId), memory) === "assist";
+  });
 }
 
 function isWithinLevel(exercise: SeedExercise, ctx: StepContext): boolean {

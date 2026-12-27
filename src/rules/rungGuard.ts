@@ -5,8 +5,8 @@ import { ageInDays, evidenceTier, emptyMemory, RETEST_AFTER_DAYS } from "../prog
 import { capDose, rirForTier } from "./doseCaps";
 
 /**
- * Keeps an athlete on a planche or dragon flag step until it is really owned,
- * and notices when they are stuck (#447). Every number here is a coaching
+ * Keeps an athlete on a skill step until it is really owned, and notices when
+ * they are stuck (#447, #451). Every number here is a coaching
  * convention or our own choice, not a measured limit; see
  * docs/superpowers/specs/2026-12-27-rushing-and-plateau-guards-design.md.
  */
@@ -159,14 +159,46 @@ function stepBack(memories: Memories, id: string, now: Date, restartTime: boolea
   };
 }
 
-/** The step above may be tried again once this one is owned again: from the start, at its lowest dose. */
+/** The step above may return once this one is owned again: from the start, at its lowest dose. */
 function reopenNext(memories: Memories, id: string, now: Date): void {
-  const { nextId } = guardedNeighbours(id);
-  const next = nextId ? memories[nextId] : undefined;
-  const since = next?.rung?.steppedBack;
-  if (nextId && next && since && ageInDays(since, now) >= RETRY_DAYS && isRungOwned(memories[id]!.rung!, now)) {
-    memories[nextId] = { ...next, rung: newRung("novice", now.toISOString()) };
+  for (const nextId of guardedNeighbours(id).nextIds) {
+    const next = memories[nextId];
+    const since = next?.rung?.steppedBack;
+    if (next && since && ageInDays(since, now) >= RETRY_DAYS && isRungOwned(memories[id]!.rung!, now)) {
+      memories[nextId] = { ...next, rung: newRung("novice", now.toISOString()) };
+    }
   }
+}
+
+/**
+ * Trained before the athlete belongs on it: the step below is unfinished, or
+ * this one was too hard and has not returned. A level set by hand, or having
+ * held this step at its target before, makes it theirs.
+ */
+function isOnlyATry(memories: Readonly<Memories>, id: string, now: Date): boolean {
+  const memory = memories[id];
+  const rung = memory?.rung;
+  if (rung?.steppedBack) {
+    return true;
+  }
+  return !rung?.reached && !isSetByHand(memory) && isStepBelowUnfinished(memories, id, now);
+}
+
+function isStepBelowUnfinished(memories: Readonly<Memories>, id: string, now: Date): boolean {
+  const { previousId } = guardedNeighbours(id);
+  const below = previousId ? memories[previousId]?.rung : undefined;
+  return below !== undefined && !isRungOwned(below, now);
+}
+
+/** The athlete said they can already hold this step. */
+export function isSetByHand(memory: ExerciseMemory | undefined): boolean {
+  return memory?.declaredTier !== undefined && tierIndex(memory.declaredTier) >= tierIndex("intermediate");
+}
+
+/** A try leaves an empty record, so that one good set does not pass for owning the step. */
+function noteTry(memories: Memories, id: string, now: Date): void {
+  const memory = memories[id] ?? emptyMemory(id);
+  memories[id] = { ...memory, rung: memory.rung ?? newRung("novice", now.toISOString()) };
 }
 
 /** Counters and best after a session, before it is judged. */
@@ -176,9 +208,11 @@ function withSession(rung: RungProgress, sets: readonly RungSet[], at: string): 
 }
 
 function startOrResume(exercise: Exercise, rung: RungProgress | undefined, sets: readonly RungSet[], now: Date): RungProgress {
-  return rung
-    ? resumed(rung, now)
-    : newRung(levelReached(exercise, Math.max(...sets.map(({ prescribedReps }) => prescribedReps))), now.toISOString());
+  if (!rung) {
+    return newRung(levelReached(exercise, Math.max(...sets.map(({ prescribedReps }) => prescribedReps))), now.toISOString());
+  }
+  // Time on the step starts with its first real session, not with an earlier try.
+  return rung.sessions === 0 ? { ...rung, startedAt: now.toISOString() } : resumed(rung, now);
 }
 
 /** Light and deload days only show that training goes on; they judge nothing. */
@@ -231,7 +265,9 @@ export function countGuardedSession(
     if (!exercise?.standards) {
       continue;
     }
-    if (options.isEasyDay) {
+    if (isOnlyATry(memories, id, options.now)) {
+      noteTry(next, id, options.now);
+    } else if (options.isEasyDay) {
       countEasyDay(next, id, options.now);
     } else {
       countSession(next, exercise, sets.filter(({ exerciseId }) => exerciseId === id), options.now);
@@ -247,7 +283,27 @@ function daysLeft(rung: RungProgress, now: Date): number {
 
 /** Two good sessions at the intermediate dose or more, long enough on the step, and no fresh failure. */
 export function isRungOwned(rung: RungProgress, now: Date = new Date()): boolean {
-  return !rung.steppedBack && rung.poor === 0 && rung.proven >= GOOD_SESSIONS_TO_MOVE && daysLeft(rung, now) === 0;
+  return isGoodEnough(rung) && daysLeft(rung, now) === 0;
+}
+
+/** Owned but for the time on the step. */
+function isGoodEnough(rung: RungProgress): boolean {
+  return !rung.steppedBack && rung.poor === 0 && rung.proven >= GOOD_SESSIONS_TO_MOVE;
+}
+
+/** Good enough for short tries of the next step, but not yet long enough on this one (#451). */
+export function mayTryNext(
+  exerciseId: string,
+  memory: ExerciseMemory | undefined,
+  nextMemory: ExerciseMemory | undefined,
+  now: Date = new Date(),
+): boolean {
+  const rung = memory?.rung;
+  const wasTooHard = nextMemory?.rung?.steppedBack !== undefined;
+  if (!isGuarded(exerciseId) || !rung || wasTooHard) {
+    return false;
+  }
+  return isGoodEnough(rung) && daysLeft(rung, now) > 0;
 }
 
 function counted(count: number, one: string, many: string): string[] {
@@ -313,7 +369,7 @@ const PLATEAU_NOTES: Record<Plateau, string> = {
   recover: "No progress on this step for some weeks. Turn on a deload week in Settings, then test your best clean set.",
   step_back: "Still no progress and the best set is short. The next session goes back one step.",
   assist: "Still no progress. Stay on this step and put your effort into the supporting moves of the day.",
-  hold: "Still no progress. Stay on this step and build your push-ups, dips and core first; extra sets here will not help.",
+  hold: "Still no progress. Stay on this step and build the ordinary strength moves first; extra sets here will not help.",
 };
 
 /** What the athlete should know about this step today; undefined when all goes to plan. */
@@ -324,8 +380,8 @@ export function rungNote(
   now: Date = new Date(),
 ): string | undefined {
   const memory = memories[exercise.id];
-  const { nextId } = guardedNeighbours(exercise.id);
-  if (nextId && memories[nextId]?.rung?.steppedBack) {
+  const nextId = guardedNeighbours(exercise.id).nextIds.find((id) => memories[id]?.rung?.steppedBack);
+  if (nextId) {
     return `Back on this step because ${exerciseOf(nextId)?.name ?? "the next one"} was too hard. It returns after three weeks or more, once this one is solid again.`;
   }
   const plateau = memory && plateauOf(exercise, memory, now);

@@ -1,4 +1,5 @@
 import { applyLightDayDose } from "./lightDay";
+import { withoutTry } from "./nextStepTry";
 import type { PlannedSession, PlannedWorkItem } from "./planSession";
 
 const LIGHT_DAY_RULE_ID = "light_day";
@@ -30,6 +31,7 @@ function lightenWorkItem(item: PlannedWorkItem, reasonSuffix: string): PlannedWo
   return {
     ...item,
     dose: applyLightDayDose(item.dose),
+    cautions: withoutTry(item.cautions),
     ruleIds: alreadyLight ? item.ruleIds : [...item.ruleIds, LIGHT_DAY_RULE_ID],
     reason: alreadyLight ? item.reason : `${item.reason}; ${reasonSuffix}`,
   };

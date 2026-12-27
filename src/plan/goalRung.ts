@@ -1,8 +1,8 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
-import { guardedNeighbours } from "../data/guardedRungs";
 import { GOAL_PATH_ONLY, goalPathOf, stepsTo, type GoalPath } from "../data/goalPaths";
 import type { SeedExercise } from "../data/seed";
 import { tierIndex } from "../domain/skillTier";
+import { isSetByHand } from "../rules/rungGuard";
 import type { ExerciseMemory } from "../domain/types";
 import { effectiveSkillTier, meetsStandard } from "../rules/skillDose";
 import { canBeGiven, type StepContext } from "./ladderSteps";
@@ -52,14 +52,10 @@ function isOwned(id: string, ctx: RungContext): boolean {
 
 /**
  * A guarded step the athlete belongs on: they said they can hold it, or have
- * held it with no step below still unfinished. Trying a hard step once is not
- * enough, and results then correct a level set too high (#447).
+ * held it at its target. Tries of a step still ahead leave no such record (#447).
  */
-function isGuardedUnderWay({ exerciseId, rung, declaredTier }: ExerciseMemory, ctx: RungContext): boolean {
-  const { previousId } = guardedNeighbours(exerciseId);
-  const isBelowUnfinished = previousId !== undefined && ctx.memories[previousId]?.rung !== undefined && !isOwned(previousId, ctx);
-  const saidSo = declaredTier !== undefined && tierIndex(declaredTier) >= tierIndex("intermediate");
-  return saidSo || (rung?.reached === true && !isBelowUnfinished);
+function isGuardedUnderWay(memory: ExerciseMemory): boolean {
+  return isSetByHand(memory) || memory.rung?.reached === true;
 }
 
 function isSteppedBack(id: string | undefined, ctx: RungContext): boolean {
@@ -70,7 +66,7 @@ function isSteppedBack(id: string | undefined, ctx: RungContext): boolean {
 function isWellUnderWay(id: string, ctx: RungContext): boolean {
   const found = ownEvidence(id, ctx);
   if (found?.memory.rung) {
-    return isGuardedUnderWay(found.memory, ctx);
+    return isGuardedUnderWay(found.memory);
   }
   return found !== undefined && tierIndex(effectiveSkillTier(found.memory, found.exercise)) >= tierIndex("intermediate");
 }
