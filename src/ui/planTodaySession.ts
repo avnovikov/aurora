@@ -1,7 +1,7 @@
 import type { UserProfile } from "../domain/program";
 import type { Readiness } from "../domain/types";
-import { planTemplateQueue, planTemplateSession } from "../plan/planTemplateSession";
-import { loadPlanQueue, peekNextTemplate, peekUpcoming } from "../plan/queue";
+import { planTemplateSession } from "../plan/planTemplateSession";
+import { loadPlanQueue, peekNextTemplate } from "../plan/queue";
 import {
   loadScheduleOverride,
   saveScheduleOverride,
@@ -26,15 +26,9 @@ export function planTodaySession(
   if (choice.templateId) {
     saveScheduleOverride({ templateId: choice.templateId });
   }
-  const queue = loadPlanQueue();
-  const template = peekNextTemplate(queue, loadScheduleOverride());
+  const template = peekNextTemplate(loadPlanQueue(), loadScheduleOverride());
   const athlete = { ...loadAthleteState(), jointHistory: profile.jointHistory, equipment: profile.equipment };
-  const planned = template.block?.letter === "C"
-    ? planTemplateQueue([
-        template,
-        ...peekUpcoming(queue, Math.max(1, queue.items.length)).filter((day) => day.id !== template.id),
-      ], athlete, readiness)[0]!
-    : planTemplateSession({ template, athlete, readiness });
+  const planned = planTemplateSession({ template, athlete, readiness });
   return choice.light
     ? lightenPlannedSession(planned, LIGHT_DAY_REASON_TODAY)
     : planned;

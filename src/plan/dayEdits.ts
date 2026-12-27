@@ -267,7 +267,7 @@ export function noEasierStepMessage(moveName: string): string {
   return `No easier step for ${moveName}`;
 }
 
-/** Hold the easier pick so variety and never-logged swaps cannot remap the slot. */
+/** Hold the easier pick so a same-day duplicate swap cannot remap the slot. */
 function holdEasierSlot(templateId: string, slotId: string): void {
   if (getPlanDay(templateId)) {
     setDaySlotAllowConsecutiveRepeat(templateId, slotId, true);

@@ -74,22 +74,20 @@ describe("Coming up: descriptions only on tap", () => {
   });
 
   it("keeps the note that says the planner changed a move", () => {
-    const html = planPageHtml(buildPlanModel(loadPlanQueue(), state({ excluded: ["nordic_curl"] }), ui()));
-    expect(html).toContain("Excluded by you: swapped Nordic curl for ");
+    const html = planPageHtml(buildPlanModel(loadPlanQueue(), state({ excluded: ["bulgarian_split"] }), ui()));
+    expect(html).toContain("Excluded by you: swapped Bulgarian split squat for ");
   });
 });
 
 describe("Coming up: back-to-back days of one area", () => {
-  it("previews each day after the ones before it, so the planner's own variety rule shows", () => {
+  it("shows the same moves each time, so their reps can build (#464)", () => {
     const legs = resolveTemplate("tmpl_legs");
     const before = JSON.stringify(legs);
     const [first, second, third] = previewQueue([legs, legs, legs], state());
-    const ids = (items: typeof first) => items!.map((item) => item.exerciseId).join(",");
-    expect(ids(second)).not.toBe(ids(first));
-    expect(ids(third)).not.toBe(ids(second));
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+    expect(first).toEqual(previewDay(legs, state()));
     expect(JSON.stringify(legs)).toBe(before);
-    // A single day matches the plain preview: nothing is generated or stored.
-    expect(ids(previewQueue([legs], state())[0])).toBe(ids(previewDay(legs, state())));
   });
 });
 

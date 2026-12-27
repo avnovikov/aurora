@@ -45,8 +45,8 @@ export interface TemplateSlot {
   restSeconds: number;
   pinned: boolean;
   /**
-   * If true, this slot may keep the same exercise when the same zone
-   * runs back-to-back (e.g. Legs squat). All other slots rotate.
+   * If true, this slot keeps its move even when an earlier slot of the same
+   * day already uses it (e.g. the hollow finisher).
    */
   allowConsecutiveRepeat?: boolean;
   /** The goal move this slot works toward; its label follows the move really given (#443). */

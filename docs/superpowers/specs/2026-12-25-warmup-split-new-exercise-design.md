@@ -22,6 +22,8 @@ Mid-warm-up "Not for me" rewrites treat every remaining step of an exercise as o
 
 ## One never-logged work move
 
+> Removed by #464: the swap replaced moves that were still being built.
+
 After work slots are planned, if every work item already has a training log (`hasTrainingSignal` or `bestReps`), swap one eligible unpinned slot to a never-logged move:
 
 - Same slot pattern, owned equipment, safe for joint history and today's pain joints.

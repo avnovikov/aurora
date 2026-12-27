@@ -10,11 +10,15 @@ import { doseCap } from "./doseCaps";
  * and guarded skill steps keep their own rules.
  */
 
+/** A rep move outside the guarded skill steps: its sessions set the next target. */
+export function followsLastSession(exercise: Exercise): boolean {
+  return !isGuarded(exercise.id) && resolveExerciseTiming(exercise).effort === "reps";
+}
+
 /** The last session, while it still says what the athlete can do now. */
 export function recentSession(exercise: Exercise, memory: ExerciseMemory, now: Date): LastSession | undefined {
   const { last } = memory;
-  const followsLastSession = !isGuarded(exercise.id) && resolveExerciseTiming(exercise).effort === "reps";
-  return last && followsLastSession && ageInDays(last.at, now) <= RETEST_AFTER_DAYS ? last : undefined;
+  return last && followsLastSession(exercise) && ageInDays(last.at, now) <= RETEST_AFTER_DAYS ? last : undefined;
 }
 
 /**

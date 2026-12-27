@@ -16,7 +16,7 @@ import type {
 import { evidenceTier } from "../progress/levelEvidence";
 import { isGuarded } from "../data/guardedRungs";
 import { capDose, doseCap, rirForTier } from "./doseCaps";
-import { reachedCapTwice, recentSession, targetFromSession } from "./lastSessionDose";
+import { followsLastSession, reachedCapTwice, recentSession, targetFromSession } from "./lastSessionDose";
 import { isRungOwned } from "./rungProgress";
 
 const DEFAULT_TIER: SkillTier = "beginner";
@@ -162,17 +162,28 @@ function showsMastery(exercise: Exercise, memory: ExerciseMemory): boolean {
 }
 
 /**
- * Reps rise first, then the move (#459). Without a recent session the results
- * alone decide; with one, the level's cap must be reached twice in a row (#462).
+ * Reps rise first, then the move (#459): the level's cap must be reached in two
+ * recent sessions in a row (#462). An old result does not replace them; a level
+ * the athlete set by hand does, until there is a recent session (#464). Holds
+ * and guarded steps follow their own rules.
  */
 export function hasRepsToGain(exercise: Exercise, memory: ExerciseMemory, now: Date = new Date()): boolean {
+  if (!followsLastSession(exercise)) {
+    return false;
+  }
   const last = recentSession(exercise, memory, now);
-  return last !== undefined && !reachedCapTwice(exercise, last, effectiveSkillTier(memory, exercise, now));
+  return last
+    ? !reachedCapTwice(exercise, last, effectiveSkillTier(memory, exercise, now))
+    : !isMasteryTier(memory.declaredTier);
+}
+
+function isMasteryTier(tier: SkillTier | undefined): boolean {
+  return tier === "advanced" || tier === "elite";
 }
 
 function hasMasteryResult(exercise: Exercise, memory: ExerciseMemory): boolean {
   const tier = effectiveSkillTier({ ...memory, planTier: undefined }, exercise);
-  if (tier === "advanced" || tier === "elite") {
+  if (isMasteryTier(tier)) {
     return true;
   }
   const standards = standardsFor(exercise);

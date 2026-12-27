@@ -284,7 +284,7 @@ function pickMoves(
   return picks;
 }
 
-/** A goal's own slot keeps its move: variety rules must not trade it for another skill (#443). */
+/** A goal's own slot keeps its move: a same-day duplicate swap must not trade it for another skill (#443). */
 function goalSlotFields(
   { member }: SlotPick,
   target: string,
@@ -409,7 +409,7 @@ function buildDay(
  * athlete's working step, B one step easier, C the goal's ladder (or a recent
  * training gap) first using different moves from A and B where the ladder has
  * them. Continuations pass sibling *planned* ids so replenished letters keep
- * that soft variety (#344). Doses come from the library and the seed days.
+ * that difference (#344). Doses come from the library and the seed days.
  * Pure: the caller decides what to save and where to queue.
  */
 export function generateBlock(input: BlockInput): SessionTemplate[] {

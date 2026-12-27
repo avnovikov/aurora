@@ -268,7 +268,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
 
 /**
  * Steps given only on a goal path or when picked by hand. They are specific
- * and hard on the joints, so no swap, variety or area-day rule offers them.
+ * and hard on the joints, so no swap or area-day rule offers them.
  */
 export const GOAL_PATH_ONLY: ReadonlySet<string> = new Set([
   ...SKILL_PROGRESSIONS.map((exercise) => exercise.id),

@@ -50,7 +50,7 @@ function tierDelta(from: SkillTier | undefined, to: SkillTier | undefined): numb
 /**
  * Substitute order for a move the athlete excluded: same ladder first, then
  * nearest difficulty, and never harder than the original when an equal or
- * easier option exists (the Library's variety rule: same level or one easier).
+ * easier option exists (the duplicate swap's rule: same level or one easier).
  * A later step of the same goal path is harder even at the same tier (#443).
  */
 function exclusionOrder(original: Candidate, candidate: { id: string }): [number, number, number] {
