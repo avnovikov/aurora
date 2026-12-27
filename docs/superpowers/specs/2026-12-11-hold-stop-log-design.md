@@ -1,6 +1,6 @@
 # Hold Stop + log (no auto-rest)
 
-> **Changed by #457:** Stop only freezes the clock. Log set and the swipe save the Log field as shown. Couldn't finish saves the time held when it is shorter than the field, unless the athlete set the field by hand. Wherever this spec says Stop pastes the elapsed time, #457 applies.
+> **Changed by #457:** Stop only freezes the clock. Log set and the swipe save the Log field as shown. Couldn't finish saves 0, on rep sets too; for part of a set, change the Log field and log it. Wherever this spec says Stop pastes the elapsed time, #457 applies.
 
 ## Goal
 

@@ -1,5 +1,3 @@
-import { EXERCISE_GRAPH } from "../data/exerciseGraph";
-import { resolveExerciseTiming } from "../domain/timing";
 import type { StopReason } from "../domain/types";
 import {
   connectHeartRate,
@@ -16,7 +14,6 @@ import {
 import { loggedSetDurationSeconds, shouldArmSlowSetCue } from "../session/setDuration";
 import {
   appendSet,
-  editLoggedReps,
   editNextReps,
   prescribedForNextSet,
   workStateAfterLoggedSet,
@@ -219,7 +216,7 @@ function adjustNextReps(
 ): void {
   updateWorkState(state, ["rest", "work"], (work) => {
     const next = Math.max(1, prescribedForNextSet(work) + delta);
-    return state.phase === "work" ? editLoggedReps(work, next) : editNextReps(work, next);
+    return editNextReps(work, next);
   }, handlers);
 }
 
@@ -272,7 +269,7 @@ export interface CompleteSetOptions {
 }
 
 /**
- * Couldn't finish: freeze a running hold, then log muscular_failure.
+ * Couldn't finish: the set is saved as 0 (#457). For part of a set, change the Log field and log it.
  */
 export function failSet(
   planned: PlannedSession,
@@ -297,9 +294,6 @@ export function completeSet(
   if (!item || !state.workState) {
     return;
   }
-  if (stopReason === "muscular_failure") {
-    stopHoldIfRunning(planned, state, handlers);
-  }
   const work = state.workState;
   if (!work) {
     return;
@@ -310,7 +304,8 @@ export function completeSet(
     finishSkippedExercise(planned, state, handlers, item.restSeconds);
     return;
   }
-  const logValue = stopReason === "muscular_failure" ? unfinishedSetValue(work, state) : prescribedForNextSet(work);
+  const shownValue = prescribedForNextSet(work);
+  const logValue = stopReason === "muscular_failure" ? 0 : shownValue;
   const durationSeconds = loggedSetDurationSeconds(work.setStartedAtMs, stopReason);
   const averageBpm = averageBpmForLoggedSet(
     stopReason,
@@ -341,7 +336,7 @@ export function completeSet(
     return;
   }
   state.setIndex += 1;
-  state.workState = workStateAfterLoggedSet(work, state.setIndex, logValue);
+  state.workState = workStateAfterLoggedSet(work, state.setIndex, shownValue);
   beginRest(state, handlers, item.restSeconds);
 }
 
@@ -361,30 +356,6 @@ function finishSkippedExercise(
 function resetHoldClock(state: ViewState): void {
   state.holdClockStopped = false;
   state.holdLiveSeconds = 0;
-}
-
-function isHoldEffort(exerciseId: string): boolean {
-  const exercise = EXERCISE_GRAPH[exerciseId];
-  return exercise !== undefined && resolveExerciseTiming(exercise).effort === "hold";
-}
-
-/** The Log field, or the time held when a hold ended short of it and the athlete did not set it by hand (#457). */
-function unfinishedSetValue(work: ActiveWorkState, state: ViewState): number {
-  const shown = prescribedForNextSet(work);
-  const hasHeldTime = state.holdClockStopped && state.holdLiveSeconds > 0;
-  return hasHeldTime && !work.isSetByHand ? Math.min(shown, state.holdLiveSeconds) : shown;
-}
-
-/** Freeze a running work hold, so the time held is known. */
-function stopHoldIfRunning(
-  planned: PlannedSession,
-  state: ViewState,
-  handlers: SessionControlHandlers,
-): void {
-  const item = currentWork(planned, state);
-  if (item && isHoldEffort(item.exerciseId) && !state.holdClockStopped) {
-    handlers.onHoldStop();
-  }
 }
 
 function averageBpmForLoggedSet(
