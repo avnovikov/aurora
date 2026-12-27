@@ -193,6 +193,7 @@ export function applySetLogToMemory(
     return memories;
   }
   const lightDay = options.lightDay === true;
+  const isEasyDay = isEasySession(options);
   const now = options.now ?? new Date();
   const next = { ...memories };
   const outcomes = new Map<string, Exclude<ExerciseSessionOutcome, "untouched">>();
@@ -203,16 +204,38 @@ export function applySetLogToMemory(
     }
     outcomes.set(exerciseId, outcome);
     const current = next[exerciseId] ?? emptyMemory(exerciseId);
-    next[exerciseId] = memoryAfterSessionOutcome(current, outcome, lightDay);
+    const counted = memoryAfterSessionOutcome(current, outcome, lightDay);
+    next[exerciseId] = isEasyDay ? counted : withLastSession(counted, entries, outcome, now);
   }
   const guarded = countGuardedSession(next, log.entries, (id) => EXERCISE_GRAPH[id], {
     now,
-    isEasyDay: lightDay || options.deload === true,
+    isEasyDay,
   });
   return applyLevelEvidence(guarded, outcomes, lightDay, now, options.index ?? libraryFamilyLadderIndex());
 }
 
 type Memories = Record<string, ExerciseMemory>;
+
+function isEasySession({ lightDay, deload }: ApplySetLogOptions): boolean {
+  return lightDay === true || deload === true;
+}
+
+/** The next target starts from these sets (#459). A session without a single rep holds the target; one stopped for pain changes nothing. */
+function withLastSession(
+  memory: ExerciseMemory,
+  entries: readonly SetLogEntry[],
+  outcome: ExerciseSessionOutcome,
+  now: Date,
+): ExerciseMemory {
+  const reps = entries.filter(isWorkedSet).map(({ completedReps }) => completedReps).filter((count) => count > 0);
+  if (entries.some(({ stopReason }) => stopReason === "pain")) {
+    return memory;
+  }
+  if (reps.length === 0) {
+    return memory.last ? { ...memory, last: { ...memory.last, metPlan: false } } : memory;
+  }
+  return { ...memory, last: { reps, metPlan: outcome === "at_standard", at: now.toISOString() } };
+}
 
 /** Clean session: an inferred tier becomes logged; caps from this move lift. */
 function confirmInferred(

@@ -155,6 +155,15 @@ export interface FailedCap {
   at: string;
 }
 
+/** What was done in the last normal session of a move; light and deload days leave it as it was (#459). */
+export interface LastSession {
+  /** Reps of each set that was worked. */
+  reps: number[];
+  /** Every planned set was done and met the plan. */
+  metPlan: boolean;
+  at: string;
+}
+
 export interface ExerciseMemory {
   exerciseId: string;
   sessionsAtStandard: number;
@@ -167,6 +176,8 @@ export interface ExerciseMemory {
   declaredTier?: SkillTier;
   /** Best clean completed reps / hold seconds logged. */
   bestReps?: number;
+  /** The next target of a rep move starts from here (#459). */
+  last?: LastSession;
   /** Rolling mean duration of logged rep sets (seconds). */
   avgSetDurationSeconds?: number;
   /** How many set durations feed `avgSetDurationSeconds`. */

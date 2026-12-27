@@ -10,11 +10,13 @@ import type {
   Exercise,
   ExerciseMemory,
   ExerciseStandards,
+  LastSession,
   SkillTier,
 } from "../domain/types";
 import { evidenceTier } from "../progress/levelEvidence";
 import { isGuarded } from "../data/guardedRungs";
-import { capDose, rirForTier } from "./doseCaps";
+import { capDose, doseCap, rirForTier } from "./doseCaps";
+import { reachedCap, recentSession, targetFromSession } from "./lastSessionDose";
 import { isRungOwned } from "./rungProgress";
 
 const DEFAULT_TIER: SkillTier = "beginner";
@@ -45,6 +47,9 @@ export type ApplySkillDoseOptions = {
   skipDoseCap?: boolean;
   /** Cousin first-dose: work from mapped capacity instead of the tier table (#429). */
   capacityReps?: number;
+  /** Light or deload day: the last session does not set the target (#459). */
+  isEasyDay?: boolean;
+  now?: Date;
 };
 
 /** Working units from a mapped cousin capacity (#429). */
@@ -79,41 +84,50 @@ function workingRepsForDose(
   if (useCaps) {
     working = capDose(working, exercise, tier);
   }
-  if (exercise.prescription) {
-    working = clampToPrescription(working, exercise.prescription);
-  }
   return working;
+}
+
+export interface SkillDoseResult {
+  dose: Dose;
+  tier: SkillTier;
+  applied: boolean;
+  /** Set when the target comes from this session instead of the Library (#459). */
+  basedOn?: LastSession;
+}
+
+/** The last session on a normal day; a light or deload day follows the Library (#459). */
+function sessionToFollow(exercise: Exercise, memory: ExerciseMemory, options?: ApplySkillDoseOptions): LastSession | undefined {
+  return options?.isEasyDay ? undefined : recentSession(exercise, memory, options?.now ?? new Date());
 }
 
 /**
  * Scale template dose toward the athlete’s tier standard, at no less than the
  * tier's RIR and never above its rep or hold cap (`doseCaps`), unless
  * `skipDoseCap` (easier-than-working-step path #373, cousin first-dose #429).
+ * A rep move with a recent session continues from that session instead (#459).
  */
 export function applySkillDose(
   dose: Dose,
   exercise: Exercise,
   memory: ExerciseMemory,
   options?: ApplySkillDoseOptions,
-): { dose: Dose; tier: SkillTier; applied: boolean } {
+): SkillDoseResult {
   const tier = options?.forceTier ?? effectiveSkillTier(memory, exercise);
   const standards = standardsFor(exercise);
   if (!standards) {
     return { dose: { ...dose }, tier, applied: false };
   }
   const targetRir = rirForTier(dose.targetRir, tier);
-  const working = workingRepsForDose(
-    standards,
-    tier,
-    targetRir,
-    exercise,
-    memory,
-    options,
-  );
+  const basedOn = sessionToFollow(exercise, memory, options);
+  const units = basedOn
+    ? targetFromSession(basedOn, doseCap(exercise, effectiveSkillTier(memory, exercise, options?.now)))
+    : workingRepsForDose(standards, tier, targetRir, exercise, memory, options);
+  const working = exercise.prescription ? clampToPrescription(units, exercise.prescription) : units;
   return {
     dose: { ...dose, reps: working, targetRir },
     tier,
     applied: working !== dose.reps,
+    ...(basedOn ? { basedOn } : {}),
   };
 }
 
@@ -144,9 +158,23 @@ export function meetsStandard(exercise: Exercise, memory: ExerciseMemory): boole
 }
 
 function showsMastery(exercise: Exercise, memory: ExerciseMemory): boolean {
-  if (memory.sessionsAtStandard >= SESSIONS_AT_STANDARD_TO_ADVANCE) {
-    return true;
+  return memory.sessionsAtStandard >= SESSIONS_AT_STANDARD_TO_ADVANCE || hasMasteryResult(exercise, memory);
+}
+
+/**
+ * Reps rise first, then the move (#459): the last session fell short of the
+ * plan, or its sets are still below the level's cap and no best shows mastery.
+ */
+export function hasRepsToGain(exercise: Exercise, memory: ExerciseMemory, now: Date = new Date()): boolean {
+  const last = recentSession(exercise, memory, now);
+  if (!last) {
+    return false;
   }
+  const isDone = reachedCap(exercise, last, effectiveSkillTier(memory, exercise, now)) || hasMasteryResult(exercise, memory);
+  return !last.metPlan || !isDone;
+}
+
+function hasMasteryResult(exercise: Exercise, memory: ExerciseMemory): boolean {
   const tier = effectiveSkillTier({ ...memory, planTier: undefined }, exercise);
   if (tier === "advanced" || tier === "elite") {
     return true;

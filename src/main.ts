@@ -10,6 +10,7 @@ import "./style.css";
 import { applyPalette } from "./brand/palettes";
 import { loadProfile } from "./settings/profile";
 import { ensureMemoryMigrated } from "./session/ensureMemoryMigrated";
+import { ensureMemoryFromHistory } from "./session/memoryFromHistory";
 import { migratePlaintextToSecureStorage } from "./storage/migrateSecureStorage";
 import { bootApp } from "./ui/app";
 
@@ -21,6 +22,7 @@ if (!root) {
 migratePlaintextToSecureStorage();
 // Memory v1 → v2 (#112) before anything reads memory.
 ensureMemoryMigrated();
+ensureMemoryFromHistory();
 // Before the first render, so the saved palette shows from the first frame.
 applyPalette(loadProfile().palette);
 bootApp(root);

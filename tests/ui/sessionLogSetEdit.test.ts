@@ -117,6 +117,19 @@ describe("completeSet sticky reps", () => {
     expect(h.onFinishExercise).not.toHaveBeenCalled();
   });
 
+  it("keeps the plan's target next to the reps the athlete entered, on every set (#459)", () => {
+    const planned = planLegs();
+    const plan = planned.work[0]!.dose.reps;
+    const state = workState(planned);
+    state.workState = editNextReps(state.workState!, plan - 2);
+    completeSet(planned, state, "completed", handlers());
+    completeSet(planned, state, "completed", handlers());
+    expect(state.log.entries.map(({ prescribedReps, completedReps }) => [prescribedReps, completedReps])).toEqual([
+      [plan, plan - 2],
+      [plan, plan - 2],
+    ]);
+  });
+
   it("on skip finishes the exercise without appending a 0-rep set", () => {
     const planned = planLegs();
     const state = workState(planned);

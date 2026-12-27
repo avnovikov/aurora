@@ -3,7 +3,7 @@ import { inferTierFromBest } from "../domain/skillTier";
 import type { Exercise, ExerciseMemory, Pattern } from "../domain/types";
 import { emptyMemory } from "../session/history";
 import { buildLevelProfile, type PatternProfileRow } from "./levelProfile";
-import type { CollectProfileVotesInput } from "./profileVotes";
+import { countsForProfile, type CollectProfileVotesInput } from "./profileVotes";
 
 /** YYYY-MM-DD from an instant. */
 export type DayKeyFn = (instant: Date) => string;
@@ -78,7 +78,7 @@ export function latestTrainingDayKey(
   });
 }
 
-/** True when History has a set on `dayKey` for an exercise of this pattern. */
+/** True when History has a set on `dayKey` for a move that counts for this pattern. */
 export function patternTrainedOnDay(input: {
   history: readonly HistoryEntry[];
   pattern: Pattern;
@@ -92,7 +92,7 @@ export function patternTrainedOnDay(input: {
     if (dayKeyOf(new Date(set.loggedAt)) !== input.dayKey) {
       return false;
     }
-    return input.graph[set.exerciseId]?.pattern === input.pattern;
+    return input.graph[set.exerciseId]?.pattern === input.pattern && countsForProfile(set.exerciseId);
   });
 }
 
@@ -224,7 +224,7 @@ export interface ProfileDayDeltasInput
 }
 
 /**
- * Per-pattern continuumPercent change since the previous training day (#389).
+ * Per-pattern continuumPercent gain since the previous training day (#389, #460).
  * Only patterns trained on the latest training day; omits zero / missing baselines.
  */
 export function profileDayDeltas(
@@ -245,7 +245,7 @@ export function profileDayDeltas(
   const deltas: Partial<Record<Pattern, number>> = {};
   const day = { latestDay, dayKeyOf, endOfDay };
   for (const row of input.currentRows) {
-    const delta = nonZeroContinuumDelta(row, input, day);
+    const delta = continuumGain(row, input, day);
     if (delta !== undefined) {
       deltas[row.pattern] = delta;
     }
@@ -253,7 +253,7 @@ export function profileDayDeltas(
   return deltas;
 }
 
-function nonZeroContinuumDelta(
+function continuumGain(
   row: PatternProfileRow,
   input: ProfileDayDeltasInput,
   day: {
@@ -282,17 +282,20 @@ function nonZeroContinuumDelta(
   if (!priorDay) {
     return undefined;
   }
-  const prior = priorPatternRow(row.pattern, priorDay, input, day);
-  if (!prior) {
+  // Both sides from History, so stored bests cannot pass for a change (#460).
+  const prior = patternRowAsOf(row.pattern, priorDay, input, day);
+  const latest = patternRowAsOf(row.pattern, day.latestDay, input, day);
+  if (!prior || !latest) {
     return undefined;
   }
-  const delta = row.continuumPercent - prior.continuumPercent;
-  return delta === 0 ? undefined : delta;
+  const delta = latest.continuumPercent - prior.continuumPercent;
+  // Bests only go up, so a lower score means another move now speaks for the pattern, not a loss (#460).
+  return delta > 0 ? delta : undefined;
 }
 
-function priorPatternRow(
+function patternRowAsOf(
   pattern: Pattern,
-  priorDay: string,
+  dayKey: string,
   input: ProfileDayDeltasInput,
   day: {
     dayKeyOf: DayKeyFn;
@@ -303,19 +306,19 @@ function priorPatternRow(
     graph: input.graph,
     memories: memoriesAsOfDay({
       history: input.history,
-      dayKey: priorDay,
+      dayKey,
       dayKeyOf: day.dayKeyOf,
       graph: input.graph,
     }),
     history: input.history,
     dayKeyOf: day.dayKeyOf,
-    maturityAsOfDayKey: priorDay,
-    now: day.endOfDay(priorDay),
+    maturityAsOfDayKey: dayKey,
+    now: day.endOfDay(dayKey),
     index: input.index,
   }).rows.find((candidate) => candidate.pattern === pattern);
 }
 
-/** Attach non-zero day deltas onto profile rows. */
+/** Attach the gains of the latest training day onto profile rows. */
 export function withProfileDayDeltas(
   rows: readonly PatternProfileRow[],
   input: Omit<ProfileDayDeltasInput, "currentRows">,

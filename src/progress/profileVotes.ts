@@ -13,6 +13,15 @@ import { withinTierProgress } from "./withinTierProgress";
 /** Drop Body-faded votes below this weight (#333). */
 export const PROFILE_VOTE_MIN_WEIGHT = 0.05;
 
+/** Joint-care ladders: kept in their pattern for planning, but no measure of its strength (#460). */
+const CARE_FAMILIES: ReadonlySet<string> = new Set(["adductor"]);
+
+/** Whether this move says something about the level of its pattern. */
+export function countsForProfile(id: string, index: FamilyLadderIndex = libraryFamilyLadderIndex()): boolean {
+  const family = index.byId.get(id)?.familyId;
+  return family === undefined || !CARE_FAMILIES.has(family);
+}
+
 /** Distinct History training days before a tip can displace a mature lower tip (#395). */
 export const TIP_MATURITY_MIN_DAYS = 3;
 
@@ -48,8 +57,8 @@ export interface CollectProfileVotesInput {
 export function collectProfileVotes(input: CollectProfileVotesInput): ProfileVote[] {
   const now = input.now ?? new Date();
   const index = input.index ?? libraryFamilyLadderIndex();
-  const fresh = candidateIds(input.graph, input.memories).filter((id) =>
-    Boolean(voteWeight(input.memories[id]!, now)),
+  const fresh = candidateIds(input.graph, input.memories).filter(
+    (id) => countsForProfile(id, index) && voteWeight(input.memories[id]!, now) !== null,
   );
   const dayCounts = trainingDayCounts(
     input.history ?? [],

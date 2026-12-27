@@ -46,6 +46,7 @@ export function commitSessionEvaluation({
       evaluation,
       setCount: log.entries.length,
       exerciseIds,
+      keepsPlan: true,
       sets: log.entries.map(toHistorySetRecord),
       ...optionalPulse(pulse),
     },

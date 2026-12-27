@@ -3,6 +3,7 @@ import type {
   Dose,
   Exercise,
   ExerciseMemory,
+  LastSession,
   ResolveInput,
   ResolveResult,
   RuleId,
@@ -11,11 +12,12 @@ import type {
 } from "../domain/types";
 import { isFurtherOnPath } from "../data/goalPaths";
 import { tierIndex } from "../domain/skillTier";
-import { hasTrainingSignal } from "../progress/chainMap";
+import { hasLoggedTrainingSignal, hasTrainingSignal } from "../progress/chainMap";
 import { emptyMemory } from "../progress/levelEvidence";
 import { loadsSoreJoint, suitsSoreJoints } from "../safety/soreJoints";
 import { byClosestReplacement, isUsableByAthlete } from "../safety/suitableExercise";
 import { isGuarded } from "../data/guardedRungs";
+import { lastSessionNote } from "./lastSessionDose";
 import { applyLightDayDose, isLightDay } from "./lightDay";
 import {
   applySkillDoseForContext,
@@ -23,6 +25,7 @@ import {
 } from "./easierStepDose";
 import {
   applySkillDose,
+  hasRepsToGain,
   shouldAdvanceProgression,
 } from "./skillDose";
 
@@ -105,6 +108,7 @@ function resolvePain(input: ResolveInput): ResolveResult | null {
     swap,
     memory,
     stepContextFromResolve({ ...input, exercise: swap, memory }),
+    { isEasyDay: holdsProgression(modifiers) },
   );
   return result(
     swap.id,
@@ -142,6 +146,19 @@ function result(
   return { exerciseId, dose, ruleIds, reason, insertedWeakLinkExerciseId };
 }
 
+/** " · last time 10 / 8 / 9" when the target comes from that session (#459). */
+function basisNote(basedOn: LastSession | undefined): string {
+  return basedOn ? ` · ${lastSessionNote(basedOn)}` : "";
+}
+
+/** Too hard for now, or new while this move still has reps to gain. One the athlete already trains stays (#459). */
+function mustWait(memory: ExerciseMemory, exercise: Exercise, harderMemory: ExerciseMemory): boolean {
+  if (harderMemory.rung?.steppedBack) {
+    return true;
+  }
+  return !hasLoggedTrainingSignal(harderMemory) && hasRepsToGain(exercise, memory);
+}
+
 function tryAdvance(
   exercise: Exercise,
   dose: Dose,
@@ -160,7 +177,7 @@ function tryAdvance(
     return null;
   }
   const harderMemory = input.memories?.[harder.id] ?? emptyMemory(harder.id);
-  if (harderMemory.rung?.steppedBack) {
+  if (mustWait(input.memory, exercise, harderMemory)) {
     return null;
   }
   // First exposure: soft min(3) seed. Otherwise keep the day dose and apply
@@ -173,7 +190,7 @@ function tryAdvance(
     harder.id,
     dosed.dose,
     [...ruleIds, "advance"],
-    `Advanced to ${harder.name} (skill / standard met)`,
+    `Advanced to ${harder.name} (skill / standard met)${basisNote(dosed.basedOn)}`,
   );
 }
 
@@ -282,6 +299,7 @@ function applyUnpinnedResolution(
     input.exercise,
     input.memory,
     stepContextFromResolve(input),
+    { isEasyDay: holdsProgression(modifiers) },
   );
   const nextDose = skilled.dose;
   if (skilled.applied) {
@@ -298,11 +316,12 @@ function applyUnpinnedResolution(
     }
   }
   const tierNote = skilled.applied ? ` · ${skilled.tier} dose` : "";
+  const basis = basisNote(skilled.basedOn) || tierNote;
   return result(
     input.exercise.id,
     nextDose,
     [...ruleIds, "hold"],
-    describeHold(modifiers, tierNote),
+    describeHold(modifiers, basis),
   );
 }
 

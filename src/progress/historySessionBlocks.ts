@@ -20,6 +20,8 @@ export interface HistoryExerciseRollup {
   exerciseId: string;
   exerciseName: string;
   completedRepsBySet: number[];
+  /** The plan's target per set; absent on sessions that did not keep it (#459). */
+  plannedReps?: number[];
   averageBpm?: number;
 }
 
@@ -126,7 +128,7 @@ function rollupExercises(
   filter: HistoryFilter,
 ): HistoryExerciseRollup[] {
   const order: string[] = [];
-  const byId = new Map<string, { reps: number[]; setBpms: number[] }>();
+  const byId = new Map<string, { reps: number[]; planned: number[]; setBpms: number[] }>();
 
   for (const set of sets) {
     if (!passesHistoryExerciseFilter(set.exerciseId, filter, graph)) {
@@ -136,11 +138,12 @@ function rollupExercises(
       continue;
     }
     if (!byId.has(set.exerciseId)) {
-      byId.set(set.exerciseId, { reps: [], setBpms: [] });
+      byId.set(set.exerciseId, { reps: [], planned: [], setBpms: [] });
       order.push(set.exerciseId);
     }
     const bucket = byId.get(set.exerciseId)!;
     bucket.reps.push(set.completedReps);
+    bucket.planned.push(set.prescribedReps);
     if (set.averageBpm !== undefined) {
       bucket.setBpms.push(set.averageBpm);
     }
@@ -162,6 +165,7 @@ function rollupExercises(
       exerciseId,
       exerciseName: displayNameOf(exerciseId, graph),
       completedRepsBySet: bucket.reps,
+      ...(session.keepsPlan ? { plannedReps: bucket.planned } : {}),
       ...(averageBpm !== undefined ? { averageBpm } : {}),
     };
   });

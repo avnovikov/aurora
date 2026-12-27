@@ -121,8 +121,13 @@ function setsLoggedLabel(count: number): string {
   return `${plural(count, "set")} logged`;
 }
 
+/** "plan 7", or "plan 7 / 9" when the target changed between sets. */
+function plannedLabel(planned: readonly number[] | undefined): string[] {
+  return planned?.length ? [`plan ${[...new Set(planned)].join(" / ")}`] : [];
+}
+
 function exerciseRowHtml(exercise: HistoryCardExercise, link: boolean): string {
-  const meta: string[] = [];
+  const meta: string[] = plannedLabel(exercise.plannedReps);
   if (exercise.averageBpm !== undefined) {
     meta.push(escapeHtml(averageBpmLabel(exercise.averageBpm)));
   }

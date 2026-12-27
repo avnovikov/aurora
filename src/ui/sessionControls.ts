@@ -318,7 +318,7 @@ export function completeSet(
       slotId: item.slotId,
       exerciseId: item.exerciseId,
       setIndex: state.setIndex,
-      prescribedReps: work.prescribedReps,
+      prescribedReps: item.dose.reps,
       completedReps: logValue,
       addedLoadKg: work.addedLoadKg,
       stopReason,

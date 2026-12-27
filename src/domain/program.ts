@@ -212,6 +212,8 @@ export interface HistoryEntry {
   evaluation: SessionEvaluation;
   setCount: number;
   exerciseIds: string[];
+  /** `prescribedReps` is the plan's own target; older sessions stored the athlete's edits there (#459). */
+  keepsPlan?: true;
   /** Set log from the session; absent on legacy history rows. */
   sets?: HistorySetRecord[];
   /** Strap timeseries + per-exercise averages; absent when no samples. */

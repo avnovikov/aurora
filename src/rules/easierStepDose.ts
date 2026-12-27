@@ -13,7 +13,7 @@ import { maxOf } from "../progress/levelEvidence";
 import { bodyFreshEvidenceTier, isBodyFresh } from "./bodyFreshDose";
 import { cousinFirstDosePlan, hasOwnTrainingLog } from "./cousinFirstDose";
 import { doseAt, isSetByHand } from "./rungProgress";
-import { applySkillDose, effectiveSkillTier, type ApplySkillDoseOptions } from "./skillDose";
+import { applySkillDose, effectiveSkillTier, type ApplySkillDoseOptions, type SkillDoseResult } from "./skillDose";
 
 export {
   bodyFreshEvidenceTier,
@@ -162,7 +162,7 @@ function applyCousinFirstDose(
   ctx: StepContext,
   now: Date,
   doseOptions: ApplySkillDoseOptions,
-): { dose: Dose; tier: SkillTier; applied: boolean } | null {
+): SkillDoseResult | null {
   if (hasOwnTrainingLog(memory)) {
     return null;
   }
@@ -187,9 +187,10 @@ export function applySkillDoseForContext(
   exercise: Exercise,
   memory: ExerciseMemory,
   ctx: StepContext,
-  options?: ApplySkillDoseOptions & { now?: Date },
-): { dose: Dose; tier: SkillTier; applied: boolean } {
-  const { now = new Date(), ...doseOptions } = options ?? {};
+  options: ApplySkillDoseOptions = {},
+): SkillDoseResult {
+  const now = options.now ?? new Date();
+  const doseOptions = { ...options, now };
   if (memory.rung) {
     return applySkillDose(dose, exercise, memory, doseOptions);
   }
@@ -210,7 +211,7 @@ function firstOrEasierDose(
   ctx: StepContext,
   now: Date,
   doseOptions: ApplySkillDoseOptions,
-): { dose: Dose; tier: SkillTier; applied: boolean } {
+): SkillDoseResult {
   const cousinDose = applyCousinFirstDose(
     dose,
     exercise,

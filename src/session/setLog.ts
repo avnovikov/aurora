@@ -9,6 +9,7 @@ export interface SetLogEntry {
   readonly slotId: string;
   readonly exerciseId: string;
   readonly setIndex: number;
+  /** The plan's target, whatever the athlete changed on screen (#459). */
   readonly prescribedReps: number;
   readonly completedReps: number;
   readonly addedLoadKg: number;
