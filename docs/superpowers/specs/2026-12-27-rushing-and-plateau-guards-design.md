@@ -82,6 +82,6 @@ The rung order is well supported. The numbers are not: no study sets a safe numb
 
 ## Decisions needed
 
-1. Minimum time on a rung: **6 weeks** (recommended), or 8 as Antranik does it.
+1. Minimum time on a rung: **decided 2026-12-27, 6 weeks** for moving up from the beginner rung. Still to confirm: the same 6 weeks on the harder rungs (recommended), or longer there, as Antranik's 8–12.
 2. Whether a level set by hand may skip the gate. Recommended: **no**, it only sets where the athlete starts.
 3. Start with the four straight-arm families (recommended), or all elite paths at once.
