@@ -73,6 +73,11 @@ function compareTuples(a: readonly number[], b: readonly number[]): number {
   return 0;
 }
 
+/** Best replacement first: never harder first, same ladder, nearest difficulty. */
+export function byClosestReplacement(original: Candidate): (a: { id: string }, b: { id: string }) => number {
+  return (a, b) => compareTuples(exclusionOrder(original, a), exclusionOrder(original, b));
+}
+
 interface Scored {
   candidate: SeedExercise;
   cautions: string[];
@@ -103,8 +108,8 @@ const byCautions = (a: Scored, b: Scored): number => a.cautions.length - b.cauti
 
 /** Order for replacing a move the athlete excluded; fewest cautions breaks ties. */
 function byExclusionOrder(original: Candidate): (a: Scored, b: Scored) => number {
-  return (a, b) =>
-    compareTuples(exclusionOrder(original, a.candidate), exclusionOrder(original, b.candidate)) || byCautions(a, b);
+  const byCloseness = byClosestReplacement(original);
+  return (a, b) => byCloseness(a.candidate, b.candidate) || byCautions(a, b);
 }
 
 /**

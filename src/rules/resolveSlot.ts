@@ -8,10 +8,12 @@ import type {
   SkillTier,
   WeakLink,
 } from "../domain/types";
+import { isFurtherOnPath } from "../data/goalPaths";
 import { tierIndex } from "../domain/skillTier";
 import { hasTrainingSignal } from "../progress/chainMap";
 import { emptyMemory } from "../progress/levelEvidence";
-import { isUsableByAthlete } from "../safety/suitableExercise";
+import { loadsSoreJoint, suitsSoreJoints } from "../safety/soreJoints";
+import { byClosestReplacement, isUsableByAthlete } from "../safety/suitableExercise";
 import { applyLightDayDose, isLightDay } from "./lightDay";
 import {
   applySkillDoseForContext,
@@ -37,8 +39,11 @@ function athleteFilters(input: ResolveInput): {
   };
 }
 
-/** Gear / exclusion / joint gate for a candidate the resolver is about to pick. */
+/** Gear / exclusion / joint gate for a candidate the resolver is about to pick; never one a sore joint rules out (#446). */
 function canSelect(exercise: Exercise, input: ResolveInput): boolean {
+  if (!suitsSoreJoints(exercise, input.readiness.painJoints)) {
+    return false;
+  }
   const { equipment, excluded, jointHistory } = athleteFilters(input);
   // No equipment list → keep legacy behaviour (unit tests without a profile).
   if (equipment === undefined) {
@@ -51,25 +56,61 @@ function levelOf(exercise: Exercise & { difficulty?: SkillTier }): number {
   return tierIndex(exercise.difficulty ?? "beginner");
 }
 
-function painSwap(input: ResolveInput): Exercise | null {
-  const { exercise, readiness, graph } = input;
-  const painJoints = readiness.painJoints;
-  if (painJoints.length === 0) {
+/** Whether the candidate mainly trains a muscle the original trains, so the swap keeps the slot's purpose. */
+function keepsPurpose(candidate: Exercise, original: Exercise): boolean {
+  const trained = new Set(original.muscles.map(({ group }) => group));
+  return candidate.muscles.some(({ role, group }) => role === "primary" && trained.has(group));
+}
+
+/**
+ * The closest move of the same pattern and purpose that spares the sore joint:
+ * not elite, never harder, not already given today. Undefined when nothing suits (#446).
+ */
+function painReplacement(input: ResolveInput): Exercise | undefined {
+  const { exercise, graph, usedToday } = input;
+  const pool = input.painSwapPool ?? Object.values(graph);
+  return pool
+    .filter(
+      (candidate: Exercise & { difficulty?: SkillTier }) =>
+        candidate.id !== exercise.id &&
+        candidate.pattern === exercise.pattern &&
+        keepsPurpose(candidate, exercise) &&
+        candidate.difficulty !== "elite" &&
+        levelOf(candidate) <= levelOf(exercise) &&
+        !isFurtherOnPath(candidate.id, exercise.id) &&
+        !usedToday?.has(candidate.id) &&
+        canSelect(candidate, input),
+    )
+    .sort(byClosestReplacement(exercise))[0];
+}
+
+/** Null when nothing is sore on this move. Otherwise the swap, dosed as itself, or the move left out. */
+function resolvePain(input: ResolveInput): ResolveResult | null {
+  const { exercise, readiness } = input;
+  if (!loadsSoreJoint(exercise, readiness.painJoints)) {
     return null;
   }
-  const hitsPain = exercise.joints.some((j) => painJoints.includes(j));
-  if (!hitsPain) {
-    return null;
+  const swap = painReplacement(input);
+  if (!swap) {
+    return {
+      ...result(exercise.id, { ...input.dose }, ["pain"], "Pain on loaded joint; nothing suitable to swap to"),
+      leftOut: true,
+    };
   }
-  const alternatives = Object.values(graph).filter(
-    (candidate) =>
-      candidate.id !== exercise.id &&
-      candidate.pattern === exercise.pattern &&
-      !candidate.joints.some((j) => painJoints.includes(j)) &&
-      canSelect(candidate, input),
+  const modifiers = applyReadinessDose({ ...input.dose }, input);
+  const memory = input.memories?.[swap.id] ?? emptyMemory(swap.id);
+  const skilled = applySkillDoseForContext(
+    modifiers.dose,
+    swap,
+    memory,
+    stepContextFromResolve({ ...input, exercise: swap, memory }),
   );
-  // Never answer pain with a harder move when an equal or easier one is there (#443).
-  return alternatives.find((item) => levelOf(item) <= levelOf(exercise)) ?? alternatives[0] ?? null;
+  return result(
+    swap.id,
+    skilled.dose,
+    ["pain", ...modifiers.ruleIds],
+    `Pain on loaded joint; swapped to ${swap.name}`,
+  );
 }
 
 function pickWeakLink(
@@ -258,21 +299,17 @@ function applyUnpinnedResolution(
 
 /**
  * Resolves one slot: pain → pin → light day / deload → skill dose → advance → stall → hold.
- * Advance / pain / stall only select moves the athlete can do when equipment is set (#285).
+ * Advance / pain / stall only select moves the athlete can do when equipment is set (#285),
+ * and never one that loads a sore joint or whose load is unknown (#446).
  * Pure; no DOM or Bluetooth.
  */
 export function resolveSlot(input: ResolveInput): ResolveResult {
   const ruleIds: RuleId[] = [];
   const doseStart: Dose = { ...input.dose };
 
-  const swap = painSwap(input);
-  if (swap) {
-    return result(
-      swap.id,
-      doseStart,
-      ["pain"],
-      `Pain on loaded joint; swapped to ${swap.name}`,
-    );
+  const pain = resolvePain(input);
+  if (pain) {
+    return pain;
   }
 
   if (input.pinned) {

@@ -232,6 +232,10 @@ export interface ResolveInput {
    * Unset means dose from results / move evidence only.
    */
   planLevel?: SkillTier;
+  /** Moves a pain swap may pick from; defaults to the whole graph (#446). */
+  painSwapPool?: readonly Exercise[];
+  /** Moves already given today; a pain swap does not repeat them. */
+  usedToday?: ReadonlySet<string>;
 }
 
 export type RuleId =
@@ -260,4 +264,6 @@ export interface ResolveResult {
   ruleIds: RuleId[];
   reason: string;
   insertedWeakLinkExerciseId?: string;
+  /** Set when the move loads a sore joint and nothing suitable replaces it: do not train it (#446). */
+  leftOut?: true;
 }

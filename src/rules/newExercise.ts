@@ -5,6 +5,7 @@ import { tierIndex } from "../domain/skillTier";
 import type { ExerciseMemory, Pattern, Readiness, RuleId } from "../domain/types";
 import { familyOf } from "../plan/ladderSteps";
 import { hasTrainingSignal } from "../progress/chainMap";
+import { suitsSoreJoints } from "../safety/soreJoints";
 import { isUsableByAthlete } from "../safety/suitableExercise";
 
 export interface NeverLoggedContext {
@@ -172,14 +173,10 @@ function isNeverLoggedCandidate(
   if (!isUsableByAthlete(exercise, context.jointHistory, context.equipment, context.excluded)) {
     return false;
   }
-  if (loadsPainJoint(exercise, context.readiness.painJoints)) {
+  if (!suitsSoreJoints(exercise, context.readiness.painJoints)) {
     return false;
   }
   return isNotHarderThan(exercise, planned);
-}
-
-function loadsPainJoint(exercise: SeedExercise, painJoints: readonly string[]): boolean {
-  return exercise.joints.some((joint) => painJoints.includes(joint));
 }
 
 function isNotHarderThan(

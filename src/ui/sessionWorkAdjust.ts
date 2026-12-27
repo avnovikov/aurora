@@ -1,4 +1,4 @@
-import { EXERCISE_GRAPH, requireExercise } from "../data/exerciseGraph";
+import { AUTO_PICK_EXERCISES, EXERCISE_GRAPH, requireExercise } from "../data/exerciseGraph";
 import { displayExerciseName } from "../library/displayName";
 import {
   easierForSlot,
@@ -19,6 +19,7 @@ import {
   stepContextFromAthlete,
 } from "../rules/easierStepDose";
 import { resolveSlot } from "../rules/resolveSlot";
+import { suitsSoreJoints } from "../safety/soreJoints";
 import { emptyMemory } from "../session/history";
 
 export interface WorkAdjustInput {
@@ -36,6 +37,22 @@ export interface WorkAdjustResult {
   undo?: ExcludeUndo;
   /** Live item before Never again, for session Undo when still on this slot. */
   previousItem?: PlannedWorkItem;
+}
+
+/**
+ * The athlete as seen when picking another move: today, a move that loads a
+ * sore joint, or whose load is unknown, counts as excluded (#446). Only for
+ * picking; doses use the plain athlete.
+ */
+export function athleteForPicks({ planned, athlete }: WorkAdjustInput): AthleteState {
+  const { painJoints } = planned.readiness;
+  if (painJoints.length === 0) {
+    return athlete;
+  }
+  const unsuitable = Object.values(EXERCISE_GRAPH)
+    .filter((exercise) => !suitsSoreJoints(exercise, painJoints))
+    .map(({ id }) => id);
+  return { ...athlete, excluded: [...new Set([...athlete.excluded, ...unsuitable])] };
 }
 
 /** Other work moves in this session (exclude the slot being adjusted). */
@@ -86,6 +103,8 @@ export function replaceWorkMove(
     excluded: athlete.excluded,
     jointHistory: athlete.jointHistory,
     planLevel: athlete.level,
+    painSwapPool: AUTO_PICK_EXERCISES,
+    usedToday: new Set(dayExerciseIds(input.planned, input.workIndex)),
   });
   const chosen = requireExercise(resolved.exerciseId);
   return {
@@ -128,7 +147,7 @@ function dayEditArgs(input: WorkAdjustInput, item: PlannedWorkItem) {
     templateId: input.planned.programId,
     slotId: item.slotId,
     exerciseId: item.exerciseId,
-    state: input.athlete,
+    state: athleteForPicks(input),
     dayExerciseIds: dayExerciseIds(input.planned, input.workIndex),
   };
 }

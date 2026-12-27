@@ -90,7 +90,7 @@ The queue is what Today will run. You do not need to edit it to train.
 
 2. If you use a BLE heart-rate strap on the Aurora Android app, tap Connect and wait until the status shows a reading. If you have no strap, leave pulse as “no reading” and continue.
 3. Under How did you sleep?, tap Good. Start stays disabled until a sleep choice is made. This tutorial uses Good so you see the normal morning dose; Fair or Poor would lighten it.
-4. Leave pain chips off unless something hurts today. Marked pain eases or skips moves that load that joint.
+4. Leave pain chips off unless something hurts today. Aurora swaps moves that load a marked joint, or leaves them out and tells you which.
 5. Tap Start for the named day (for example Start Upper body · A). The coach voice starts. Keep the volume up.
 
 ## Run a Session

@@ -37,6 +37,7 @@ import {
 } from "./sessionState";
 import { formatSetLabel, warmupStationSetLabel } from "./sessionStationSet";
 import type { ViewState } from "./sessionTypes";
+import { leftOutHtml } from "./leftOutNote";
 import { doseNoteHtml } from "./sessionDoseNote";
 import { weightControlsHtml } from "./sessionWeightControls";
 import { isPulseLost, pulseChipHtml } from "./sessionPulse";
@@ -339,7 +340,8 @@ function warmupHtml(planned: PlannedSession, state: ViewState): string {
   if (!planned.warmup[state.warmupIndex]) {
     return `<section class="session-read"><p class="tagline">Warmup complete</p></section>`;
   }
-  return stationOrGapHtml("Warmup", planned.warmup, state.warmupIndex, state, true);
+  const note = state.warmupIndex === 0 ? leftOutHtml(planned) : "";
+  return `${note}${stationOrGapHtml("Warmup", planned.warmup, state.warmupIndex, state, true)}`;
 }
 
 function cooldownHtml(planned: PlannedSession, state: ViewState): string {
@@ -525,6 +527,7 @@ function doneHtml(planned: PlannedSession, state: ViewState): string {
       <section class="session-read">
         <p class="eyebrow">Session done</p>
         <p class="tagline">${sets}</p>
+        ${leftOutHtml(planned)}
         <button type="button" class="cta" data-cooldown-skip>Finish</button>
       </section>
     `;
@@ -533,6 +536,7 @@ function doneHtml(planned: PlannedSession, state: ViewState): string {
   return `
     <div class="cooldown-offer session-read" data-cooldown-offer>
       <p class="eyebrow">Session done · ${sets}</p>
+      ${leftOutHtml(planned)}
       <h2>${escapeHtml(cooldownOfferLabel(warmupViewSeconds(steps)))}</h2>
       <p class="tagline">Optional stretches for range: ${names}.</p>
       <p class="station-source">Builds range, not a soreness or injury fix (Garber 2011; Herbert 2011; Lauersen 2014).</p>
