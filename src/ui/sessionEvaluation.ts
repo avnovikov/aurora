@@ -49,7 +49,7 @@ export function commitSessionEvaluation({
       sets: log.entries.map(toHistorySetRecord),
       ...optionalPulse(pulse),
     },
-    memories: applySetLogToMemory(memories, log, { lightDay: planned.lightDay }),
+    memories: applySetLogToMemory(memories, log, { lightDay: planned.lightDay, deload: planned.deload }),
   };
 }
 

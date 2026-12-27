@@ -37,6 +37,7 @@ import {
 } from "./consecutiveVariety";
 import { ensureNeverLoggedWorkMove, type NeverLoggedContext } from "./newExercise";
 import { resolveSlot } from "./resolveSlot";
+import { rungNote } from "./rungGuard";
 import { resolveWarmupStations } from "./resolveWarmupStations";
 import { warmupLevelForTargets } from "./warmupLevel";
 import { buildCooldownView, buildWarmupView, type WarmupStep } from "./warmupPlan";
@@ -184,7 +185,7 @@ function goalText(slot: SeedSlot, chosenId: string, context: SlotContext, paused
   const nextId = goalLinks(slot.goalId, chosenId, context)?.nextId;
   return {
     label: goalSlotLabel(slot.goalId, chosenId),
-    note: slot.goalStep === "below" ? undefined : goalStepNote(nextId, context.memories[chosenId]),
+    note: slot.goalStep === "below" ? undefined : goalStepNote(chosenId, nextId, context.memories[chosenId]),
   };
 }
 
@@ -258,11 +259,14 @@ function planWorkItem(
 }
 
 /**
- * Past-injury notes: those already found for the move, else its own. A
+ * What to keep in mind: a guarded step's own note (#447), then past-injury
+ * notes, those already found for the move or else its own. A
  * hand-picked move without joint data stays, and says what is not known (#446).
  */
 function cautionsFor(exercise: SeedExercise, known: string[] | undefined, context: SlotContext): string[] {
-  const cautions = known ?? assessExercise(exercise.name, context.jointHistory).cautions;
+  const history = known ?? assessExercise(exercise.name, context.jointHistory).cautions;
+  const note = rungNote(exercise, context.memories, (id) => EXERCISE_GRAPH[id]);
+  const cautions = note ? [note, ...history] : history;
   return hasUnknownLoad(exercise, context.readiness.painJoints)
     ? [...cautions, "Which joints this move loads is not known. Skip it if it hurts."]
     : cautions;

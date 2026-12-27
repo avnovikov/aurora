@@ -13,7 +13,9 @@ import type {
   SkillTier,
 } from "../domain/types";
 import { evidenceTier } from "../progress/levelEvidence";
+import { isGuarded } from "../data/guardedRungs";
 import { capDose, rirForTier } from "./doseCaps";
+import { isRungOwned } from "./rungGuard";
 
 const DEFAULT_TIER: SkillTier = "beginner";
 
@@ -28,7 +30,7 @@ export function effectiveSkillTier(
 ): SkillTier {
   let tier: SkillTier = evidenceTier(memory, now) ?? DEFAULT_TIER;
   const standards = standardsFor(exercise);
-  if (standards && memory.bestReps !== undefined) {
+  if (standards && memory.bestReps !== undefined && !memory.rung) {
     tier = maxTier(tier, inferTierFromBest(memory.bestReps, standards));
   }
   return tier;
@@ -129,8 +131,19 @@ export function shouldAdvanceProgression(
   return Boolean(exercise.harderId) && meetsStandard(exercise, memory);
 }
 
-/** Whether results, or a level the athlete set, show this move is mastered. */
+/**
+ * Whether results, or a level the athlete set, show this move is mastered. A
+ * guarded skill step follows its own sessions once it has any; before that, a
+ * level set by hand says where to start (#447).
+ */
 export function meetsStandard(exercise: Exercise, memory: ExerciseMemory): boolean {
+  if (!isGuarded(exercise.id)) {
+    return showsMastery(exercise, memory);
+  }
+  return memory.rung ? isRungOwned(memory.rung) : showsMastery(exercise, { ...memory, inferred: undefined });
+}
+
+function showsMastery(exercise: Exercise, memory: ExerciseMemory): boolean {
   if (memory.sessionsAtStandard >= SESSIONS_AT_STANDARD_TO_ADVANCE) {
     return true;
   }

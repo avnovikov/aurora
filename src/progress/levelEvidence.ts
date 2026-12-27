@@ -63,8 +63,12 @@ export function liveInferredTier(memory: ExerciseMemory, now: Date): SkillTier |
 /**
  * Effective tier from evidence: max(tested, live inferred, plan default).
  * `planTier` is only a dose default when there is no logged evidence (#115).
+ * On a guarded skill step the results of whole sessions decide instead (#447).
  */
 export function evidenceTier(memory: ExerciseMemory, now: Date): SkillTier | undefined {
+  if (memory.rung) {
+    return memory.rung.level;
+  }
   const hasLogged = memory.loggedTier !== undefined || memory.bestReps !== undefined;
   const planDefault = hasLogged ? undefined : memory.planTier;
   return maxOf([testedTier(memory), liveInferredTier(memory, now), planDefault]);
