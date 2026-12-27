@@ -16,7 +16,7 @@ import type {
 import { evidenceTier } from "../progress/levelEvidence";
 import { isGuarded } from "../data/guardedRungs";
 import { capDose, doseCap, rirForTier } from "./doseCaps";
-import { reachedCap, recentSession, targetFromSession } from "./lastSessionDose";
+import { reachedCapTwice, recentSession, targetFromSession } from "./lastSessionDose";
 import { isRungOwned } from "./rungProgress";
 
 const DEFAULT_TIER: SkillTier = "beginner";
@@ -162,16 +162,12 @@ function showsMastery(exercise: Exercise, memory: ExerciseMemory): boolean {
 }
 
 /**
- * Reps rise first, then the move (#459): the last session fell short of the
- * plan, or its sets are still below the level's cap and no best shows mastery.
+ * Reps rise first, then the move (#459). Without a recent session the results
+ * alone decide; with one, the level's cap must be reached twice in a row (#462).
  */
 export function hasRepsToGain(exercise: Exercise, memory: ExerciseMemory, now: Date = new Date()): boolean {
   const last = recentSession(exercise, memory, now);
-  if (!last) {
-    return false;
-  }
-  const isDone = reachedCap(exercise, last, effectiveSkillTier(memory, exercise, now)) || hasMasteryResult(exercise, memory);
-  return !last.metPlan || !isDone;
+  return last !== undefined && !reachedCapTwice(exercise, last, effectiveSkillTier(memory, exercise, now));
 }
 
 function hasMasteryResult(exercise: Exercise, memory: ExerciseMemory): boolean {

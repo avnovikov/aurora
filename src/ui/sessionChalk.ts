@@ -14,6 +14,7 @@ import type { PlannedSession, PlannedWorkItem } from "../rules/planSession";
 import { loadMemories } from "../session/history";
 import { formatClock, sessionClockSnapshot } from "../session/sessionClock";
 import { prescribedForNextSet } from "../session/setLog";
+import { nextLevelGoal } from "../progress/nextLevelGoal";
 import { cooldownOfferLabel } from "../rules/sessionDuration";
 import { theoreticalRemainingSeconds } from "./sessionClockProgress";
 import {
@@ -716,10 +717,10 @@ function workDoseBlockHtml(
   isTimedHold: boolean,
 ): string {
   const pbUnit: PersonalBestUnit = isTimedHold ? "s" : "reps";
-  const pbHtml = personalBestWorkHtml(
-    loadMemories()[item.exerciseId]?.bestReps,
-    pbUnit,
-  );
+  const best = loadMemories()[item.exerciseId]?.bestReps;
+  const exercise = EXERCISE_GRAPH[item.exerciseId];
+  const goal = exercise && best !== undefined ? nextLevelGoal(exercise, best) : undefined;
+  const pbHtml = personalBestWorkHtml(best, pbUnit, goal);
   const doseFigure = isTimedHold
     ? workHoldDoseHtml(workHoldHeroSeconds(state, reps), reps, pbHtml)
     : workDoseHtml(reps, workUnit(item));

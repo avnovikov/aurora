@@ -1,6 +1,6 @@
 # Next target from the last session
 
-**Issues:** #459 (targets, planned next to actual), #460 (Progress scores)
+**Issues:** #462 (average + 1, two sessions at the cap, next level), #459 (targets, planned next to actual), #460 (Progress scores)
 
 ## Why
 
@@ -11,15 +11,24 @@ The planner dosed a move from the bottom of the athlete's level minus reps in re
 | Topic | Choice |
 |---|---|
 | Plan and actual | A logged set keeps the plan's target. History shows "plan 7" for sessions that kept it; older ones stay silent |
-| Plan met on every set | The smallest equal target that adds up to more than last time: 10 / 8 / 9 → 10, 10 / 9 / 7 → 9 |
+| Plan met on every set | The average + 1, rounded to a whole rep: 10 / 8 / 9 → 10, 10 / 9 / 7 → 10, 16 / 20 / 25 → 21 |
 | Plan not met | As much as last time, rounded up to equal sets: 4 / 5 → 5 |
 | Ceiling | The level's existing rep cap (`doseCaps.ts`). Sets already above it are repeated, not lowered |
-| Moving up | A new harder move waits until every set reaches the cap, or a best shows mastery as before, and the last session met the plan. A harder move the athlete already trains stays |
+| Moving up | A new harder move waits until every set reached the cap in two sessions in a row, both meeting the plan. One very good set no longer skips this. A harder move the athlete already trains stays |
+| Next level | The work screen shows the next level's reps beside the best ("PB 10 reps · 13 for Intermediate"). It is a goal, never the target. Not shown for holds and guarded steps |
 | Age | After 42 days without the move the Library dose applies (`RETEST_AFTER_DAYS`) |
 | Not covered | Holds, guarded skill steps, pinned slots (Joint care), light and deload days. Light and deload days do not become the last session |
 | Existing athletes | Last sessions are read from History once, at the first start |
 
 One more rep at a time is coaching convention, not a measured optimum. The caps and reserve keep their sources in `doseCaps.ts`.
+
+### Evidence checked for #462
+
+- **ACSM 2009** (Ratamess, MSSE 41:687, read in full text): add 2–10% load when the athlete does 1–2 reps over the target on two consecutive sessions. It speaks of load; applying it to a harder variation is our reading. ACSM published an update in 2026 that we could not open.
+- **Kotarsky 2018**, push-ups: 3 × 6 up to 3 × 8, then a harder variation after two sessions in a row. Read in a secondary summary (House of Hypertrophy), not the paper.
+- **Plotkin 2022** (PeerJ 10:e14142, abstract): adding reps worked about as well as adding load over 8 weeks. The step per session was not found.
+- No study found compares +1 with +2 or +3 reps.
+- **"Next level − 3" was not used as the target.** The 3 is reps in reserve, and the gaps between levels are uneven: a bodyweight mid row would go from 9 to 20.
 
 ## Progress scores
 

@@ -18,6 +18,7 @@ import {
 } from "../progress/levelEvidence";
 import { inferTierFromBest, stepDown } from "../domain/skillTier";
 import { isGuarded } from "../data/guardedRungs";
+import { sessionAfter } from "../rules/lastSessionDose";
 import { restartedAtLevel } from "../rules/rungProgress";
 import { countGuardedSession } from "../rules/rungSession";
 import { createKeyValueStore, readJson } from "../storage/keyValueStore";
@@ -234,7 +235,8 @@ function withLastSession(
   if (reps.length === 0) {
     return memory.last ? { ...memory, last: { ...memory.last, metPlan: false } } : memory;
   }
-  return { ...memory, last: { reps, metPlan: outcome === "at_standard", at: now.toISOString() } };
+  const session = { reps, metPlan: outcome === "at_standard", at: now.toISOString() };
+  return { ...memory, last: sessionAfter(memory.last, session) };
 }
 
 /** Clean session: an inferred tier becomes logged; caps from this move lift. */
