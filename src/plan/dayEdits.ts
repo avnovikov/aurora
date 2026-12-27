@@ -163,7 +163,8 @@ export function excludeFromDay(input: {
     wasExcluded: loadExcluded().includes(exercise.id),
     slot: storedSlot(input.templateId, input.slotId),
   };
-  const excluded = excludeExercise(exercise.id);
+  // Moves the caller already rules out today (a sore joint) stay ruled out.
+  const excluded = [...new Set([...input.state.excluded, ...excludeExercise(exercise.id)])];
   // Aurora picks this substitute, not the athlete, so it is a plannable move only.
   const state = { ...input.state, excluded };
   const stepBelow = isGoalSlot(input.templateId, input.slotId)

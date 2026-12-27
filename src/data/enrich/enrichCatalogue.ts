@@ -8,6 +8,7 @@ import { DESCRIPTION_SOURCES } from "../generated/descriptionSources";
 import { DESCRIPTIONS } from "../generated/descriptions";
 import { curatedEquipmentFor } from "../curatedEquipment";
 import { doodleFor } from "../doodles";
+import { loadedJointsFor } from "../jointLoads";
 import { weightedIdByUnweightedId } from "../weightedCousins";
 import { bandFamilyFor } from "./bandFamilies";
 import { cautionsFor } from "./cautions";
@@ -123,6 +124,7 @@ export function enrichCatalogue(catalogue: SeedExercise[]): SeedExercise[] {
     const weightedId = weightedLinks[exercise.id];
     const enriched: SeedExercise = {
       ...exercise,
+      joints: loadedJointsFor(exercise.id, exercise.joints),
       difficulty,
       easierId: pickLink(exercise, difficulty, "easier"),
       harderId: pickLink(exercise, difficulty, "harder"),

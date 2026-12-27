@@ -67,7 +67,7 @@ Enter bodyweight, resting and maximum heart rate, past injuries, and the gear yo
 
 A **station** is one exercise or movement block in a session. It may prescribe one or more sets, repetitions, or a hold time.
 
-The **dose** is the prescribed work for each station: sets, repetitions, or hold time. Poor sleep or marked pain lightens that work when you start. Recent load, missed reps, stalls, and pulse can also lighten it. Dose changes how hard today’s step is; it does not replace the Target.
+The **dose** is the prescribed work for each station: sets, repetitions, or hold time. Poor sleep lightens that work when you start. A joint marked sore swaps moves that load it for ones that do not, or leaves them out and says so. Recent load, missed reps, stalls, and pulse can also lighten it. Dose changes how hard today’s step is; it does not replace the Target.
 
 ### Train in one flow
 

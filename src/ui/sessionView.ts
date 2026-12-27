@@ -66,6 +66,7 @@ import {
   applyNeverAgainWork,
   applySkipToday,
   applySwapWork,
+  athleteForPicks,
   dayExerciseIds,
   type WorkAdjustInput,
   type WorkAdjustResult,
@@ -232,7 +233,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
   });
 
   const swapPickLabels = (input: WorkAdjustInput, exerciseId: string) =>
-    swapChoices(exerciseId, input.athlete, dayExerciseIds(input.planned, input.workIndex)).map(
+    swapChoices(exerciseId, athleteForPicks(input), dayExerciseIds(input.planned, input.workIndex)).map(
       (exercise) => ({
         id: exercise.id,
         name: displayExerciseName(exercise.name),
@@ -325,7 +326,20 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     state.phase = "work";
   };
 
+  /** Close the work: offer the cool-down, or end the session when there is none. */
+  const finishWork = (): void => {
+    if (enterDone(options.planned, state) === "finish") {
+      finishAll();
+      return;
+    }
+    paint();
+  };
+
   const beginWorkAfterWarmup = (): void => {
+    if (options.planned.work.length === 0) {
+      finishWork();
+      return;
+    }
     const getReady = enterWorkAfterWarmup(options.planned, state);
     void speakCoachLine("warmup_done");
     paint();
@@ -558,11 +572,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     state.setIndex = 1;
     state.workState = null;
     if (state.workIndex >= options.planned.work.length) {
-      if (enterDone(options.planned, state) === "finish") {
-        finishAll();
-        return;
-      }
-      paint();
+      finishWork();
       return;
     }
     state.workState = syncWorkState(options.planned, state);
