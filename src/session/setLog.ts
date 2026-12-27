@@ -27,6 +27,8 @@ export interface ActiveWorkState {
   prescribedReps: number;
   addedLoadKg: number;
   nextRepsOverride?: number;
+  /** The athlete changed the Log field during this set, so nothing else may change it (#457). */
+  isSetByHand?: true;
   /** When this work screen opened (rep-set duration clock). */
   setStartedAtMs?: number;
   /** Unweighted exercise id before an Add-weight cousin swap; cleared on restore. */
@@ -66,6 +68,11 @@ export function editNextReps(state: ActiveWorkState, reps: number): ActiveWorkSt
   return { ...state, nextRepsOverride: reps, prescribedReps: reps };
 }
 
+/** The athlete corrects what the current set will be saved as. */
+export function editLoggedReps(state: ActiveWorkState, reps: number): ActiveWorkState {
+  return { ...editNextReps(state, reps), isSetByHand: true };
+}
+
 /** Optional added load for the set about to be logged (kg). Zero means no weight. */
 export function editAddedLoad(state: ActiveWorkState, kg: number): ActiveWorkState {
   assertNonNegativeFinite(kg, "addedLoadKg must be a non-negative finite number");
@@ -88,6 +95,7 @@ export function workStateAfterLoggedSet(
     setIndex: nextSetIndex,
     prescribedReps: loggedReps,
     nextRepsOverride: loggedReps,
+    isSetByHand: undefined,
     setStartedAtMs: undefined,
   };
 }

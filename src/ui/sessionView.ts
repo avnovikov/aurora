@@ -641,7 +641,7 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
       clearWorkHoldTimer();
     },
     onHoldStop: () => {
-      stopWorkHoldAndPasteLog();
+      stopWorkHold();
     },
     onHoldPauseToggle: () => {
       if (!workHoldHandle || workHoldHandle.isStopped()) {
@@ -729,18 +729,13 @@ export function renderSessionView(root: HTMLElement, options: SessionViewOptions
     workHoldHandle = startWorkHold(root, state, holdSeconds);
   };
 
-  const stopWorkHoldAndPasteLog = (): void => {
+  const stopWorkHold = (): void => {
     if (!workHoldHandle || !state.workState || workHoldHandle.isStopped()) {
       return;
     }
-    const elapsed = workHoldHandle.stop();
-    state.workState = {
-      ...state.workState,
-      nextRepsOverride: elapsed,
-    };
+    state.holdLiveSeconds = workHoldHandle.stop();
     state.holdClockStopped = true;
     state.holdPaused = false;
-    state.holdLiveSeconds = elapsed;
     state.holdLeft = 0;
     handlers.onPaint();
   };

@@ -224,6 +224,7 @@ export function syncWorkState(
     addedLoadKg: sameExercise ? prior.addedLoadKg : item.dose.addedLoadKg,
     nextRepsOverride: sameExercise ? prior.nextRepsOverride : undefined,
     setStartedAtMs: keepClock ? prior.setStartedAtMs : undefined,
+    isSetByHand: keepClock ? prior.isSetByHand : undefined,
     loadSwapFromId: sameExercise ? prior.loadSwapFromId : undefined,
   };
 }

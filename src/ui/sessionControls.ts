@@ -16,6 +16,7 @@ import {
 import { loggedSetDurationSeconds, shouldArmSlowSetCue } from "../session/setDuration";
 import {
   appendSet,
+  editLoggedReps,
   editNextReps,
   prescribedForNextSet,
   workStateAfterLoggedSet,
@@ -70,7 +71,7 @@ export interface SessionControlHandlers {
    * exercise if the athlete finished before it fired.
    */
   onWorkSetEnding: (exerciseId: string) => void;
-  /** Work hold: freeze the live clock and paste elapsed into the log stepper. */
+  /** Work hold: freeze the live clock; the Log field stays as it is (#457). */
   onHoldStop: () => void;
   /** Work hold: Pause ↔ Restart (reset to full hold). */
   onHoldPauseToggle: () => void;
@@ -218,7 +219,7 @@ function adjustNextReps(
 ): void {
   updateWorkState(state, ["rest", "work"], (work) => {
     const next = Math.max(1, prescribedForNextSet(work) + delta);
-    return editNextReps(work, next);
+    return state.phase === "work" ? editLoggedReps(work, next) : editNextReps(work, next);
   }, handlers);
 }
 
@@ -271,7 +272,7 @@ export interface CompleteSetOptions {
 }
 
 /**
- * Couldn't finish: Stop+paste a running hold, then log muscular_failure.
+ * Couldn't finish: freeze a running hold, then log muscular_failure.
  */
 export function failSet(
   planned: PlannedSession,
@@ -283,8 +284,7 @@ export function failSet(
 
 /**
  * Exported for unit tests; session wiring calls this from Log set / Failed /
- * Skip and the forward swipe. On a hold, Log and Failed Stop-paste elapsed
- * into the log when the clock is still running (#369 / #391).
+ * Skip and the forward swipe. Log saves what the Log field shows (#457).
  */
 export function completeSet(
   planned: PlannedSession,
@@ -297,9 +297,8 @@ export function completeSet(
   if (!item || !state.workState) {
     return;
   }
-  // Running or paused hold: Stop-paste elapsed before Log / Failed (#391 / #384).
-  if (stopReason === "completed" || stopReason === "muscular_failure") {
-    stopPasteHoldIfRunning(planned, state, handlers);
+  if (stopReason === "muscular_failure") {
+    stopHoldIfRunning(planned, state, handlers);
   }
   const work = state.workState;
   if (!work) {
@@ -311,7 +310,7 @@ export function completeSet(
     finishSkippedExercise(planned, state, handlers, item.restSeconds);
     return;
   }
-  const logValue = prescribedForNextSet(work);
+  const logValue = stopReason === "muscular_failure" ? unfinishedSetValue(work, state) : prescribedForNextSet(work);
   const durationSeconds = loggedSetDurationSeconds(work.setStartedAtMs, stopReason);
   const averageBpm = averageBpmForLoggedSet(
     stopReason,
@@ -369,8 +368,15 @@ function isHoldEffort(exerciseId: string): boolean {
   return exercise !== undefined && resolveExerciseTiming(exercise).effort === "hold";
 }
 
-/** Freeze a running work hold and paste elapsed into the log stepper. */
-function stopPasteHoldIfRunning(
+/** The Log field, or the time held when a hold ended short of it and the athlete did not set it by hand (#457). */
+function unfinishedSetValue(work: ActiveWorkState, state: ViewState): number {
+  const shown = prescribedForNextSet(work);
+  const hasHeldTime = state.holdClockStopped && state.holdLiveSeconds > 0;
+  return hasHeldTime && !work.isSetByHand ? Math.min(shown, state.holdLiveSeconds) : shown;
+}
+
+/** Freeze a running work hold, so the time held is known. */
+function stopHoldIfRunning(
   planned: PlannedSession,
   state: ViewState,
   handlers: SessionControlHandlers,

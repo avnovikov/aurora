@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  restRepsRow,
   stage,
   startSession,
   swipeUntilWorkHold,
@@ -15,7 +16,7 @@ test.describe("work hold Stop + log", () => {
   test("starts on its own with ticking seconds and the hold hint", async ({ page }) => {
     const start = await swipeUntilWorkHold(page);
     await expect(workHoldLeft(page)).toHaveText(String(start));
-    await expect(page.getByText(/Stop to paste time/)).toBeVisible();
+    await expect(page.getByText(/Log saves the seconds in the Log field/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
 
     await page.clock.runFor(2000);
@@ -47,7 +48,7 @@ test.describe("work hold Stop + log", () => {
     }
   });
 
-  test("stays on work past zero and Stop pastes elapsed into Log", async ({ page }) => {
+  test("stays on work past zero, and Stop leaves the Log field for Log to save", async ({ page }) => {
     const start = await swipeUntilWorkHold(page);
     await page.clock.runFor(start * 1000 + 2000);
     await expect(workHoldLeft(page)).toHaveText(String(start + 2));
@@ -55,6 +56,10 @@ test.describe("work hold Stop + log", () => {
 
     await page.getByRole("button", { name: "Stop" }).click();
     await expect(page.getByRole("button", { name: "Stop" })).toBeDisabled();
-    await expect(page.locator(".hold-log-row .reps-edit")).toHaveText(String(start + 2));
+    await expect(workHoldLeft(page)).toHaveText(String(start + 2));
+    await expect(page.locator(".hold-log-row .reps-edit")).toHaveText(String(start));
+
+    await page.getByRole("button", { name: "Log set" }).click();
+    await expect(restRepsRow(page).locator(".reps-edit")).toHaveText(String(start));
   });
 });
