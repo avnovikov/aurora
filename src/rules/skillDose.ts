@@ -15,7 +15,7 @@ import type {
 import { evidenceTier } from "../progress/levelEvidence";
 import { isGuarded } from "../data/guardedRungs";
 import { capDose, rirForTier } from "./doseCaps";
-import { isRungOwned } from "./rungGuard";
+import { isRungOwned } from "./rungProgress";
 
 const DEFAULT_TIER: SkillTier = "beginner";
 

@@ -1,30 +1,16 @@
 import { guardedNeighbours, isGuarded } from "../data/guardedRungs";
-import { nextSkillTier, SKILL_TIERS, standardsFor, stepDown, tierIndex, workingRepsForTier } from "../domain/skillTier";
+import { isAtLeastTier, nextSkillTier, SKILL_TIERS, standardsFor, stepDown, tierIndex } from "../domain/skillTier";
 import type { Exercise, ExerciseMemory, RungProgress, SkillTier } from "../domain/types";
-import { ageInDays, evidenceTier, emptyMemory, RETEST_AFTER_DAYS } from "../progress/levelEvidence";
-import { capDose, rirForTier } from "./doseCaps";
+import { ageInDays, emptyMemory, evidenceTier, RETEST_AFTER_DAYS } from "../progress/levelEvidence";
+import { plateauOf } from "./rungPlateau";
+import { doseAt, GOOD_SESSIONS_TO_MOVE, isRungOwned, isSetByHand, newRung } from "./rungProgress";
 
-/**
- * Keeps an athlete on a skill step until it is really owned, and notices when
- * they are stuck (#447, #451). Every number here is a coaching
- * convention or our own choice, not a measured limit; see
- * docs/superpowers/specs/2026-12-27-rushing-and-plateau-guards-design.md.
- */
-export const GOOD_SESSIONS_TO_MOVE = 2;
-/** Sommer: first strength gains take about six weeks. */
-export const MIN_DAYS_ON_RUNG = 42;
+/** Counts finished sessions toward the guarded skill steps they trained (#447, #451). */
+
 /** Poor sessions in a row before the level, then the step, goes down. */
 const POOR_SESSIONS_TO_DROP = 2;
 /** Three weeks before a step that was too hard returns. A level also returns once the best set reaches it. */
 const RETRY_DAYS = 21;
-const PLATEAU_DAYS = 56;
-const PLATEAU_SESSIONS = 16;
-const PLATEAU_NO_BEST_DAYS = 28;
-/** Time to recover and retest before the plateau's next step. */
-const PLATEAU_RECOVER_DAYS = 28;
-
-/** The usual reps in reserve of a planned set; `rirForTier` raises it for lower levels. */
-const USUAL_RIR = 2;
 /** Results raise the dose this far; past it the athlete moves to the next step instead. */
 const HIGHEST_RAISED_LEVEL: SkillTier = "advanced";
 
@@ -39,12 +25,6 @@ export interface RungSet {
 type Memories = Record<string, ExerciseMemory>;
 type ExerciseLookup = (id: string) => Exercise | undefined;
 
-/** The Library's working dose for a level. */
-export function doseAt(exercise: Exercise, level: SkillTier): number {
-  const standards = standardsFor(exercise);
-  return standards ? capDose(workingRepsForTier(standards, level, rirForTier(USUAL_RIR, level)), exercise, level) : 1;
-}
-
 /** The highest level whose working dose this many reps or seconds reaches. */
 function levelReached(exercise: Exercise, units: number): SkillTier {
   return [...SKILL_TIERS].reverse().find((level) => units >= doseAt(exercise, level)) ?? "novice";
@@ -58,6 +38,9 @@ function neighbourLevel(exercise: Exercise, from: SkillTier, step: (level: Skill
   }
   return level ?? undefined;
 }
+
+/** The counters that start again whenever the step or its level does. */
+const NO_COUNTS = { good: 0, proven: 0, poor: 0 } as const;
 
 type SessionResult = { kind: "good"; level: SkillTier } | { kind: "mixed" } | { kind: "poor" } | { kind: "ignored" };
 
@@ -80,15 +63,11 @@ function judgeSession(exercise: Exercise, sets: readonly RungSet[]): SessionResu
   return { kind: "good", level: levelReached(exercise, Math.min(...worked.map(({ completedReps }) => completedReps))) };
 }
 
-function newRung(level: SkillTier, at: string): RungProgress {
-  return { level, good: 0, proven: 0, poor: 0, sessions: 0, startedAt: at, lastAt: at, best: 0, bestAt: at };
-}
-
 /** After a long break the step starts again: neither the time nor the sessions still count. */
 function resumed(rung: RungProgress, now: Date): RungProgress {
   const at = now.toISOString();
   return ageInDays(rung.lastAt, now) > RETEST_AFTER_DAYS
-    ? { ...rung, good: 0, proven: 0, poor: 0, sessions: 0, startedAt: at, best: 0, bestAt: at }
+    ? { ...rung, ...NO_COUNTS, sessions: 0, startedAt: at, best: 0, bestAt: at }
     : rung;
 }
 
@@ -115,7 +94,7 @@ function goodInARow(good: number, gap: number): number {
 
 function afterGood(exercise: Exercise, rung: RungProgress, level: SkillTier, now: Date): RungProgress {
   const gap = tierIndex(level) - tierIndex(rung.level);
-  const isProof = tierIndex(level) >= tierIndex("intermediate");
+  const isProof = isAtLeastTier(level, "intermediate");
   const next: RungProgress = {
     ...rung,
     poor: 0,
@@ -124,10 +103,13 @@ function afterGood(exercise: Exercise, rung: RungProgress, level: SkillTier, now
     proven: rung.proven + (isProof ? 1 : 0),
     ...(isProof ? { reached: true as const } : {}),
   };
-  const higher = neighbourLevel(exercise, next.level, nextSkillTier);
-  return next.good >= GOOD_SESSIONS_TO_MOVE && higher && mayRaiseTo(exercise, higher, next, now)
-    ? { ...next, level: higher, good: 0 }
-    : next;
+  return withRaisedLevel(exercise, next, now);
+}
+
+function withRaisedLevel(exercise: Exercise, rung: RungProgress, now: Date): RungProgress {
+  const higher = neighbourLevel(exercise, rung.level, nextSkillTier);
+  const isReady = rung.good >= GOOD_SESSIONS_TO_MOVE && higher !== undefined && mayRaiseTo(exercise, higher, rung, now);
+  return isReady ? { ...rung, level: higher, good: 0 } : rung;
 }
 
 /** A poor session; the second in a row lowers the dose, or asks for the step below when it is already the lowest. */
@@ -143,28 +125,30 @@ function afterPoor(exercise: Exercise, rung: RungProgress, now: Date): { rung: R
 }
 
 /** Send the athlete to the step below, to be owned again before this one returns. */
-function stepBack(memories: Memories, id: string, now: Date, restartTime: boolean): void {
+function stepBack(memories: Memories, id: string, now: Date, options: { restartTime: boolean }): void {
   const { previousId } = guardedNeighbours(id);
-  if (!previousId) {
+  const memory = memories[id];
+  if (!previousId || !memory?.rung) {
     return;
   }
   const at = now.toISOString();
-  const { rung } = memories[id]!;
-  memories[id] = { ...memories[id]!, rung: { ...rung!, good: 0, proven: 0, poor: 0, steppedBack: at } };
+  memories[id] = { ...memory, rung: { ...memory.rung, ...NO_COUNTS, steppedBack: at } };
   const below = memories[previousId] ?? emptyMemory(previousId);
   const belowRung = below.rung ?? newRung(evidenceTier(below, now) ?? "beginner", at);
-  memories[previousId] = {
-    ...below,
-    rung: { ...belowRung, good: 0, proven: 0, poor: 0, ...(restartTime ? { startedAt: at, sessions: 0, bestAt: at } : {}) },
-  };
+  const time = options.restartTime ? { startedAt: at, sessions: 0, bestAt: at } : {};
+  memories[previousId] = { ...below, rung: { ...belowRung, ...NO_COUNTS, ...time } };
 }
 
-/** The step above may return once this one is owned again: from the start, at its lowest dose. */
+/** The steps above that were too hard may return once this one is owned again: from the start, at the lowest dose. */
 function reopenNext(memories: Memories, id: string, now: Date): void {
+  const rung = memories[id]?.rung;
+  if (!rung || !isRungOwned(rung, now)) {
+    return;
+  }
   for (const nextId of guardedNeighbours(id).nextIds) {
     const next = memories[nextId];
     const since = next?.rung?.steppedBack;
-    if (next && since && ageInDays(since, now) >= RETRY_DAYS && isRungOwned(memories[id]!.rung!, now)) {
+    if (next && since && ageInDays(since, now) >= RETRY_DAYS) {
       memories[nextId] = { ...next, rung: newRung("novice", now.toISOString()) };
     }
   }
@@ -188,11 +172,6 @@ function isStepBelowUnfinished(memories: Readonly<Memories>, id: string, now: Da
   const { previousId } = guardedNeighbours(id);
   const below = previousId ? memories[previousId]?.rung : undefined;
   return below !== undefined && !isRungOwned(below, now);
-}
-
-/** The athlete said they can already hold this step. */
-export function isSetByHand(memory: ExerciseMemory | undefined): boolean {
-  return memory?.declaredTier !== undefined && tierIndex(memory.declaredTier) >= tierIndex("intermediate");
 }
 
 /** A try leaves an empty record, so that one good set does not pass for owning the step. */
@@ -229,6 +208,23 @@ function countEasyDay(memories: Memories, id: string, now: Date): void {
   }
 }
 
+/** The step after a session that says something about strength, and whether it proved too hard to stay on. */
+function afterSession(
+  exercise: Exercise,
+  rung: RungProgress,
+  result: Exclude<SessionResult, { kind: "ignored" }>,
+  now: Date,
+): { rung: RungProgress; stepBack: boolean } {
+  switch (result.kind) {
+    case "good":
+      return { rung: withReached(exercise, afterGood(exercise, rung, result.level, now)), stepBack: false };
+    case "mixed":
+      return { rung: withReached(exercise, { ...rung, good: 0 }), stepBack: false };
+    case "poor":
+      return afterPoor(exercise, rung, now);
+  }
+}
+
 /** Count one exercise's normal session: its level, and whether to go back a step. */
 function countSession(memories: Memories, exercise: Exercise, sets: readonly RungSet[], now: Date): void {
   const result = judgeSession(exercise, sets);
@@ -237,24 +233,17 @@ function countSession(memories: Memories, exercise: Exercise, sets: readonly Run
   }
   const { id } = exercise;
   const memory = memories[id] ?? emptyMemory(id);
-  const rung = withSession(startOrResume(exercise, memory.rung, sets, now), sets, now.toISOString());
-  const save = (next: RungProgress): void => {
-    memories[id] = { ...memory, rung: next };
-  };
+  const started = withSession(startOrResume(exercise, memory.rung, sets, now), sets, now.toISOString());
+  const after = afterSession(exercise, started, result, now);
+  const counted = { ...memory, rung: after.rung };
+  memories[id] = counted;
   if (result.kind === "good") {
-    save(withReached(exercise, afterGood(exercise, rung, result.level, now)));
     reopenNext(memories, id, now);
-  } else if (result.kind === "mixed") {
-    save(withReached(exercise, { ...rung, good: 0 }));
-  } else {
-    const after = afterPoor(exercise, rung, now);
-    save(after.rung);
-    if (after.stepBack) {
-      stepBack(memories, id, now, false);
-    }
   }
-  if (plateauOf(exercise, memories[id]!, now) === "step_back") {
-    stepBack(memories, id, now, true);
+  if (after.stepBack) {
+    stepBack(memories, id, now, { restartTime: false });
+  } else if (plateauOf(exercise, counted, now) === "step_back") {
+    stepBack(memories, id, now, { restartTime: true });
   }
 }
 
@@ -280,116 +269,4 @@ export function countGuardedSession(
     }
   }
   return next;
-}
-
-/** Whole days still to spend on this step. */
-function daysLeft(rung: RungProgress, now: Date): number {
-  return Math.max(0, Math.ceil(MIN_DAYS_ON_RUNG - ageInDays(rung.startedAt, now)));
-}
-
-/** Two good sessions at the intermediate dose or more, long enough on the step, and no fresh failure. */
-export function isRungOwned(rung: RungProgress, now: Date = new Date()): boolean {
-  return isGoodEnough(rung) && daysLeft(rung, now) === 0;
-}
-
-/** Owned but for the time on the step. */
-function isGoodEnough(rung: RungProgress): boolean {
-  return !rung.steppedBack && rung.poor === 0 && rung.proven >= GOOD_SESSIONS_TO_MOVE;
-}
-
-/** Good enough for short tries of the next step, but not yet long enough on this one (#451). */
-export function mayTryNext(
-  exerciseId: string,
-  memory: ExerciseMemory | undefined,
-  nextMemory: ExerciseMemory | undefined,
-  now: Date = new Date(),
-): boolean {
-  const rung = memory?.rung;
-  const wasTooHard = nextMemory?.rung?.steppedBack !== undefined;
-  if (!isGuarded(exerciseId) || !rung || wasTooHard) {
-    return false;
-  }
-  return isGoodEnough(rung) && daysLeft(rung, now) > 0;
-}
-
-function counted(count: number, one: string, many: string): string[] {
-  if (count <= 0) {
-    return [];
-  }
-  return [`${count} ${count === 1 ? one : many}`];
-}
-
-/** What is still missing before the next step, in words; empty when nothing is. */
-export function gateLeft(rung: RungProgress | undefined, now: Date = new Date()): string {
-  if (!rung) {
-    return `${GOOD_SESSIONS_TO_MOVE} good sessions and at least ${MIN_DAYS_ON_RUNG / 7} weeks`;
-  }
-  const sessions = Math.max(Math.min(rung.poor, 1), GOOD_SESSIONS_TO_MOVE - rung.proven);
-  return [
-    ...counted(sessions, "good session", "good sessions"),
-    ...counted(Math.ceil(daysLeft(rung, now) / 7), "more week on this step", "more weeks on this step"),
-  ].join(" and ");
-}
-
-export type Plateau = "recover" | "step_back" | "assist" | "hold";
-
-/**
- * Stuck: eight weeks and sixteen sessions on a step without owning it, and no
- * better set for four weeks. First recover and retest; four weeks later, step
- * back from a very short best, else rely on assistance work. Never harder.
- */
-export function plateauOf(exercise: Exercise, memory: ExerciseMemory, now: Date = new Date()): Plateau | undefined {
-  const { rung } = memory;
-  if (!rung || !canPlateau(rung)) {
-    return undefined;
-  }
-  const days = daysStuck(rung, now);
-  if (days < 0) {
-    return undefined;
-  }
-  if (days < PLATEAU_RECOVER_DAYS) {
-    return "recover";
-  }
-  if (hasShortBest(exercise, rung) && guardedNeighbours(exercise.id).previousId) {
-    return "step_back";
-  }
-  return tierIndex(rung.level) >= tierIndex("intermediate") ? "assist" : "hold";
-}
-
-/** Under the Library's beginner standard. */
-function hasShortBest(exercise: Exercise, rung: RungProgress): boolean {
-  const standards = standardsFor(exercise);
-  return standards !== null && standards !== undefined && rung.best < standards.beginner;
-}
-
-function canPlateau(rung: RungProgress): boolean {
-  return !rung.steppedBack && rung.sessions >= PLATEAU_SESSIONS && rung.proven < GOOD_SESSIONS_TO_MOVE;
-}
-
-/** Days since the step counted as a plateau; negative before that. */
-function daysStuck(rung: RungProgress, now: Date): number {
-  return Math.min(ageInDays(rung.startedAt, now) - PLATEAU_DAYS, ageInDays(rung.bestAt, now) - PLATEAU_NO_BEST_DAYS);
-}
-
-const PLATEAU_NOTES: Record<Plateau, string> = {
-  recover: "No progress on this step for some weeks. Turn on a deload week in Settings, then test your best clean set.",
-  step_back: "Still no progress and the best set is short. The next session goes back one step.",
-  assist: "Still no progress. Stay on this step and put your effort into the supporting moves of the day.",
-  hold: "Still no progress. Stay on this step and build the ordinary strength moves first; extra sets here will not help.",
-};
-
-/** What the athlete should know about this step today; undefined when all goes to plan. */
-export function rungNote(
-  exercise: Exercise,
-  memories: Readonly<Memories>,
-  exerciseOf: ExerciseLookup,
-  now: Date = new Date(),
-): string | undefined {
-  const memory = memories[exercise.id];
-  const nextId = guardedNeighbours(exercise.id).nextIds.find((id) => memories[id]?.rung?.steppedBack);
-  if (nextId) {
-    return `Back on this step because ${exerciseOf(nextId)?.name ?? "the next one"} was too hard. It returns after three weeks or more, once this one is solid again.`;
-  }
-  const plateau = memory && plateauOf(exercise, memory, now);
-  return plateau && PLATEAU_NOTES[plateau];
 }

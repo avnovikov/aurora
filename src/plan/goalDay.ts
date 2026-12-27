@@ -4,7 +4,7 @@ import { guardedNeighbours } from "../data/guardedRungs";
 import type { SeedExercise } from "../data/seed";
 import type { BlockEmphasis } from "../domain/program";
 import { tierIndex } from "../domain/skillTier";
-import { plateauOf } from "../rules/rungGuard";
+import { plateauOf } from "../rules/rungPlateau";
 import type { Pattern } from "../domain/types";
 import type { SlotPick } from "./generateBlock";
 import { currentRungs, pathForGoal } from "./goalRung";

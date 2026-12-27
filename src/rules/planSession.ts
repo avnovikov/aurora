@@ -39,7 +39,7 @@ import { ensureNeverLoggedWorkMove, type NeverLoggedContext } from "./newExercis
 import { isLightDay } from "./lightDay";
 import { nextStepTry, type NextStepTry } from "./nextStepTry";
 import { resolveSlot } from "./resolveSlot";
-import { rungNote } from "./rungGuard";
+import { rungNote } from "./rungNotes";
 import { resolveWarmupStations } from "./resolveWarmupStations";
 import { warmupLevelForTargets } from "./warmupLevel";
 import { buildCooldownView, buildWarmupView, type WarmupStep } from "./warmupPlan";
@@ -120,7 +120,7 @@ export interface PlanSessionOptions {
 }
 
 /** Inputs shared by every slot in one planned session. */
-interface SlotContext {
+interface DayContext {
   readiness: Readiness;
   memories: Record<string, ExerciseMemory>;
   deloadActive: boolean;
@@ -129,6 +129,9 @@ interface SlotContext {
   excluded: readonly string[];
   planLevel?: PlanSessionOptions["planLevel"];
   blockVariety?: PlanSessionOptions["blockVariety"];
+}
+
+interface SlotContext extends DayContext {
   /** Moves already given in this session; grows slot by slot. */
   usedToday: ReadonlySet<string>;
 }
@@ -191,6 +194,26 @@ function goalText(slot: SeedSlot, chosenId: string, context: SlotContext, paused
   };
 }
 
+function resolveFrom(start: SeedExercise, slot: SeedSlot, context: SlotContext): ResolveResult {
+  return resolveSlot({
+    exercise: withGoalLinks(slot, start, context),
+    memory: context.memories[start.id] ?? emptyMemory(start.id),
+    readiness: context.readiness,
+    dose: { ...slot.dose },
+    pinned: slot.pinned,
+    weakLinks: [],
+    graph: EXERCISE_GRAPH,
+    memories: context.memories,
+    deloadActive: context.deloadActive,
+    equipment: context.equipment,
+    excluded: context.excluded,
+    jointHistory: context.jointHistory,
+    planLevel: context.planLevel,
+    painSwapPool: AUTO_PICK_EXERCISES,
+    usedToday: context.usedToday,
+  });
+}
+
 /**
  * Pick a usable starting move, then resolve (advance only into usable harder
  * moves). Suitability is filtered before selection — never resolve into an
@@ -214,23 +237,7 @@ function planWorkItem(
     slot.goalId ? { below: easierOnPath(exercise.id, context) } : undefined,
   );
   const start = EXERCISE_GRAPH[baseCare.id] ?? exercise;
-  const resolved = resolveSlot({
-    exercise: withGoalLinks(slot, start, context),
-    memory: context.memories[start.id] ?? emptyMemory(start.id),
-    readiness: context.readiness,
-    dose: { ...slot.dose },
-    pinned: slot.pinned,
-    weakLinks: [],
-    graph: EXERCISE_GRAPH,
-    memories: context.memories,
-    deloadActive: context.deloadActive,
-    equipment: context.equipment,
-    excluded: context.excluded,
-    jointHistory: context.jointHistory,
-    planLevel: context.planLevel,
-    painSwapPool: AUTO_PICK_EXERCISES,
-    usedToday: context.usedToday,
-  });
+  const resolved = resolveFrom(start, slot, context);
   const chosen = EXERCISE_GRAPH[resolved.exerciseId] ?? start;
   const ruleIds: RuleId[] = [...resolved.ruleIds];
   const parts: string[] = [];
@@ -317,7 +324,7 @@ function allowsSameDayRepeat(slot: SeedSlot): boolean {
  */
 function planWorkWithVariety(
   program: StarterProgram,
-  session: Omit<SlotContext, "usedToday">,
+  session: DayContext,
   previousExerciseIds: readonly string[] | null,
 ): { work: PlannedWorkItem[]; leftOut: LeftOutItem[] } {
   const usedToday = new Set<string>();
@@ -437,7 +444,7 @@ function swapAwayDuplicate(
   return item;
 }
 
-function neverLoggedContextFrom(context: Omit<SlotContext, "usedToday">): NeverLoggedContext {
+function neverLoggedContextFrom(context: DayContext): NeverLoggedContext {
   return {
     memories: context.memories,
     jointHistory: context.jointHistory,
@@ -480,7 +487,7 @@ export function planSession(
       ? lastConsecutiveSameZone(options.history, focus)
       : null;
   const deloadActive = options.deloadActive === true;
-  const slotContext: Omit<SlotContext, "usedToday"> = {
+  const slotContext: DayContext = {
     readiness,
     memories,
     deloadActive,

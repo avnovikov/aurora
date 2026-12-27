@@ -64,26 +64,28 @@ function keepsPurpose(candidate: Exercise, original: Exercise): boolean {
   return candidate.muscles.some(({ role, group }) => role === "primary" && trained.has(group));
 }
 
+/** Same pattern and purpose, not elite, never harder, and not already given today. */
+function mayReplaceForPain(candidate: Exercise & { difficulty?: SkillTier }, { exercise, usedToday }: ResolveInput): boolean {
+  const hasSamePurpose = candidate.pattern === exercise.pattern && keepsPurpose(candidate, exercise);
+  const isHarder = levelOf(candidate) > levelOf(exercise) || isFurtherOnPath(candidate.id, exercise.id);
+  const isTaken = candidate.id === exercise.id || usedToday?.has(candidate.id) === true;
+  return hasSamePurpose && !isHarder && !isTaken && candidate.difficulty !== "elite";
+}
+
 /**
- * The closest move of the same pattern and purpose that spares the sore joint:
- * not elite, never harder, not already given today. Undefined when nothing suits (#446).
+ * The closest move of the same pattern and purpose that spares the sore joint.
+ * Undefined when nothing suits (#446).
  */
 function painReplacement(input: ResolveInput): Exercise | undefined {
-  const { exercise, graph, usedToday } = input;
-  const pool = input.painSwapPool ?? Object.values(graph);
+  const pool = input.painSwapPool ?? Object.values(input.graph);
   return pool
-    .filter(
-      (candidate: Exercise & { difficulty?: SkillTier }) =>
-        candidate.id !== exercise.id &&
-        candidate.pattern === exercise.pattern &&
-        keepsPurpose(candidate, exercise) &&
-        candidate.difficulty !== "elite" &&
-        levelOf(candidate) <= levelOf(exercise) &&
-        !isFurtherOnPath(candidate.id, exercise.id) &&
-        !usedToday?.has(candidate.id) &&
-        canSelect(candidate, input),
-    )
-    .sort(byClosestReplacement(exercise))[0];
+    .filter((candidate) => mayReplaceForPain(candidate, input) && canSelect(candidate, input))
+    .sort(byClosestReplacement(input.exercise))[0];
+}
+
+function leftOutForPain({ exercise, dose }: ResolveInput): ResolveResult {
+  const reason = "Pain on loaded joint; nothing suitable to swap to";
+  return { ...result(exercise.id, { ...dose }, ["pain"], reason), leftOut: true };
 }
 
 /** Null when nothing is sore on this move. Otherwise the swap, dosed as itself, or the move left out. */
@@ -94,10 +96,7 @@ function resolvePain(input: ResolveInput): ResolveResult | null {
   }
   const swap = painReplacement(input);
   if (!swap) {
-    return {
-      ...result(exercise.id, { ...input.dose }, ["pain"], "Pain on loaded joint; nothing suitable to swap to"),
-      leftOut: true,
-    };
+    return leftOutForPain(input);
   }
   const modifiers = applyReadinessDose({ ...input.dose }, input);
   const memory = input.memories?.[swap.id] ?? emptyMemory(swap.id);

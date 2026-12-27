@@ -63,7 +63,7 @@ One line on the exercise, for example:
 
 ## How it fits the code
 
-- New pure module `src/rules/rungGuard.ts`: takes the exercise, its memory, the logged sessions from history and today's date; returns `stay`, `try_next`, `move_up`, `step_back` or `plateau`, with a reason.
+- New pure module `src/rules/rungProgress.ts`, `rungSession.ts`, `rungPlateau.ts` and `rungNotes.ts`: takes the exercise, its memory, the logged sessions from history and today's date; returns `stay`, `try_next`, `move_up`, `step_back` or `plateau`, with a reason.
 - `resolveSlot` asks it before `tryAdvance` and `tryStall` for exercises in scope. Everything else behaves as now.
 - Dates and set results come from the stored history, which already holds them. History keeps 200 sessions, about a year at four a week. Old sessions without set details count for time only.
 - The progress page (`chainMap.ts`) and the goal label use the same result, so they never promise a step the planner will not take.
@@ -93,7 +93,7 @@ Guarded steps, in `src/data/guardedRungs.ts`:
 - **Planche:** Crow Pose, Straight-Arm Frog Stand, Tuck, Advanced Tuck, Straddle, Half-Lay, Full. Planche Lean on its own.
 - **Dragon flag:** Lying Leg Raise, Tuck, One-Leg, Dragon Flag. The hollow hold before them keeps the usual rules.
 
-Rules, in `src/rules/rungGuard.ts`:
+Rules, in `src/rules/rungProgress.ts`, `rungSession.ts`, `rungPlateau.ts` and `rungNotes.ts`:
 
 | Event | Result |
 |---|---|

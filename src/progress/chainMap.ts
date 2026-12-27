@@ -3,7 +3,8 @@ import { SKILL_TIER_LABELS } from "../domain/skillTier";
 import type { Exercise, ExerciseMemory, RuleId, RungProgress } from "../domain/types";
 import { displayNameOf } from "../library/displayName";
 import { isStalled, STALL_BELOW_FLOOR_SESSIONS } from "../rules/resolveSlot";
-import { gateLeft, plateauOf } from "../rules/rungGuard";
+import { gateLeft } from "../rules/rungNotes";
+import { plateauOf } from "../rules/rungPlateau";
 import { SESSIONS_AT_STANDARD_TO_ADVANCE, shouldAdvanceProgression } from "../rules/skillDose";
 
 export { STALL_BELOW_FLOOR_SESSIONS };
@@ -284,9 +285,11 @@ function holdStatus(memory: ExerciseMemory): ChainStatus {
 /** A guarded step (#447): what is still missing, or that progress has stopped. */
 function guardedHoldStatus(exercise: Exercise, memory: ExerciseMemory, rung: RungProgress): ChainStatus {
   const level = `${SKILL_TIER_LABELS[rung.level]} level`;
-  const isStuck = plateauOf(exercise, memory) !== undefined;
+  if (plateauOf(exercise, memory) !== undefined) {
+    return { kind: "hold", reason: `${level} · no progress for some weeks` };
+  }
   const left = gateLeft(rung);
-  return { kind: "hold", reason: isStuck ? `${level} · no progress for some weeks` : `${level} · ${left} to move up` };
+  return { kind: "hold", reason: left ? `${level} · ${left} to move up` : `${level} · nothing harder on this path` };
 }
 
 function lightDaySuffix(lastResolve: LastResolveSignal | undefined): string {

@@ -3,7 +3,7 @@ import { standardsFor } from "../domain/skillTier";
 import type { Dose, ExerciseMemory, Readiness } from "../domain/types";
 import { resolveExerciseTiming } from "../domain/timing";
 import { suitsSoreJoints } from "../safety/soreJoints";
-import { mayTryNext } from "./rungGuard";
+import { mayTryNext } from "./rungProgress";
 
 /** Starts the line about trying the next step, so a lighter day can drop it. */
 const TRY_PREFIX = "First, ";

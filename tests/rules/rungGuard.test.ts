@@ -8,7 +8,9 @@ import { generateBlock } from "../../src/plan/generateBlock";
 import { currentRungs } from "../../src/plan/goalRung";
 import { planTemplateSession } from "../../src/plan/planTemplateSession";
 import { lightenPlannedSession } from "../../src/rules/lightenPlannedSession";
-import { countGuardedSession, plateauOf } from "../../src/rules/rungGuard";
+import { inferChainStatus } from "../../src/progress/chainMap";
+import { plateauOf } from "../../src/rules/rungPlateau";
+import { countGuardedSession } from "../../src/rules/rungSession";
 import { applySetLogToMemory, declareSkillTier, emptyMemory, loadMemories, recordBestReps } from "../../src/session/history";
 import { useMemoryStorage } from "../helpers/storage";
 
@@ -153,6 +155,16 @@ describe("every elite path (#451)", () => {
     const first = days.find(({ id }) => id !== step)!;
     expect(first.week).toBeGreaterThanOrEqual(6);
     expect(first.week).toBeLessThan(7);
+  });
+
+  it("says so on the progress page when a finished step has nothing harder after it", () => {
+    let memories = start("hf_107", "intermediate");
+    for (let week = 0; week < 8; week += 1) {
+      const dose = mainMove("hf_107", memories).dose.reps;
+      memories = log(memories, "hf_107", dose, dose);
+      later(7);
+    }
+    expect(inferChainStatus(requireExercise("hf_107"), memories["hf_107"], EXERCISE_GRAPH).reason).toBe("Advanced level · nothing harder on this path");
   });
 
   it("brings back the muscle-up the athlete is training for, whichever it is", () => {
@@ -306,6 +318,19 @@ describe("going back a step (#447)", () => {
     for (const gap of gaps) {
       expect(gap).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it("brings the harder step back after a good session, not after a mixed one", () => {
+    let memories = log(log(start(TUCK, "intermediate"), TUCK, 18, 18), TUCK, 18, 18);
+    const tooHard = { ...rungOf(memories, TUCK), steppedBack: new Date().toISOString() };
+    memories = { ...memories, [ADVANCED_TUCK]: { ...emptyMemory(ADVANCED_TUCK), rung: tooHard } };
+    later(41);
+    memories = log(memories, TUCK, 18, 18);
+    later(2);
+    const mixedDay = [18, 18, 17].map((did) => ({ exerciseId: TUCK, prescribedReps: 18, completedReps: did, stopReason: "completed" }));
+    const afterMixed = countGuardedSession(memories, mixedDay, (id) => EXERCISE_GRAPH[id], { now: new Date() });
+    expect(rungOf(afterMixed, ADVANCED_TUCK).steppedBack).toBeDefined();
+    expect(rungOf(log(memories, TUCK, 18, 18), ADVANCED_TUCK).steppedBack).toBeUndefined();
   });
 
   it("tells the athlete which step was too hard", () => {

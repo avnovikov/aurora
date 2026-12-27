@@ -2,7 +2,7 @@ import { requireExercise } from "../data/exerciseGraph";
 import type { ExerciseMemory } from "../domain/types";
 import { hasTrainingSignal } from "../progress/chainMap";
 import { isGuarded } from "../data/guardedRungs";
-import { gateLeft } from "../rules/rungGuard";
+import { gateLeft } from "../rules/rungNotes";
 import { SESSIONS_AT_STANDARD_TO_ADVANCE } from "../rules/skillDose";
 
 /** The main slot's label: the goal itself, or what the slot is working toward (#443). */
