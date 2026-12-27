@@ -12,6 +12,7 @@ import { countGuardedSession, plateauOf } from "../../src/rules/rungGuard";
 import { applySetLogToMemory, declareSkillTier, emptyMemory, loadMemories, recordBestReps } from "../../src/session/history";
 import { useMemoryStorage } from "../helpers/storage";
 
+const FROG = "ntc_straight_arm_frog_stand";
 const TUCK = "hf_32";
 const ADVANCED_TUCK = "ntc_advanced_tuck_planche";
 const STRADDLE = "hf_33";
@@ -236,6 +237,30 @@ describe("the level follows results (#447)", () => {
     expect(mainMove(FULL, picked).exerciseId).toBe(STRADDLE);
     const { days } = train(FULL, picked, { [TUCK]: 20 }, 6);
     expect(days.at(-1)!.id).not.toBe(STRADDLE);
+  });
+
+  /** One session of Straight-Arm Frog Stand with these holds, all on target. */
+  const frogDay = (holds: readonly number[], stopReason = "completed"): Memories => {
+    const entries = holds.map((hold) => ({
+      exerciseId: FROG, prescribedReps: stopReason === "completed" ? hold : 40, completedReps: hold, targetRir: 2, stopReason,
+    }));
+    return applySetLogToMemory(recordBestReps({}, FROG, Math.max(...holds), EXERCISE_GRAPH[FROG], new Date()), { entries } as Parameters<typeof applySetLogToMemory>[1], { now: new Date() });
+  };
+
+  it("keeps the athlete on a step they held well, even after a lighter first set (#453)", () => {
+    const memories = frogDay([18, 25, 25, 31, 25]);
+    expect(rungOf(memories, FROG)).toMatchObject({ reached: true, proven: 0 });
+    expect(mainMove(FULL, memories).exerciseId).toBe(FROG);
+    expect(mainMove(FULL, frogDay([18, 25, 25, 31, 25], "muscular_failure")).exerciseId).not.toBe(FROG);
+  });
+
+  it("starts a step without results at its intermediate dose at most (#453)", () => {
+    const memories = frogDay([60, 60, 60, 60, 60]);
+    const state = athlete(memories);
+    const template = generateBlock({ kind: "skill", target: FULL, context: state, newId: () => "g" })[1]!;
+    const easier = planTemplateSession({ template, athlete: state }).work[0]!;
+    expect(easier.exerciseId).toBe("hf_129");
+    expect(easier.dose.reps).toBeLessThanOrEqual(38);
   });
 
   it("lets a level set by hand bring back a step that was too hard", () => {

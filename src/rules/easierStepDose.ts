@@ -1,4 +1,5 @@
 import { EXERCISE_GRAPH } from "../data/exerciseGraph";
+import { isGuarded } from "../data/guardedRungs";
 import { stepDown } from "../domain/skillTier";
 import type { Dose, Exercise, ExerciseMemory, SkillTier } from "../domain/types";
 import {
@@ -11,6 +12,7 @@ import { libraryFamilyLadderIndex } from "../progress/familyLadderIndex";
 import { maxOf } from "../progress/levelEvidence";
 import { bodyFreshEvidenceTier, isBodyFresh } from "./bodyFreshDose";
 import { cousinFirstDosePlan, hasOwnTrainingLog } from "./cousinFirstDose";
+import { doseAt, isSetByHand } from "./rungGuard";
 import { applySkillDose, effectiveSkillTier, type ApplySkillDoseOptions } from "./skillDose";
 
 export {
@@ -191,6 +193,24 @@ export function applySkillDoseForContext(
   if (memory.rung) {
     return applySkillDose(dose, exercise, memory, doseOptions);
   }
+  const planned = firstOrEasierDose(dose, exercise, memory, ctx, now, doseOptions);
+  return isGuarded(exercise.id) && !isSetByHand(memory) ? withGuardedStart(planned, exercise) : planned;
+}
+
+/** A guarded step without results of its own starts at its intermediate dose at most; its sessions raise it. */
+function withGuardedStart<T extends { dose: Dose }>(planned: T, exercise: Exercise): T {
+  const reps = Math.min(planned.dose.reps, doseAt(exercise, "intermediate"));
+  return { ...planned, dose: { ...planned.dose, reps } };
+}
+
+function firstOrEasierDose(
+  dose: Dose,
+  exercise: Exercise,
+  memory: ExerciseMemory,
+  ctx: StepContext,
+  now: Date,
+  doseOptions: ApplySkillDoseOptions,
+): { dose: Dose; tier: SkillTier; applied: boolean } {
   const cousinDose = applyCousinFirstDose(
     dose,
     exercise,
