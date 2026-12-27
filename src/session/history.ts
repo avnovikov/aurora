@@ -220,7 +220,7 @@ function isEasySession({ lightDay, deload }: ApplySetLogOptions): boolean {
   return lightDay === true || deload === true;
 }
 
-/** The next target starts from these sets (#459). A session without a single rep, or stopped for pain, sets none. */
+/** The next target starts from these sets (#459). A session without a single rep holds the target; one stopped for pain changes nothing. */
 function withLastSession(
   memory: ExerciseMemory,
   entries: readonly SetLogEntry[],
@@ -228,8 +228,11 @@ function withLastSession(
   now: Date,
 ): ExerciseMemory {
   const reps = entries.filter(isWorkedSet).map(({ completedReps }) => completedReps).filter((count) => count > 0);
-  if (reps.length === 0 || entries.some(({ stopReason }) => stopReason === "pain")) {
+  if (entries.some(({ stopReason }) => stopReason === "pain")) {
     return memory;
+  }
+  if (reps.length === 0) {
+    return memory.last ? { ...memory, last: { ...memory.last, metPlan: false } } : memory;
   }
   return { ...memory, last: { reps, metPlan: outcome === "at_standard", at: now.toISOString() } };
 }

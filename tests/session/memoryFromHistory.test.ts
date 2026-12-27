@@ -31,6 +31,14 @@ describe("last sessions from History (#459)", () => {
     expect(loadMemories()[ID]!.last).toEqual(first.last);
   });
 
+  it("a session where no set could be finished holds the target", () => {
+    const last = { reps: [10, 8, 9], metPlan: true, at: "2026-12-20T10:00:00Z" };
+    const log = appendSet(createEmptyLog(), {
+      slotId: "s", exerciseId: ID, setIndex: 1, prescribedReps: 10, completedReps: 0, addedLoadKg: 0, stopReason: "muscular_failure",
+    });
+    expect(applySetLogToMemory({ [ID]: { ...emptyMemory(ID), last } }, log)[ID]?.last).toEqual({ ...last, metPlan: false });
+  });
+
   it("a light or deload day does not become the last session", () => {
     const log = appendSet(createEmptyLog(), {
       slotId: "s", exerciseId: ID, setIndex: 1, prescribedReps: 7, completedReps: 5, addedLoadKg: 0, stopReason: "completed",
