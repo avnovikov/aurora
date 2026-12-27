@@ -120,6 +120,15 @@ export function startStationHold(
     return left <= 0;
   };
 
+  /** The redraw starts from the full station, so put the running clock back on it. */
+  const setPaused = (next: boolean): void => {
+    paused = next;
+    state.stationPaused = next;
+    callbacks.onPaint();
+    paintHoldCountdown(root, "[data-warmup-left]", left);
+    showSideSwitch(root, switchLeft > 0 ? switchLeft : null);
+  };
+
   let finished = false;
   const finish = (): void => {
     if (finished) {
@@ -151,20 +160,14 @@ export function startStationHold(
     },
     finish,
     pause: () => {
-      if (finished || paused) {
-        return;
+      if (!finished && !paused) {
+        setPaused(true);
       }
-      paused = true;
-      state.stationPaused = true;
-      callbacks.onPaint();
     },
     resume: () => {
-      if (finished || !paused) {
-        return;
+      if (!finished && paused) {
+        setPaused(false);
       }
-      paused = false;
-      state.stationPaused = false;
-      callbacks.onPaint();
     },
     isPaused: () => paused,
   };

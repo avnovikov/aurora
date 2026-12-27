@@ -46,7 +46,7 @@ export function startWorkHold(
   let finished = false;
 
   const displaySeconds = (): number =>
-    elapsed >= holdSeconds ? Math.max(elapsed, holdSeconds) : holdSeconds - elapsed;
+    stopped || elapsed >= holdSeconds ? elapsed : holdSeconds - elapsed;
 
   const sync = (): void => {
     const display = displaySeconds();

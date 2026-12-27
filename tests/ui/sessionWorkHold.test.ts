@@ -66,6 +66,14 @@ describe("startWorkHold", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows the seconds held after an early Stop, not the time left (#466)", () => {
+    const { root } = fakeRoot();
+    const handle = startWorkHold(root, blankState(), 30);
+    vi.advanceTimersByTime(12_000);
+    handle.stop();
+    expect(handle.displaySeconds()).toBe(12);
+  });
+
   it("counts down, speaks hold_done at 0, then counts up without completing", () => {
     const { root, left } = fakeRoot();
     const state = blankState();
