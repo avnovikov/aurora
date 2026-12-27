@@ -1,42 +1,55 @@
+import { GOAL_PATHS, type GoalPath } from "./goalPaths";
+
 /**
- * Skills whose steps are kept long enough before the next one (#447), easiest
- * first. Planche and dragon flag to begin with; add a ladder to guard it.
- * Ordinary moves on the same paths (hollow hold) keep the usual rules.
+ * Skill steps kept long enough before the next one (#447, #451): each elite
+ * path from its `guardedFrom` step up, its goals last. Ordinary moves lower on
+ * a path (hollow hold, pull-up) keep the usual rules.
  */
-export const GUARDED_LADDERS: readonly (readonly string[])[] = [
-  [
-    "hf_129", // Crow Pose
-    "ntc_straight_arm_frog_stand",
-    "hf_32", // Tuck Planche
-    "ntc_advanced_tuck_planche",
-    "hf_33", // Straddle Planche
-    "ntc_half_lay_planche",
-    "hf_34", // Full Planche
-  ],
-  ["hf_31"], // Planche Lean: its Library link leads to Tuck Planche
-  [
-    "hf_122", // Lying Leg Raise
-    "ntc_tuck_dragon_flag",
-    "ntc_one_leg_dragon_flag",
-    "hf_108", // Dragon Flag
-  ],
+interface GuardedLadder {
+  /** Easiest first. */
+  rungs: readonly string[];
+  /** What the last rung leads to; more than one when goals share a path (bar and ring muscle-up). */
+  goals: readonly string[];
+}
+
+/** Planche Lean supports the planche path without being a step on it. */
+const PLANCHE_LEAN = "hf_31";
+
+function guardedPart({ rungs, goalIds, guardedFrom }: GoalPath): GuardedLadder[] {
+  if (guardedFrom === undefined) {
+    return [];
+  }
+  const from = rungs.indexOf(guardedFrom);
+  if (from < 0) {
+    throw new Error(`${guardedFrom} is not a rung of the path to ${goalIds.join(", ")}`);
+  }
+  return [{ rungs: rungs.slice(from), goals: goalIds.filter((id) => !rungs.includes(id)) }];
+}
+
+export const GUARDED_LADDERS: readonly GuardedLadder[] = [
+  ...GOAL_PATHS.flatMap(guardedPart),
+  { rungs: [PLANCHE_LEAN], goals: [] },
 ];
 
 interface Neighbours {
   previousId?: string;
-  nextId?: string;
+  nextIds: readonly string[];
 }
 
-const NEIGHBOURS: ReadonlyMap<string, Neighbours> = new Map(
-  GUARDED_LADDERS.flatMap((ladder) =>
-    ladder.map((id, index): [string, Neighbours] => [id, { previousId: ladder[index - 1], nextId: ladder[index + 1] }]),
-  ),
-);
+function neighboursIn({ rungs, goals }: GuardedLadder): [string, Neighbours][] {
+  const steps = rungs.map((id, index): [string, Neighbours] => {
+    const next = rungs[index + 1];
+    return [id, { previousId: rungs[index - 1], nextIds: next ? [next] : goals }];
+  });
+  return [...steps, ...goals.map((id): [string, Neighbours] => [id, { previousId: rungs.at(-1), nextIds: [] }])];
+}
+
+const NEIGHBOURS: ReadonlyMap<string, Neighbours> = new Map(GUARDED_LADDERS.flatMap(neighboursIn));
 
 export function isGuarded(exerciseId: string): boolean {
   return NEIGHBOURS.has(exerciseId);
 }
 
 export function guardedNeighbours(exerciseId: string): Neighbours {
-  return NEIGHBOURS.get(exerciseId) ?? {};
+  return NEIGHBOURS.get(exerciseId) ?? { nextIds: [] };
 }

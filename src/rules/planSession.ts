@@ -36,6 +36,8 @@ import {
   pickSlotExerciseForVariety,
 } from "./consecutiveVariety";
 import { ensureNeverLoggedWorkMove, type NeverLoggedContext } from "./newExercise";
+import { isLightDay } from "./lightDay";
+import { nextStepTry, type NextStepTry } from "./nextStepTry";
 import { resolveSlot } from "./resolveSlot";
 import { rungNote } from "./rungGuard";
 import { resolveWarmupStations } from "./resolveWarmupStations";
@@ -239,13 +241,14 @@ function planWorkItem(
   parts.push(resolved.reason);
   const forPain = resolved.ruleIds.includes("pain");
   const goal = goalText(slot, chosen.id, context, forPain);
+  const cautions = cautionsFor(chosen, forPain ? undefined : baseCare.cautions, context);
   parts.push(...[varietyReason, goal.note].filter((part) => part !== undefined));
   return {
     slotId: slot.id,
     label: goal.label,
     exerciseId: chosen.id,
     exerciseName: chosen.name,
-    dose: resolved.dose,
+    ...withTryFirst(slot, chosen.id, { dose: resolved.dose, cautions }, context),
     restSeconds: slot.restSeconds,
     ruleIds,
     reason: parts.join(" · "),
@@ -253,9 +256,26 @@ function planWorkItem(
     cues: chosen.cues,
     summary: chosen.description,
     steps: chosen.steps,
-    cautions: cautionsFor(chosen, forPain ? undefined : baseCare.cautions, context),
     leftOut: resolved.leftOut,
   };
+}
+
+type DoseAndCautions = Pick<PlannedWorkItem, "dose" | "cautions">;
+
+function withTryFirst(slot: SeedSlot, chosenId: string, plain: DoseAndCautions, context: SlotContext): DoseAndCautions {
+  const opening = tryFirst(slot, chosenId, plain.dose, context);
+  return opening ? { dose: opening.dose, cautions: [opening.note, ...plain.cautions] } : plain;
+}
+
+/** Short tries of the next step before a goal slot's own sets, on a normal day (#451). */
+function tryFirst(slot: SeedSlot, chosenId: string, dose: Dose, context: SlotContext): NextStepTry | undefined {
+  const { readiness, memories } = context;
+  if (!slot.goalId || slot.goalStep === "below" || context.deloadActive || isLightDay(readiness)) {
+    return undefined;
+  }
+  const nextId = goalLinks(slot.goalId, chosenId, context)?.nextId;
+  const nextMemory = nextId ? memories[nextId] : undefined;
+  return nextStepTry({ exerciseId: chosenId, nextId, dose, memory: memories[chosenId], nextMemory, readiness });
 }
 
 /**

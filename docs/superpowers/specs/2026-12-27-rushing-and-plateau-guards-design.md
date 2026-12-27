@@ -1,6 +1,6 @@
 # Rushing and plateau guards
 
-Issue: #447. Status: **first part (planche and dragon flag) built on `feature/447-guards-build`;** see "First version" below for where it differs from the proposal. Background: [Full planche training path](../../research/full-planche-training-path.md); articles: [research index](../../research/README.md).
+Issue: #447. Status: **built** in two parts, #447 and #451. "First version" and "Second version" below say where it differs from the proposal. Background: [Full planche training path](../../research/full-planche-training-path.md); articles: [research index](../../research/README.md).
 
 ## Problem
 
@@ -108,8 +108,20 @@ A session is poor when any set fails short of its target, or when half the sets 
 
 Results are kept as a small record in the exercise's memory instead of being worked out from history each time. Sessions logged before this change are replayed once from the stored history.
 
-Not built yet:
+Left for the second version: tries of the next step, more support on a plateau, and the other elite paths.
 
-- The short try of the next step before the 6 weeks are up.
-- Swapping in extra assistance work on a plateau. The athlete gets a note instead.
-- Front lever, back lever, human flag, planche push-ups and the other elite paths.
+## Second version (#451)
+
+**Every elite path is guarded,** from its first skill-specific step up. That step is `guardedFrom` in `src/data/goalPaths.ts`. Moves below it, such as pull-ups, dips, archer push-ups and pistol squats, also appear on ordinary days and keep the usual rules. Skills without steps of their own (Victorian cross, tiger bend, Japanese handstand and similar) have nothing to guard.
+
+**Short tries of the next step.** Once a step has its 2 good sessions but not its 6 weeks, the skill day opens with 2 short tries of the next step. They replace one main set.
+
+- Their length is the next step's lowest library standard, for example 2 s for Advanced Tuck Planche.
+- They appear as a line on the current step, not as an item of their own, and are not logged.
+- There are none on light days, in deload weeks, on the easier day of a block, for a sore joint the next step loads, or when the next step was too hard before.
+
+GMB gives up to 8 sets of 3–5 s. Two is our own, more careful choice.
+
+**Training a step too early never counts.** If a harder step is logged while the step below is unfinished, it counts neither for nor against, and its 6 weeks do not start.
+
+**More support on a plateau.** An athlete stuck at intermediate level or above also gets the path's support moves that are normally above their level, such as Pseudo Planche Push-Up. They replace ordinary moves when the next block is made, so no sets are added.

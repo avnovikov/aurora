@@ -16,6 +16,8 @@ export interface GoalPath {
   rungs: readonly string[];
   /** Moves to own before starting a rung (or a goal), by that rung's id. */
   requires?: Readonly<Record<string, readonly string[]>>;
+  /** First rung specific to the skill: from here up, a step is kept until it is really owned (#447, #451). */
+  guardedFrom?: string;
   /** Accessory moves for a day aimed at this goal. */
   support: readonly string[];
   /** high: the charts give the order; medium: coaching pages agree; low: not validated. */
@@ -37,6 +39,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
       "ntc_half_lay_planche",
       "hf_34",
     ],
+    guardedFrom: "hf_129",
     support: ["hf_31", "hf_9"], // Planche Lean, Pseudo Planche Push-Up
     confidence: "high",
     sources: [OG2, "https://fitnessvolt.com/calisthenics/planche/", "https://fitloop.app/skills/planche"],
@@ -45,6 +48,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
     goalIds: ["hf_35"], // Planche Push-Up
     rungs: ["ntc_tuck_planche_push_up", "ntc_advanced_tuck_planche_push_up", "ntc_straddle_planche_push_up"],
     requires: { ntc_tuck_planche_push_up: ["hf_32"] },
+    guardedFrom: "ntc_tuck_planche_push_up",
     support: ["hf_9", "hf_31"],
     confidence: "high",
     sources: [OG2, "https://www.simple-calisthenics.com/blog/planche-progression"],
@@ -76,6 +80,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
       "ntc_half_lay_front_lever",
       "hf_58",
     ],
+    guardedFrom: "hf_57",
     support: ["hollow_hold", "scapular_pull"],
     confidence: "high",
     sources: [OG2, "https://fitloop.app/skills/front-lever", "https://fitnessvolt.com/front-lever-guide/"],
@@ -84,6 +89,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
     goalIds: ["hf_59", "wger_1252"], // Front Lever Row, Front lever pull-up
     rungs: ["ntc_tuck_front_lever_row", "ntc_advanced_tuck_front_lever_row", "ntc_straddle_front_lever_row"],
     requires: { ntc_tuck_front_lever_row: ["hf_57"] },
+    guardedFrom: "ntc_tuck_front_lever_row",
     support: ["hollow_hold", "scapular_pull"],
     confidence: "high",
     sources: [OG2],
@@ -97,6 +103,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
       "ntc_advanced_tuck_back_lever",
       "ntc_straddle_back_lever",
     ],
+    guardedFrom: "hf_153",
     support: ["pullup"],
     confidence: "high",
     sources: [OG2, "https://www.calisthenics-hub.com/guides/back-lever-tutorial", "https://gymless.org/back-lever/"],
@@ -105,6 +112,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
     goalIds: ["hf_112"], // Human Flag
     rungs: ["ntc_tuck_human_flag", "ntc_advanced_tuck_human_flag", "ntc_straddle_human_flag"],
     requires: { ntc_tuck_human_flag: ["hf_100", "pullup"] }, // Side Plank, Pull-up
+    guardedFrom: "ntc_tuck_human_flag",
     support: ["hf_19", "pullup"], // Pike Push-Up, Pull-up
     confidence: "high",
     sources: [OG2],
@@ -120,6 +128,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
     requires: {
       ntc_foot_assisted_iron_cross: ["hf_62", "ntc_half_lay_front_lever", "ntc_advanced_tuck_planche", "hf_137"],
     },
+    guardedFrom: "ntc_rings_turned_out_support",
     support: ["hf_25", "pullup"], // Parallel Bar Dip, Pull-up
     confidence: "high",
     sources: [OG2, "https://performancemenu.com/article/403/Steven-Low", "https://calisthenai.duckdns.org/en/exercises/iron-cross"],
@@ -141,6 +150,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
       "ntc_muscle_up_negative",
     ],
     requires: { hf_54: ["hf_25"] }, // Parallel Bar Dip
+    guardedFrom: "hf_54",
     support: ["hf_25"],
     confidence: "medium",
     sources: [OG2, "https://nishaana.com/blog/muscle-up-progression/", "https://www.marks.fitness/blog/how-to-do-a-muscle-up-on-rings"],
@@ -148,6 +158,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   {
     goalIds: ["hf_52"], // One-Arm Pull-Up
     rungs: ["scapular_pull", "pullup", "hf_50", "ntc_one_arm_negative_pull_up"], // … Archer Pull-Up …
+    guardedFrom: "hf_50",
     support: ["scapular_pull"],
     confidence: "high",
     sources: [OG2, "https://fitnessvolt.com/one-arm-pull-up/"],
@@ -155,6 +166,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   {
     goalIds: ["hf_8"], // One-Arm Push-Up
     rungs: ["hf_2", "hf_4", "hf_6", "ntc_incline_one_arm_push_up"], // Standard, Diamond, Archer …
+    guardedFrom: "ntc_incline_one_arm_push_up",
     support: ["hf_99"], // Forearm Plank
     confidence: "high",
     sources: [OG2],
@@ -169,6 +181,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
       "hf_21",
       "hf_22",
     ],
+    guardedFrom: "ntc_wall_hspu_negative",
     support: ["wall_handstand"],
     confidence: "high",
     sources: [OG2, "https://bibleofcalisthenics.substack.com/p/wall-handstand-push-up-progression"],
@@ -193,6 +206,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
     goalIds: ["hf_127", "hf_137"], // Press to Handstand, Straight-Arm Press
     rungs: ["ntc_wall_press_handstand_negative", "ntc_elevated_straddle_press", "hf_127", "hf_137"],
     requires: { ntc_wall_press_handstand_negative: ["wall_handstand", "wger_1847"] }, // … Straddle L-Sit
+    guardedFrom: "ntc_wall_press_handstand_negative",
     support: ["hf_105"], // L-Sit
     confidence: "high",
     sources: [OG2, "https://calisthenics.com/exercise/wall-assisted-straddle-handstand-press-negative/", "https://www.matthewcm.dev/notes/press-to-handstand/"],
@@ -214,6 +228,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
       "hf_106", // V-Sit
       "ntc_high_v_sit",
     ],
+    guardedFrom: "hf_106",
     support: ["hollow_hold"],
     confidence: "high",
     sources: [OG2, "https://nomagicpill.site/training/manna.html"],
@@ -221,6 +236,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   {
     goalIds: ["hf_108"], // Dragon Flag
     rungs: ["hollow_hold", "hf_122", "ntc_tuck_dragon_flag", "ntc_one_leg_dragon_flag"], // … Lying Leg Raise …
+    guardedFrom: "hf_122",
     support: ["hollow_hold"],
     confidence: "medium",
     sources: ["https://calisthenicsworld.org/best-calisthenics-core-exercise-dragon-flag/"],
@@ -228,6 +244,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   {
     goalIds: ["hf_71"], // Dragon Squat
     rungs: ["bulgarian_split", "shrimp_squat", "pistol_squat", "ntc_elevated_dragon_squat"],
+    guardedFrom: "ntc_elevated_dragon_squat",
     support: [],
     confidence: "medium",
     sources: ["https://fitnessvolt.com/dragon-squat-guide/", "https://dieringe.com/exercises/dragon-squats"],
