@@ -2,7 +2,7 @@ import { EXERCISE_GRAPH } from "../data/exerciseGraph";
 import { GOAL_PATH_ONLY, goalPathOf, stepsTo, type GoalPath } from "../data/goalPaths";
 import type { SeedExercise } from "../data/seed";
 import { tierIndex } from "../domain/skillTier";
-import { isSetByHand } from "../rules/rungGuard";
+import { isSetByHand } from "../rules/rungProgress";
 import type { ExerciseMemory } from "../domain/types";
 import { effectiveSkillTier, meetsStandard } from "../rules/skillDose";
 import { canBeGiven, type StepContext } from "./ladderSteps";

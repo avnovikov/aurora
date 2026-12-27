@@ -13,6 +13,10 @@ export function tierIndex(tier: SkillTier): number {
   return SKILL_TIERS.indexOf(tier);
 }
 
+export function isAtLeastTier(tier: SkillTier, floor: SkillTier): boolean {
+  return tierIndex(tier) >= tierIndex(floor);
+}
+
 export const SKILL_TIER_LABELS: Record<SkillTier, string> = {
   novice: "Novice",
   beginner: "Beginner",

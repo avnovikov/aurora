@@ -12,7 +12,7 @@ import { libraryFamilyLadderIndex } from "../progress/familyLadderIndex";
 import { maxOf } from "../progress/levelEvidence";
 import { bodyFreshEvidenceTier, isBodyFresh } from "./bodyFreshDose";
 import { cousinFirstDosePlan, hasOwnTrainingLog } from "./cousinFirstDose";
-import { doseAt, isSetByHand } from "./rungGuard";
+import { doseAt, isSetByHand } from "./rungProgress";
 import { applySkillDose, effectiveSkillTier, type ApplySkillDoseOptions } from "./skillDose";
 
 export {

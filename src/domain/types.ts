@@ -204,7 +204,7 @@ export interface RungProgress {
   /** Longest hold or most reps since `startedAt`, and when. */
   best: number;
   bestAt: string;
-  /** Has had a good session at the intermediate dose or more. */
+  /** Has held it at the intermediate level in a session that was not poor, so the athlete belongs on it. */
   reached?: true;
   /** The level that last proved too hard. */
   tooHard?: { level: SkillTier; at: string };

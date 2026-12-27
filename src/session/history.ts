@@ -18,7 +18,8 @@ import {
 } from "../progress/levelEvidence";
 import { inferTierFromBest, stepDown } from "../domain/skillTier";
 import { isGuarded } from "../data/guardedRungs";
-import { countGuardedSession } from "../rules/rungGuard";
+import { restartedAtLevel } from "../rules/rungProgress";
+import { countGuardedSession } from "../rules/rungSession";
 import { createKeyValueStore, readJson } from "../storage/keyValueStore";
 import { HISTORY_KEY, MEMORY_V2_KEY } from "../storage/storageKeys";
 import { assertNonNegativeWholeSeconds } from "./setDuration";
@@ -125,31 +126,34 @@ export function appendHistory(entry: Omit<HistoryEntry, "id">): HistoryEntry[] {
   return updated;
 }
 
-/**
- * Sessions logged before guarded steps existed (#447): replay the stored
- * history once for the steps that have results but no progress record.
- */
-function withGuardedHistory(memories: Record<string, ExerciseMemory>): Record<string, ExerciseMemory> {
-  const missing = Object.values(memories).filter(
-    (memory) => isGuarded(memory.exerciseId) && !memory.rung && memory.lastSessionAt !== undefined,
-  );
-  if (missing.length === 0) {
-    return memories;
-  }
+/** Progress on the guarded steps as the stored sessions alone would leave it. */
+function replayGuardedSessions(): Record<string, ExerciseMemory> {
   let replay: Record<string, ExerciseMemory> = {};
   for (const { sets, completedAt } of [...loadHistory()].reverse()) {
     if (sets && !Number.isNaN(Date.parse(completedAt))) {
       replay = countGuardedSession(replay, sets, (id) => EXERCISE_GRAPH[id], { now: new Date(completedAt) });
     }
   }
-  const next = { ...memories };
-  for (const { exerciseId } of missing) {
-    const rung = replay[exerciseId]?.rung;
-    if (rung) {
-      next[exerciseId] = { ...next[exerciseId]!, rung };
-    }
+  return replay;
+}
+
+/**
+ * Sessions logged before guarded steps existed (#447): replay the stored
+ * history once for the steps that have results but no progress record.
+ */
+function withGuardedHistory(memories: Record<string, ExerciseMemory>): Record<string, ExerciseMemory> {
+  const missing = Object.entries(memories).filter(
+    ([, memory]) => isGuarded(memory.exerciseId) && !memory.rung && memory.lastSessionAt !== undefined,
+  );
+  if (missing.length === 0) {
+    return memories;
   }
-  return next;
+  const replay = replayGuardedSessions();
+  const restored = missing.map(([id, memory]) => {
+    const rung = replay[memory.exerciseId]?.rung;
+    return [id, rung ? { ...memory, rung } : memory] as const;
+  });
+  return { ...memories, ...Object.fromEntries(restored) };
 }
 
 export function loadMemories(now: Date = new Date()): Record<string, ExerciseMemory> {
@@ -403,8 +407,7 @@ export function declareSkillTier(
         ...current,
         declaredTier: tier,
         declaredAt: now.toISOString(),
-        // On a guarded step the pick is where to start; the sessions change it from there (#447).
-        ...(current.rung ? { rung: { ...current.rung, level: tier, good: 0, poor: 0, steppedBack: undefined } } : {}),
+        ...(current.rung ? { rung: restartedAtLevel(current.rung, tier) } : {}),
       },
       now,
     ),
