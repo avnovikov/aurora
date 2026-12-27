@@ -31,6 +31,26 @@ describe("last sessions from History (#459)", () => {
     expect(loadMemories()[ID]!.last).toEqual(first.last);
   });
 
+  it("remembers the session before when it met its plan (#462)", () => {
+    const logged = (reps: number, planned: number) => appendSet(createEmptyLog(), {
+      slotId: "s", exerciseId: ID, setIndex: 1, prescribedReps: planned, completedReps: reps, addedLoadKg: 0, stopReason: "completed",
+    });
+    const first = applySetLogToMemory({}, logged(12, 12));
+    const second = applySetLogToMemory(first, logged(11, 12));
+    const third = applySetLogToMemory(second, logged(12, 12));
+    expect(first[ID]?.last?.before).toBeUndefined();
+    expect(second[ID]?.last?.before).toEqual([12]);
+    expect(third[ID]?.last?.before).toBeUndefined();
+  });
+
+  it("reads the two newest sessions from History (#462)", () => {
+    saveMemories({ [ID]: emptyMemory(ID) });
+    appendHistory(entry("2026-12-18T10:00:00Z", [12, 12], 12));
+    appendHistory(entry("2026-12-20T10:00:00Z", [12, 12], 12));
+    ensureMemoryFromHistory();
+    expect(loadMemories()[ID]?.last).toMatchObject({ reps: [12, 12], before: [12, 12] });
+  });
+
   it("a session where no set could be finished holds the target", () => {
     const last = { reps: [10, 8, 9], metPlan: true, at: "2026-12-20T10:00:00Z" };
     const log = appendSet(createEmptyLog(), {

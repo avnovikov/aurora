@@ -1,4 +1,6 @@
 import type { SeedExercise } from "../data/seed";
+import { SKILL_TIER_LABELS } from "../domain/skillTier";
+import type { NextLevelGoal } from "../progress/nextLevelGoal";
 import { escapeHtml } from "./present";
 
 export type PersonalBestUnit = "reps" | "s";
@@ -52,15 +54,17 @@ export function personalBestProgressHtml(
   return `<p class="personal-best-inline">PB · ${escapeHtml(value)}${suffix}</p>`;
 }
 
-/** Quiet under-dose line on the work screen. Empty when no best. */
+/** Quiet under-dose line on the work screen, with the next level's reps as the goal (#462). Empty when no best. */
 export function personalBestWorkHtml(
   bestReps: number | undefined,
   unit: PersonalBestUnit,
+  goal?: NextLevelGoal,
 ): string {
   if (bestReps === undefined) {
     return "";
   }
   const value = formatPersonalBestValue(bestReps);
   const suffix = unit === "s" ? "s" : " reps";
-  return `<p class="session-pb" data-session-pb>PB ${escapeHtml(value)}${escapeHtml(suffix)}</p>`;
+  const goalNote = goal ? ` · ${goal.reps} for ${SKILL_TIER_LABELS[goal.tier]}` : "";
+  return `<p class="session-pb" data-session-pb>PB ${escapeHtml(value)}${escapeHtml(suffix + goalNote)}</p>`;
 }

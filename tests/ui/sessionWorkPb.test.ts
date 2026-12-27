@@ -23,7 +23,7 @@ describe("work screen personal best", () => {
     expect(pb).not.toBeNull();
     const hold =
       resolveExerciseTiming(EXERCISE_GRAPH[item.exerciseId]!).effort === "hold";
-    expect(pb!.textContent).toBe(hold ? "PB 12s" : "PB 12 reps");
+    expect(pb!.textContent).toMatch(hold ? /^PB 12s$/ : /^PB 12 reps( · \d+ for \w+)?$/);
     const html = root.innerHTML;
     const doseIdx = Math.max(html.indexOf("session-dose"), html.indexOf("work-reps-row"));
     expect(doseIdx).toBeGreaterThan(-1);

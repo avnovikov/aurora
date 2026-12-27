@@ -162,6 +162,8 @@ export interface LastSession {
   /** Every planned set was done and met the plan. */
   metPlan: boolean;
   at: string;
+  /** Reps of the session before this one, when that one met its plan (#462). */
+  before?: number[];
 }
 
 export interface ExerciseMemory {

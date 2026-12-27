@@ -31,13 +31,18 @@ function plan(memory: ExerciseMemory, options: { readiness?: Readiness; pinned?:
 
 describe("target from the last session (#459)", () => {
   it.each([
-    ["adds up to more than last time", [10, 8, 9], true, 10],
-    ["evens out a falling session", [10, 9, 7], true, 9],
+    ["adds one to the average", [10, 8, 9], true, 10],
+    ["rounds to the nearest rep", [10, 9, 7], true, 10],
+    ["rounds down below a half", [16, 20, 25], true, 21],
     ["repeats a session short of the plan", [4, 5], false, 5],
     ["stops rising at the cap", [12, 12, 12], true, 12],
     ["never goes below last time, even above the cap", [15, 15, 15], true, 15],
   ])("%s", (_name, reps, metPlan, target) => {
     expect(targetFromSession({ reps, metPlan, at: daysAgo(1) }, 12)).toBe(target);
+  });
+
+  it("stays below a higher cap", () => {
+    expect(targetFromSession({ reps: [14, 14, 10], metPlan: true, at: daysAgo(1) }, 15)).toBe(14);
   });
 });
 
@@ -54,11 +59,22 @@ describe("planning from the last session (#459)", () => {
     expect(plan(trained(CHIN_UP, [10, 8, 9]), { pinned: true }).dose.reps).toBe(8);
   });
 
-  it("raises the reps to the cap before a new harder move", () => {
-    const practised = { sessionsAtStandard: 2 };
-    expect(plan(trained(CHIN_UP, [10, 8, 9], practised)).exerciseId).toBe(CHIN_UP);
-    expect(plan(trained(CHIN_UP, [12, 12, 12], practised)).exerciseId).not.toBe(CHIN_UP);
-    expect(plan(trained(CHIN_UP, [12, 12, 12], practised, false)).exerciseId).toBe(CHIN_UP);
+  it("starts a new harder move only after two sessions in a row at the cap (#462)", () => {
+    const atCap = [12, 12, 12];
+    const planAfter = (reps: number[], before?: number[], metPlan = true) => {
+      const memory = trained(CHIN_UP, reps, { sessionsAtStandard: 2 }, metPlan);
+      return plan({ ...memory, last: { ...memory.last!, before } }).exerciseId;
+    };
+    expect(planAfter(atCap)).toBe(CHIN_UP);
+    expect(planAfter(atCap, [12, 11, 12])).toBe(CHIN_UP);
+    expect(planAfter([10, 8, 9], atCap)).toBe(CHIN_UP);
+    expect(planAfter(atCap, atCap, false)).toBe(CHIN_UP);
+    expect(planAfter(atCap, atCap)).toBe(requireExercise(CHIN_UP).harderId);
+  });
+
+  it("one very good set does not skip the two sessions (#462)", () => {
+    const memory = trained(CHIN_UP, [10, 8, 9], { bestReps: 14, sessionsAtStandard: 2 });
+    expect(plan(memory).exerciseId).toBe(CHIN_UP);
   });
 
   it("keeps a harder move the athlete already trains", () => {

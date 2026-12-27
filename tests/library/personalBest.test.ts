@@ -40,6 +40,7 @@ describe("personalBest helpers", () => {
     expect(personalBestWorkHtml(12, "reps")).toBe(
       `<p class="session-pb" data-session-pb>PB 12 reps</p>`,
     );
+    expect(personalBestWorkHtml(10, "reps", { tier: "intermediate", reps: 13 })).toContain("PB 10 reps · 13 for Intermediate<");
     expect(personalBestWorkHtml(40, "s")).toBe(
       `<p class="session-pb" data-session-pb>PB 40s</p>`,
     );

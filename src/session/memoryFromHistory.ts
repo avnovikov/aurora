@@ -1,5 +1,6 @@
 import type { HistoryEntry, HistorySetRecord } from "../domain/program";
 import type { ExerciseMemory, LastSession } from "../domain/types";
+import { sessionAfter } from "../rules/lastSessionDose";
 import { createKeyValueStore, readJson } from "../storage/keyValueStore";
 import { HISTORY_KEY, MEMORY_FROM_HISTORY_KEY, MEMORY_V2_KEY } from "../storage/storageKeys";
 
@@ -13,7 +14,7 @@ function workedSets(entry: HistoryEntry): HistorySetRecord[] {
   return (entry.sets ?? []).filter((set) => set.stopReason !== "skipped" && set.completedReps > 0);
 }
 
-function sessionOf(sets: readonly HistorySetRecord[], at: string): LastSession {
+function sessionOf(sets: readonly HistorySetRecord[], at: string): Omit<LastSession, "before"> {
   return {
     reps: sets.map(({ completedReps }) => completedReps),
     metPlan: sets.every(({ completedReps, prescribedReps }) => completedReps >= prescribedReps),
@@ -26,18 +27,20 @@ function sessionOf(sets: readonly HistorySetRecord[], at: string): LastSession {
  * as stored: those of imported workouts were lowered for their age on purpose.
  */
 export function withLastSessions(memories: Readonly<Memories>, history: readonly HistoryEntry[]): Memories {
-  const next = { ...memories };
+  const sessions = new Map<string, LastSession>();
   const oldestFirst = [...history].sort((a, b) => a.completedAt.localeCompare(b.completedAt));
   for (const entry of oldestFirst) {
     const sets = workedSets(entry);
     for (const id of new Set(sets.map(({ exerciseId }) => exerciseId))) {
-      const memory = next[id];
-      if (memory) {
-        next[id] = { ...memory, last: sessionOf(sets.filter(({ exerciseId }) => exerciseId === id), entry.completedAt) };
-      }
+      const session = sessionOf(sets.filter(({ exerciseId }) => exerciseId === id), entry.completedAt);
+      sessions.set(id, sessionAfter(sessions.get(id), session));
     }
   }
-  return next;
+  const withLast = Object.entries(memories).map(([id, memory]) => {
+    const last = sessions.get(id);
+    return [id, last ? { ...memory, last } : memory] as const;
+  });
+  return Object.fromEntries(withLast);
 }
 
 /** Runs once at boot, after the memory migration. A failure changes nothing and is tried again next time. */
