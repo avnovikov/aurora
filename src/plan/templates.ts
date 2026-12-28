@@ -9,7 +9,7 @@ const store = createKeyValueStore("aurora.poc.templateOverrides.v1");
 export interface TemplateOverride {
   targetExerciseIds?: string[];
   slotExerciseIds?: Record<string, string>;
-  /** Athlete-held slots (Easier) the variety rule must not remap. */
+  /** Athlete-held slots (Easier) a same-day duplicate swap must not remap. */
   slotAllowConsecutiveRepeat?: Record<string, boolean>;
 }
 
@@ -79,7 +79,7 @@ export function clearSlotExercise(templateId: string, slotId: string): SessionTe
   return resolveTemplate(templateId);
 }
 
-/** Hold or release a seed-day slot so consecutive-day variety cannot remap an athlete pick. */
+/** Hold or release a seed-day slot so a same-day duplicate swap cannot remap an athlete pick. */
 export function setSlotAllowConsecutiveRepeat(
   templateId: string,
   slotId: string,

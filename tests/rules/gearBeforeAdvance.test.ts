@@ -22,6 +22,7 @@ describe("filter gear before advance (#285)", () => {
     bestReps: 15,
     loggedTier: "novice",
     skillTier: "novice",
+    last: { reps: [30, 30, 30], before: [30, 30, 30], metPlan: true, at: new Date().toISOString() },
   };
 
   it("resolveSlot does not advance into a harder move the athlete lacks gear for", () => {

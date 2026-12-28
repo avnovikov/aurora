@@ -4,7 +4,7 @@ import { resolveExerciseTiming } from "../domain/timing";
 import type { ExerciseMemory, SkillTier } from "../domain/types";
 import { displayExerciseName } from "../library/displayName";
 import type { PlannedWorkItem } from "../rules/planSession";
-import { planTemplateQueue, planTemplateSession } from "./planTemplateSession";
+import { planTemplateSession } from "./planTemplateSession";
 import { NEXT_STEP_PREFIX } from "./goalLabel";
 
 /** Everything the planner reads besides the day itself and this morning's check-in. */
@@ -48,12 +48,10 @@ const SWAP_RULES: ReadonlySet<string> = new Set([
   "stall_regress",
   "pain",
   "same_day_duplicate",
-  "block_variety",
-  "new_exercise",
 ]);
 
 /** The parts of the planner's reason that say a move was changed (not its dose bookkeeping). */
-const CHANGE_WORDS = /swapped|Advanced|Regressed|Same-day duplicate|Block variety|Never-logged/;
+const CHANGE_WORDS = /swapped|Advanced|Regressed|Same-day duplicate/;
 
 function reasonParts(item: PlannedWorkItem): string[] {
   return item.reason.split(" · ");
@@ -79,17 +77,10 @@ function nextStepNote(item: PlannedWorkItem): string | undefined {
 
 /**
  * What a day's session will contain: the planner's real output for a normal
- * morning (good sleep, no pain), not the stored defaults. `history` is what
- * the planner will have seen by then, newest first; its existing variety
- * rule (a same-zone day after another rotates away from yesterday's moves)
- * reads it.
+ * morning (good sleep, no pain), not the stored defaults.
  */
-export function previewDay(
-  template: SessionTemplate,
-  state: AthleteState,
-  history: readonly HistoryEntry[] = state.history,
-): PreviewItem[] {
-  return planTemplateSession({ template, athlete: state, history }).work.map(toPreviewItem);
+export function previewDay(template: SessionTemplate, state: AthleteState): PreviewItem[] {
+  return planTemplateSession({ template, athlete: state }).work.map(toPreviewItem);
 }
 
 function toPreviewItem(item: PlannedWorkItem): PreviewItem {
@@ -105,12 +96,7 @@ function toPreviewItem(item: PlannedWorkItem): PreviewItem {
   };
 }
 
-/**
- * Previews for the whole queue, in order, each day seeing the days before it
- * as done. Nothing is generated or stored: it is the planner's own variety
- * rule applied to the sessions it will see, so three Legs days in a row show
- * the moves they will really get.
- */
+/** Previews for the whole queue, in order. Nothing is generated or stored. */
 export function previewQueue(templates: readonly SessionTemplate[], state: AthleteState): PreviewItem[][] {
-  return planTemplateQueue(templates, state).map((session) => session.work.map(toPreviewItem));
+  return templates.map((template) => previewDay(template, state));
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AUTO_PICK_EXERCISES, EXERCISE_GRAPH, PLANNABLE_EXERCISES, isPlannable } from "../../src/data/exerciseGraph";
 import { LIBRARY_CATALOGUE, LIBRARY_REDIRECTS } from "../../src/data/libraryCatalogue";
 import { SEED_EXERCISES, SESSION_TEMPLATES } from "../../src/data/seed";
-import { pickSlotExerciseForVariety } from "../../src/rules/consecutiveVariety";
+import { findSlotAlternate } from "../../src/rules/slotAlternate";
 
 const ORDER = { novice: 0, beginner: 1, intermediate: 2, advanced: 3, elite: 4 } as const;
 
@@ -31,16 +31,11 @@ describe("EXERCISE_GRAPH (planner graph)", () => {
 
   it("swaps to a genuinely different move at the same or an easier level", () => {
     for (const template of SESSION_TEMPLATES) {
-      const yesterday = template.slots.map((slot) => slot.exerciseId);
-      const chosen = new Set<string>();
+      const used = new Set(template.slots.map((slot) => slot.exerciseId));
       for (const slot of template.slots) {
-        const pick = pickSlotExerciseForVariety(slot, yesterday, chosen);
-        chosen.add(pick.exerciseId);
-        if (!pick.swapped) {
-          continue;
-        }
-        const from = EXERCISE_GRAPH[slot.exerciseId];
-        const to = EXERCISE_GRAPH[pick.exerciseId];
+        const from = EXERCISE_GRAPH[slot.exerciseId]!;
+        const to = findSlotAlternate(slot, used)!;
+        expect(used.has(to.id)).toBe(false);
         expect(to.name.toLowerCase()).not.toBe(from.name.toLowerCase());
         expect(ORDER[to.difficulty!]).toBeLessThanOrEqual(ORDER[from.difficulty!]);
         expect(isPlannable(to)).toBe(true);

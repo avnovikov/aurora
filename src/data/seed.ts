@@ -1051,7 +1051,7 @@ export const SESSION_TEMPLATES: SessionTemplate[] = [
     ]),
     cooldownStationIds: [],
     // Every slot is pinned: resolveSlot never advances / regresses these
-    // exercises, and the variety rule never swaps them for strength work.
+    // exercises, and the planner never swaps them for strength work.
     slots: [
       {
         id: "mob_wrist",

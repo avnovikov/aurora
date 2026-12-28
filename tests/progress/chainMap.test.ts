@@ -12,6 +12,7 @@ import {
   listChainRootIds,
   pickCurrentId,
 } from "../../src/progress/chainMap";
+import { doseCap } from "../../src/rules/doseCaps";
 
 function memory(overrides: Partial<ExerciseMemory> = {}): ExerciseMemory {
   return {
@@ -196,10 +197,22 @@ describe("inferChainStatus", () => {
     expect(status.kind).toBe("hold");
   });
 
-  it("reports advance when standard has been met twice", () => {
+  it("says what is missing while the planner waits for two sessions at the cap (#464)", () => {
+    const status = inferChainStatus(squat, memory({ sessionsAtStandard: 2, loggedTier: "beginner" }), SEED_GRAPH);
+    const cap = doseCap(squat, "beginner");
+    expect(status).toEqual({
+      kind: "hold",
+      reason: `${cap} reps in every set, two sessions in a row, to move up to Bulgarian split squat`,
+    });
+  });
+
+  it("reports advance after two sessions in a row at the cap", () => {
     const status = inferChainStatus(
       squat,
-      memory({ sessionsAtStandard: 2 }),
+      memory({
+        sessionsAtStandard: 2,
+        last: { reps: [30, 30], before: [30, 30], metPlan: true, at: new Date().toISOString() },
+      }),
       SEED_GRAPH,
     );
     expect(status.kind).toBe("advance");

@@ -9,9 +9,7 @@ import {
 import { stationsFor, type WarmupStation } from "../data/warmupStations";
 import type {
   EquipmentId,
-  HistoryEntry,
   JointHistoryEntry,
-  SessionFocus,
   WarmupLevel,
 } from "../domain/program";
 import type {
@@ -23,24 +21,17 @@ import type {
   SkillTier,
 } from "../domain/types";
 import { assessExercise } from "../safety/jointCare";
-import { hasUnknownLoad, suitsSoreJoints } from "../safety/soreJoints";
+import { hasUnknownLoad } from "../safety/soreJoints";
 import { chooseSuitableExercise, type SuitableChoice } from "../safety/suitableExercise";
-import { tierIndex } from "../domain/skillTier";
 import { goalSlotLabel, goalStepNote } from "../plan/goalLabel";
 import { easierOnPath, goalLinks } from "../plan/goalRung";
-import { familyOf, usableMembers } from "../plan/ladderSteps";
 import { emptyMemory } from "../session/history";
-import {
-  findSlotAlternate,
-  lastConsecutiveSameZone,
-  pickSlotExerciseForVariety,
-} from "./consecutiveVariety";
-import { ensureNeverLoggedWorkMove, type NeverLoggedContext } from "./newExercise";
 import { isLightDay } from "./lightDay";
 import { nextStepTry, type NextStepTry } from "./nextStepTry";
 import { resolveSlot } from "./resolveSlot";
 import { rungNote } from "./rungNotes";
 import { resolveWarmupStations } from "./resolveWarmupStations";
+import { findSlotAlternate } from "./slotAlternate";
 import { warmupLevelForTargets } from "./warmupLevel";
 import { buildCooldownView, buildWarmupView, type WarmupStep } from "./warmupPlan";
 
@@ -99,8 +90,6 @@ export interface PlannedSession {
 }
 
 export interface PlanSessionOptions {
-  history?: readonly HistoryEntry[];
-  focus?: SessionFocus;
   /** Manual deload week: light-day dose, no progression advance. */
   deloadActive?: boolean;
   /** Past joint injuries; unsafe moves are swapped, risky ones flagged. */
@@ -113,10 +102,6 @@ export interface PlanSessionOptions {
   warmupLevel?: WarmupLevel;
   /** Plan level when set; feeds easier-step athlete tier (#373). */
   planLevel?: SkillTier;
-  blockVariety?: {
-    avoid: ReadonlySet<string>;
-    goalFamily?: string;
-  };
 }
 
 /** Inputs shared by every slot in one planned session. */
@@ -128,7 +113,6 @@ interface DayContext {
   equipment?: readonly EquipmentId[];
   excluded: readonly string[];
   planLevel?: PlanSessionOptions["planLevel"];
-  blockVariety?: PlanSessionOptions["blockVariety"];
 }
 
 interface SlotContext extends DayContext {
@@ -223,7 +207,7 @@ function planWorkItem(
   slot: SeedSlot,
   exerciseId: string,
   context: SlotContext,
-  varietyReason?: string,
+  swapReason?: string,
 ): SlotPlan {
   const exercise = EXERCISE_GRAPH[exerciseId];
   if (!exercise) {
@@ -249,7 +233,7 @@ function planWorkItem(
   const forPain = resolved.ruleIds.includes("pain");
   const goal = goalText(slot, chosen.id, context, forPain);
   const cautions = cautionsFor(chosen, forPain ? undefined : baseCare.cautions, context);
-  parts.push(...[varietyReason, goal.note].filter((part) => part !== undefined));
+  parts.push(...[swapReason, goal.note].filter((part) => part !== undefined));
   return {
     slotId: slot.id,
     label: goal.label,
@@ -318,90 +302,33 @@ function allowsSameDayRepeat(slot: SeedSlot): boolean {
 }
 
 /**
- * Plan each slot, then if resolve/care landed on a move already used today,
- * swap the later slot to another valid move (unless the slot may repeat).
+ * Every slot keeps its own move from session to session, so its reps can build
+ * (#464). Only a move already used today is swapped, unless the slot may repeat.
  * A slot with nothing left for a sore joint is dropped and reported (#446).
  */
-function planWorkWithVariety(
+function planWork(
   program: StarterProgram,
   session: DayContext,
-  previousExerciseIds: readonly string[] | null,
 ): { work: PlannedWorkItem[]; leftOut: LeftOutItem[] } {
   const usedToday = new Set<string>();
   const context: SlotContext = { ...session, usedToday };
   const work: PlannedWorkItem[] = [];
   const leftOut: LeftOutItem[] = [];
-  const previous = previousExerciseIds ?? [];
-  const hasPrevious = previous.length > 0;
 
   for (const slot of program.slots) {
-    let startId = slot.exerciseId;
-    let varietyReason: string | undefined;
-
-    if (hasPrevious) {
-      const pick = pickSlotExerciseForVariety(slot, previous, usedToday);
-      startId = pick.exerciseId;
-      if (pick.swapped) {
-        varietyReason = pick.reason;
-      }
-    }
-
-    let item = planWorkItem(slot, startId, context, varietyReason);
+    let item = planWorkItem(slot, slot.exerciseId, context);
     if (item.leftOut) {
       leftOut.push(toLeftOut(item, context.readiness.painJoints));
       continue;
     }
 
     if (usedToday.has(item.exerciseId) && !allowsSameDayRepeat(slot)) {
-      item = swapAwayDuplicate(slot, item, context, usedToday, previous);
+      item = swapAwayDuplicate(slot, item, context, usedToday);
     }
-    item = rotateBlockRepeat(slot, item, context, usedToday);
-
     usedToday.add(item.exerciseId);
     work.push(item);
   }
   return { work, leftOut };
-}
-
-/** Only rotate within the slot's ladder and never into a harder resolved move. */
-function rotateBlockRepeat(
-  slot: SeedSlot,
-  item: PlannedWorkItem,
-  context: SlotContext,
-  usedToday: ReadonlySet<string>,
-): PlannedWorkItem {
-  const variety = context.blockVariety;
-  if (!variety?.avoid.has(item.exerciseId) || allowsSameDayRepeat(slot)) {
-    return item;
-  }
-  const family = familyOf(slot.exerciseId);
-  if (!family || family === variety.goalFamily) {
-    return item;
-  }
-  const difficulty = (id: string): number => tierIndex(EXERCISE_GRAPH[id]?.difficulty ?? "beginner");
-  const tier = difficulty(item.exerciseId);
-  const sameBand = (id: string): boolean => {
-    const gap = tier - difficulty(id);
-    return gap === 0 || gap === 1;
-  };
-  const isFresh = (id: string): boolean => !variety.avoid.has(id) && !usedToday.has(id);
-  const candidates = usableMembers(family, context)
-    .filter(({ exercise }) => sameBand(exercise.id) && isFresh(exercise.id))
-    .sort((a, b) => difficulty(b.exercise.id) - difficulty(a.exercise.id));
-  const fits = (id: string): boolean =>
-    isFresh(id) && sameBand(id) && familyOf(id) === family &&
-    suitsSoreJoints(requireExercise(id), context.readiness.painJoints);
-  for (const { exercise } of candidates) {
-    const alternate = planWorkItem(slot, exercise.id, context);
-    if (!alternate.leftOut && fits(alternate.exerciseId)) {
-      return {
-        ...alternate,
-        reason: `Block variety · ${alternate.reason}`,
-        ruleIds: [...alternate.ruleIds, "block_variety"],
-      };
-    }
-  }
-  return item;
 }
 
 /** Replace a colliding move with another valid one; keeps the original if none fit. */
@@ -410,9 +337,7 @@ function swapAwayDuplicate(
   item: PlannedWorkItem,
   context: SlotContext,
   usedToday: ReadonlySet<string>,
-  previous: readonly string[],
 ): PlannedWorkItem {
-  const yesterday = new Set(previous);
   // Prefer an alternate for the slot's pattern; if resolve lands on another
   // used id, try once more from that landing point.
   let preferredId = slot.exerciseId;
@@ -420,7 +345,6 @@ function swapAwayDuplicate(
     const alternate = findSlotAlternate(
       { pattern: slot.pattern, exerciseId: preferredId },
       usedToday,
-      yesterday,
     );
     if (!alternate) {
       return item;
@@ -444,16 +368,6 @@ function swapAwayDuplicate(
   return item;
 }
 
-function neverLoggedContextFrom(context: DayContext): NeverLoggedContext {
-  return {
-    memories: context.memories,
-    jointHistory: context.jointHistory,
-    equipment: context.equipment,
-    excluded: context.excluded,
-    readiness: context.readiness,
-  };
-}
-
 function planWarmup(
   program: StarterProgram,
   memories: Record<string, ExerciseMemory>,
@@ -473,7 +387,6 @@ function planWarmup(
 
 /**
  * Freezes today's session: warmup + resolved working slots.
- * When the last completed session was the same zone, non-anchor slots rotate.
  */
 export function planSession(
   readiness: Readiness,
@@ -481,11 +394,6 @@ export function planSession(
   memories: Record<string, ExerciseMemory> = {},
   options: PlanSessionOptions = {},
 ): PlannedSession {
-  const focus = options.focus;
-  const previous =
-    focus && options.history
-      ? lastConsecutiveSameZone(options.history, focus)
-      : null;
   const deloadActive = options.deloadActive === true;
   const slotContext: DayContext = {
     readiness,
@@ -495,16 +403,8 @@ export function planSession(
     equipment: options.equipment,
     excluded: options.excluded ?? [],
     planLevel: options.planLevel,
-    blockVariety: options.blockVariety,
   };
-  const planned = planWorkWithVariety(program, slotContext, previous?.exerciseIds ?? null);
-  const usedToday = new Set(planned.work.map((item) => item.exerciseId));
-  const work = ensureNeverLoggedWorkMove(
-    program.slots,
-    planned.work,
-    neverLoggedContextFrom(slotContext),
-    (slot, exerciseId, reason) => planWorkItem(slot, exerciseId, { ...slotContext, usedToday }, reason),
-  );
+  const { work, leftOut } = planWork(program, slotContext);
   const { warmup, warmupLevel } = planWarmup(
     program,
     memories,
@@ -519,7 +419,7 @@ export function planSession(
     warmup,
     warmupLevel,
     work,
-    ...leftOutField(planned.leftOut),
+    ...leftOutField(leftOut),
     cooldown,
     lightDay: work.some((item) => item.ruleIds.includes("light_day")),
     deload: deloadActive,

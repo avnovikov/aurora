@@ -5,13 +5,10 @@ import { generateBlock, generateBlockLetterDay } from "../../src/plan/generateBl
 import { getPlanDay, replaceDaySlotExercise, savePlanDays } from "../../src/plan/planDays";
 import { savePlanQueue } from "../../src/plan/queue";
 import { rebuildQueuedBlockDays } from "../../src/plan/rebuildQueuedBlockDays";
-import { appendHistory, emptyMemory, loadHistory } from "../../src/session/history";
+import { emptyMemory } from "../../src/session/history";
 import { loadProfile } from "../../src/settings/profile";
 import { planTodaySession } from "../../src/ui/planTodaySession";
-import { commitSessionEvaluation } from "../../src/ui/sessionEvaluation";
 import { useMemoryStorage } from "../helpers/storage";
-import type { PlannedSession } from "../../src/rules/planSession";
-import { appendSet, createEmptyLog, type WorkoutLog } from "../../src/session/setLog";
 
 const now = new Date();
 const athlete: AthleteState = {
@@ -54,15 +51,7 @@ it("keeps a deliberate goal ahead of training coverage", () => {
   expect(c?.slots[0]?.label).toBe("Toward Pistol squat");
 });
 
-it("does not count two saved starts advancing to Bulgarian as C-day variety", () => {
-  const days = generateBlock({ kind: "lower", context: athlete, newId: () => "lower" });
-  const [a, , c] = previewQueue(days, athlete);
-  expect(a?.some((row) => row.exerciseId === "bulgarian_split")).toBe(true);
-  expect(c?.some((row) => row.exerciseId === "bulgarian_split")).toBe(false);
-  expect(c?.some((row) => row.label === "Single-leg squat")).toBe(true);
-});
-
-it("uses the same resolved variety when starting C from Today", () => {
+it("starts C from Today with the moves the plan shows", () => {
   const [a, b, c] = generateBlock({ kind: "lower", context: athlete, newId: () => "lower" });
   const queue = [c!, a!, b!];
   savePlanDays(queue);
@@ -73,12 +62,13 @@ it("uses the same resolved variety when starting C from Today", () => {
   expect(started.work.map((row) => row.exerciseId)).toEqual(
     previewQueue(queue, athlete)[0]?.map((row) => row.exerciseId),
   );
-  expect(started.work.some((row) => row.ruleIds.includes("block_variety"))).toBe(true);
 });
 
-it("does not break explicit-goal progression to avoid a sibling repeat", () => {
-  const days = generateBlock({ kind: "lower", target: "pistol_squat", context: athlete, newId: () => "goal" });
-  const [, , c] = previewQueue(days, athlete);
+it("moves up on an explicit goal after two sessions at the cap", () => {
+  const last = { reps: [30, 30, 30], before: [30, 30, 30], metPlan: true, at: now.toISOString() };
+  const ready = { ...athlete, memories: { ...athlete.memories, step_up: { ...athlete.memories.step_up!, last } } };
+  const days = generateBlock({ kind: "lower", target: "pistol_squat", context: ready, newId: () => "goal" });
+  const [, , c] = previewQueue(days, ready);
   expect(c?.[0]?.exerciseId).toBe("bulgarian_split");
 });
 
@@ -128,52 +118,4 @@ it("retains ambiguous legacy slots when rebuilding", () => {
   const legacy = { ...day!, slots };
   expect(rebuildQueuedBlockDays([legacy], athlete)[0]?.slots[0]?.exerciseId).toBe("pistol_squat");
   expect(rebuildQueuedBlockDays([legacy], athlete, "reset")[0]?.slots[0]?.exerciseId).toBe(day!.slots[0]?.exerciseId);
-});
-
-it("uses the exercises actually forecast on a persisted B day when rotating C", () => {
-  const [a, b, c] = generateBlock({ kind: "upper", context: athlete });
-  const oneMove = (day: NonNullable<typeof a>, exerciseId: string) => ({
-    ...day,
-    slots: [{ ...day.slots[0]!, exerciseId, pattern: "vertical_push" as const }],
-  });
-  const [lower] = generateBlock({ kind: "lower", context: athlete });
-  const queue = [oneMove(a!, "ntc_wall_walk_up"), oneMove(b!, "ntc_wall_walk_up"), lower!, oneMove(c!, "elevated_pike")];
-  savePlanDays(queue);
-  const [, workB, , workC] = previewQueue(queue, { ...athlete, history: [], memories: {} });
-  expect(workB?.[0]?.exerciseId).toBe("elevated_pike");
-  expect(workC?.[0]?.exerciseId).not.toBe(workB?.[0]?.exerciseId);
-});
-
-function oneSetPerMove(planned: PlannedSession): WorkoutLog {
-  return planned.work.reduce(
-    (log, item) => appendSet(log, {
-      slotId: item.slotId,
-      exerciseId: item.exerciseId,
-      setIndex: 1,
-      prescribedReps: item.dose.reps,
-      completedReps: item.dose.reps,
-      addedLoadKg: 0,
-      stopReason: "completed",
-    }),
-    createEmptyLog(),
-  );
-}
-
-it("uses completed A work after its template has been pruned", () => {
-  const [a, , c] = generateBlock({ kind: "lower", context: athlete });
-  savePlanDays([a!, c!]);
-  savePlanQueue({ items: [a!.id, c!.id] });
-  const profile = { ...loadProfile(), equipment: [...athlete.equipment] };
-  const planned = planTodaySession({ sleepQuality: "good", painJoints: [] }, { light: false }, profile);
-  expect(planned.work.some((row) => row.exerciseId === "bulgarian_split")).toBe(true);
-  const { history } = commitSessionEvaluation({
-    evaluation: "on_target", planned, log: oneSetPerMove(planned), memories: athlete.memories,
-  });
-  appendHistory(history);
-  savePlanQueue({ items: [c!.id] });
-  expect(getPlanDay(a!.id)).toBeUndefined();
-  const [work] = previewQueue([c!], { ...athlete, history: loadHistory() });
-  expect(work?.some((row) => row.exerciseId === "bulgarian_split")).toBe(false);
-  const started = planTodaySession({ sleepQuality: "good", painJoints: [] }, { light: false }, profile);
-  expect(started.work.map((row) => row.exerciseId)).toEqual(work?.map((row) => row.exerciseId));
 });

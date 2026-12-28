@@ -52,6 +52,8 @@ function baseInput(overrides: Partial<ResolveInput> = {}): ResolveInput {
   };
 }
 
+const twiceAtCap = { reps: [30, 30], before: [30, 30], metPlan: true, at: new Date().toISOString() };
+
 describe("resolveSlot", () => {
   it("holds the prescription when nothing special happens", () => {
     const result = resolveSlot(baseInput());
@@ -84,10 +86,10 @@ describe("resolveSlot", () => {
     expect(result.dose.targetRir).toBe(3);
   });
 
-  it("advances after two sessions at standard when not a light day", () => {
+  it("advances after two sessions at the cap when not a light day", () => {
     const result = resolveSlot(
       baseInput({
-        memory: memory({ exerciseId: "squat", sessionsAtStandard: 2 }),
+        memory: memory({ exerciseId: "squat", sessionsAtStandard: 2, last: twiceAtCap }),
       }),
     );
     expect(result.exerciseId).toBe("pistol");
@@ -208,6 +210,7 @@ describe("resolveSlot", () => {
       exerciseId: "squat",
       sessionsAtStandard: 3,
       bestReps: 30,
+      last: twiceAtCap,
     });
 
     it("applies the light-day dose and mentions deload in the reason", () => {

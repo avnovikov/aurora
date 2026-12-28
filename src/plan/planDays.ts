@@ -146,7 +146,7 @@ export function setDaySlotGoalStep(
   return saveGeneratedDay(days, templateId, mapDaySlot(day, slotId, (slot) => ({ ...slot, goalStep })));
 }
 
-/** Hold or release one generated-day slot so variety cannot remap the stored move. */
+/** Hold or release one generated-day slot so a same-day duplicate swap cannot remap the stored move. */
 export function setDaySlotAllowConsecutiveRepeat(
   templateId: string,
   slotId: string,

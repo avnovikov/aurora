@@ -5,7 +5,13 @@ import { displayNameOf } from "../library/displayName";
 import { isStalled, STALL_BELOW_FLOOR_SESSIONS } from "../rules/resolveSlot";
 import { gateLeft } from "../rules/rungNotes";
 import { plateauOf } from "../rules/rungPlateau";
-import { SESSIONS_AT_STANDARD_TO_ADVANCE, shouldAdvanceProgression } from "../rules/skillDose";
+import { doseCap } from "../rules/doseCaps";
+import {
+  effectiveSkillTier,
+  hasRepsToGain,
+  SESSIONS_AT_STANDARD_TO_ADVANCE,
+  shouldAdvanceProgression,
+} from "../rules/skillDose";
 
 export { STALL_BELOW_FLOOR_SESSIONS };
 
@@ -242,7 +248,9 @@ function inferMemoryStatus(
     return stallStatus(exercise, memory, graph);
   }
   if (shouldAdvanceProgression(exercise, memory)) {
-    return advanceStatus(exercise, graph);
+    return hasRepsToGain(exercise, memory)
+      ? buildUpStatus(exercise, memory, graph)
+      : advanceStatus(exercise, graph);
   }
   return memory.rung ? guardedHoldStatus(exercise, memory, memory.rung) : holdStatus(memory);
 }
@@ -264,11 +272,23 @@ function stallStatus(
   };
 }
 
+/** The results are there, but the planner waits for two sessions in a row at the cap (#462, #464). */
+function buildUpStatus(exercise: Exercise, memory: ExerciseMemory, graph: ChainGraph): ChainStatus {
+  const cap = doseCap(exercise, effectiveSkillTier(memory, exercise));
+  return {
+    kind: "hold",
+    reason: `${cap} reps in every set, two sessions in a row, to move up to ${harderNameOf(exercise, graph)}`,
+  };
+}
+
+function harderNameOf(exercise: Exercise, graph: ChainGraph): string {
+  return exercise.harderId ? displayNameOf(exercise.harderId, graph) : "next level";
+}
+
 function advanceStatus(exercise: Exercise, graph: ChainGraph): ChainStatus {
-  const harderName = exercise.harderId ? displayNameOf(exercise.harderId, graph) : "next level";
   return {
     kind: "advance",
-    reason: `Target reps met. Ready to move up to ${harderName}.`,
+    reason: `Target reps met. Ready to move up to ${harderNameOf(exercise, graph)}.`,
   };
 }
 

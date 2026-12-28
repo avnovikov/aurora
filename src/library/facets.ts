@@ -3,7 +3,7 @@ import type { MuscleGroup } from "../domain/types";
 
 /**
  * Library-only facets derived from each move's *primary* muscles. They sit
- * beside `regions` (which the planner's variety rotation still uses) and
+ * beside `regions` (which the planner's same-day duplicate swap still uses) and
  * never change it.
  */
 export type MuscleBucket =
