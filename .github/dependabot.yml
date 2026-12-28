@@ -59,3 +59,9 @@ updates:
     groups:
       gradle-minor-patch:
         update-types: [minor, patch]
+    # Capacitor 8 builds with Android Gradle Plugin 8, which fails on Gradle 9.6+.
+    ignore:
+      - dependency-name: gradle-wrapper
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-major"]

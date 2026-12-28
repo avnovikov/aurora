@@ -30,7 +30,7 @@ npm run cap:sync    # tsc + Vite build, then Capacitor sync into android/
 npm run cap:open    # open the project in Android Studio
 ```
 
-App id: `com.aurora.alvorada`. Minimum SDK: **23** (Android 6). Compile / target SDK: **35** (`android/variables.gradle`).
+App id: `com.aurora.alvorada`. Minimum SDK: **24** (Android 7). Compile / target SDK: **36** (`android/variables.gradle`).
 
 Heart-rate uses Capacitor with `@capacitor-community/bluetooth-le` in the Android app only.
 

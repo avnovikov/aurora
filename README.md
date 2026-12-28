@@ -41,7 +41,7 @@ New to Aurora? Follow the [First-morning tutorial](docs/tutorial/take-your-first
 
 ## Requirements
 
-- An Android phone or tablet (minimum Android 6 / API 23)
+- An Android phone or tablet (minimum Android 7 / API 24)
 - The Aurora APK from [GitHub Releases](https://github.com/avnovikov/aurora/releases/latest)
 - Optional: a Bluetooth heart-rate strap (connection works in the Android app only)
 
