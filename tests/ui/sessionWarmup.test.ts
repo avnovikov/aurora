@@ -72,6 +72,43 @@ describe("startStationHold side switch", () => {
     expect(onSideSwitch).toHaveBeenCalledTimes(1);
   });
 
+  /** Redraws the station the way the session does: full time, banner hidden. */
+  function pausableStation(partial: Partial<WarmupStep>) {
+    const root = rootWithBanner();
+    const left = root.querySelector("[data-warmup-left]")!;
+    const banner = root.querySelector("[data-side-switch]") as HTMLElement;
+    const station = step(partial);
+    const onPaint = (): void => {
+      left.textContent = String(station.holdSeconds);
+      banner.hidden = true;
+    };
+    const state = { phase: "warmup", restLeft: 0 } as ViewState;
+    const handle = startStationHold(root, station, state, "warmup", { onAdvance: vi.fn(), onPaint, onRestGap: vi.fn() })!;
+    return { left, banner, handle };
+  }
+
+  it("keeps the time left on screen through Pause and Unpause (#466)", () => {
+    const { left, banner, handle } = pausableStation({});
+    vi.advanceTimersByTime(3000);
+    handle.pause();
+    expect(left.textContent).toBe("7");
+    handle.resume();
+    expect(left.textContent).toBe("7");
+    expect(banner.hidden).toBe(true);
+  });
+
+  it("keeps the change-side banner and its count through Pause and Unpause (#466)", () => {
+    const { left, banner, handle } = pausableStation({ perSide: true });
+    vi.advanceTimersByTime(7000);
+    const count = banner.querySelector("[data-side-switch-left]")!;
+    for (const act of [handle.pause, handle.resume]) {
+      act();
+      expect(left.textContent).toBe("5");
+      expect(banner.hidden).toBe(false);
+      expect(count.textContent).toBe("3");
+    }
+  });
+
   it("runs a one-sided station straight through", () => {
     const onAdvance = vi.fn();
     const onSideSwitch = vi.fn();
